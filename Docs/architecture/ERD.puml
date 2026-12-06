@@ -1,0 +1,50 @@
+@startuml
+title MauiAiApp - ERD (final)
+hide circle
+skinparam linetype ortho
+' The app has no database: data lives in memory, SecureStorage and the Gemini API.
+entity "AI_SETTINGS (singleton, in memory)" as settings {
+  * Model : string
+  --
+  Temperature : double
+  MaxOutputTokens : int
+  SystemInstruction : string
+  MaxHistoryMessages : int
+  Provider : AiProvider
+}
+entity "SECURE_STORAGE_ENTRY (device)" as key {
+  * Key : "gemini_api_key"
+  --
+  Value : string (encrypted)
+}
+entity "CONVERSATION (ChatViewModel)" as conv {
+  * (in-memory session)
+  --
+  SystemInstruction : string?
+}
+entity "CHAT_MESSAGE" as msg {
+  * Timestamp : DateTime
+  --
+  Role : User | Model
+  Text : string
+}
+entity "QUIZ" as quiz {
+  * Topic : string
+}
+entity "QUIZ_QUESTION" as q {
+  * Question : string
+  --
+  CorrectIndex : int
+  Explanation : string
+}
+entity "ANSWER_OPTION" as opt {
+  * Index : int (0..3)
+  --
+  Text : string
+}
+settings ||..|| key : "used together to create Client"
+conv ||--o{ msg : contains
+settings ||..o{ conv : "MaxHistoryMessages limits"
+quiz ||--|{ q : has
+q ||--|{ opt : "has 4"
+@enduml

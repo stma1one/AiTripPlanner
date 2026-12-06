@@ -1,0 +1,221 @@
+@startuml
+title MauiAiApp - Class Diagram (final)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+left to right direction
+package Configuration {
+  class AiSettings {
+    +Model : string
+    +Temperature : double
+    +MaxOutputTokens : int
+    +SystemInstruction : string
+    +MaxHistoryMessages : int
+    +Provider : AiProvider
+    +Validate() : string?
+    +IsValid : bool
+  }
+  class GeminiConfigFactory <<static>> {
+    +Create(AiSettings, string?) : GenerateContentConfig
+  }
+  class AiServiceCollectionExtensions <<static>> {
+    +AddAiServices(IServiceCollection, Action<AiSettings>?)
+  }
+}
+enum AiProvider {
+  GoogleGenAI
+  MicrosoftExtensionsAI
+}
+package Services {
+  interface IApiKeyService {
+    +GetAsync() : Task<string?>
+    +SaveAsync(string) : Task
+    +Clear()
+    +HasKeyAsync() : Task<bool>
+  }
+  class ApiKeyService
+}
+interface ISecureStorage <<MAUI>>
+package ViewModels {
+  abstract class BaseViewModel {
+    +IsLoading : bool
+    +ErrorMessage : string
+    +HasError : bool
+  }
+  class SettingsViewModel {
+    +ApiKeyInput : string
+    +StatusMessage : string
+    +SaveCommand : ICommand
+    +LoadAsync() : Task
+    +SaveAsync() : Task
+  }
+}
+class SettingsPage <<View>>
+package Services {
+  interface IGeminiClientFactory {
+    +GetClientAsync() : Task<Client>
+  }
+  class GeminiClientFactory
+  interface IAiTextService {
+    +AskAsync(string, CancellationToken) : Task<string>
+  }
+  class GeminiTextService
+  class AiErrors <<static>>
+  class MissingApiKeyException
+}
+package ViewModels {
+  class AskViewModel {
+    +Prompt : string
+    +Answer : string
+    +AskCommand : ICommand
+    +AskAsync() : Task
+  }
+}
+class AskPage <<View>>
+class "Google.GenAI.Client" as Client <<SDK>>
+package Models {
+  enum MessageRole {
+    User
+    Model
+  }
+  class ChatMessage {
+    +Role : MessageRole
+    +Text : string
+    +Timestamp : DateTime
+    +IsUser : bool
+  }
+}
+package Services {
+  interface IAiChatService {
+    +SendAsync(IReadOnlyList<ChatMessage>, string?, CancellationToken) : Task<string>
+  }
+  class GeminiChatService
+  class ChatContentMapper <<static>>
+}
+package ViewModels {
+  class ChatViewModel {
+    +Messages : ObservableCollection<ChatMessage>
+    +Draft : string
+    +SendCommand : ICommand
+    +ClearCommand : ICommand
+    +SendAsync() : Task
+  }
+}
+class ChatPage <<View>>
+package Services {
+  interface IAiStreamingService {
+    +StreamAsync(string, CancellationToken) : IAsyncEnumerable<string>
+  }
+  class GeminiStreamingService
+}
+package ViewModels {
+  class StreamViewModel {
+    +Prompt : string
+    +Answer : string
+    +ChunkCount : int
+    +StartCommand : ICommand
+    +StopCommand : ICommand
+    +StartAsync() : Task
+    +Stop()
+  }
+}
+class StreamPage <<View>>
+package Models {
+  class Quiz {
+    +Topic : string
+    +Questions : List<QuizQuestion>
+  }
+  class QuizQuestion {
+    +Question : string
+    +Options : List<string>
+    +CorrectIndex : int
+    +Explanation : string
+    +CorrectAnswer : string
+  }
+}
+package Services {
+  interface IAiJsonService {
+    +GetJsonAsync(string, JsonNode, CancellationToken) : Task<string>
+  }
+  class GeminiJsonService
+  interface IQuizService {
+    +CreateQuizAsync(string, int, CancellationToken) : Task<Quiz>
+  }
+  class QuizService
+  class QuizSchema <<static>>
+  class QuizParser <<static>>
+}
+package ViewModels {
+  class QuizViewModel {
+    +Topic : string
+    +QuestionCount : int
+    +Questions : ObservableCollection<QuizQuestion>
+    +CreateCommand : ICommand
+    +CreateAsync() : Task
+  }
+}
+class QuizPage <<View>>
+package Services {
+  interface IChatClientFactory {
+    +GetChatClientAsync() : Task<IChatClient>
+  }
+  class GeminiChatClientFactory
+  class ChatClientAiService {
+    +CreateOptions(string?) : ChatOptions
+  }
+  class ChatClientMessageMapper <<static>>
+  class SchoolTools <<static>> {
+    +GetTodayDate() : string
+    +GetLessonTimes(int) : string
+  }
+}
+interface IChatClient <<Microsoft.Extensions.AI>>
+AiServiceCollectionExtensions ..> AiSettings : registers
+GeminiConfigFactory ..> AiSettings
+AiSettings --> AiProvider
+ApiKeyService ..|> IApiKeyService
+ApiKeyService --> ISecureStorage
+SettingsViewModel --|> BaseViewModel
+SettingsViewModel --> IApiKeyService
+SettingsPage --> SettingsViewModel
+GeminiClientFactory ..|> IGeminiClientFactory
+GeminiClientFactory --> IApiKeyService
+GeminiClientFactory ..> Client : creates
+GeminiTextService ..|> IAiTextService
+GeminiTextService --> IGeminiClientFactory
+GeminiTextService --> AiSettings
+AskViewModel --|> BaseViewModel
+AskViewModel --> IAiTextService
+AskPage --> AskViewModel
+ChatMessage --> MessageRole
+GeminiChatService ..|> IAiChatService
+GeminiChatService --> IGeminiClientFactory
+GeminiChatService ..> ChatContentMapper
+ChatViewModel --|> BaseViewModel
+ChatViewModel --> IAiChatService
+ChatViewModel "1" o-- "*" ChatMessage
+ChatPage --> ChatViewModel
+GeminiStreamingService ..|> IAiStreamingService
+GeminiStreamingService --> IGeminiClientFactory
+StreamViewModel --|> BaseViewModel
+StreamViewModel --> IAiStreamingService
+StreamPage --> StreamViewModel
+Quiz "1" *-- "1..10" QuizQuestion
+GeminiJsonService ..|> IAiJsonService
+GeminiJsonService --> IGeminiClientFactory
+QuizService ..|> IQuizService
+QuizService --> IAiJsonService
+QuizService ..> QuizSchema
+QuizService ..> QuizParser
+QuizViewModel --|> BaseViewModel
+QuizViewModel --> IQuizService
+QuizPage --> QuizViewModel
+GeminiChatClientFactory ..|> IChatClientFactory
+GeminiChatClientFactory --> IGeminiClientFactory
+GeminiChatClientFactory ..> IChatClient : AsIChatClient()
+ChatClientAiService ..|> IAiTextService
+ChatClientAiService ..|> IAiChatService
+ChatClientAiService ..|> IAiStreamingService
+ChatClientAiService --> IChatClientFactory
+ChatClientAiService ..> SchoolTools : tools
+@enduml
