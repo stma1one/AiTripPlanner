@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MauiAiApp.Tests/MauiAiApp.Tests.csproj" />
+  <Project Path="MauiAiApp/MauiAiApp.csproj" />
+</Solution>
