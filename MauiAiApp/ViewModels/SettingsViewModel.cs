@@ -11,7 +11,7 @@ public class SettingsViewModel : BaseViewModel
     {
         this.apiKeyService = apiKeyService;
         SaveCommand = new Command(async () => await SaveAsync(), CanSave);
-        ClearCommand = new Command(ClearKey, () => !IsLoading);
+        ClearCommand = new Command(async () => await ClearKeyAsync(), () => !IsLoading);
     }
 
     private string apiKeyInput = string.Empty;
