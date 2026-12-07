@@ -41,3 +41,4 @@
 | 5 | `step-05-structured-itinerary` | `ItineraryPage` (JSON מובנה למסלול יומי) | [פתיחת מדריך 5](Step-05-Structured-Itinerary.pdf) |
 | 6 | `step-06-multimodal-media` | `LandmarkScannerPage` (ניתוח תמונה/קול/וידאו דרך `DataContent`) | [פתיחת מדריך 6](Step-06-Multimodal-Media.pdf) |
 | 7 | `step-07-switching-providers` | החלפת ספק AI: Gemini, OpenAI, Claude ו-Ollama | [פתיחת מדריך 7](Step-07-Switching-Providers.pdf) |
+| כללי | - | הקמת פרויקט בדיקות (`xUnit v3`) לפרויקט `.NET MAUI` (VS 2026 + Rider) | [מדריך הקמת בדיקות](Guide-MAUI-xUnit3-Setup.pdf) |
