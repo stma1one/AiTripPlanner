@@ -56,7 +56,7 @@ public class GeminiChatClientFactory : IChatClientFactory
 
     public async Task<IChatClient> GetChatClientAsync()
     {
-        string? apiKey = await apiKeyService.GetAsync();
+        string? apiKey = await apiKeyService.GetKeyAsync();
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new MissingApiKeyException();
 
