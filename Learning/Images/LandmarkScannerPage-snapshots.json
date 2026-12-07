@@ -1,0 +1,20 @@
+{
+  "screen": "LandmarkScannerPage",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\LandmarkScannerPage.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\LandmarkScannerPage-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\LandmarkScannerPage-block1-header.png"
+    },
+    {
+      "name": "content",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\LandmarkScannerPage-block2-content.png"
+    }
+  ],
+  "viewport": {
+    "width": 454,
+    "height": 950
+  },
+  "android": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\LandmarkScannerPage-android.png"
+}

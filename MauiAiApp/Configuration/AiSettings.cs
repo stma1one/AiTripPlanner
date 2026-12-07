@@ -8,6 +8,8 @@ public class AiSettings
     /// <summary>כינוי אמיתי ורשמי של Google המצביע תמיד על מודל Flash עדכני.</summary>
     public const string DefaultModel = "gemini-flash-latest";
 
+    public AiProvider Provider { get; set; } = AiProvider.Gemini;
+
     public string Model { get; set; } = DefaultModel;
 
     public double Temperature { get; set; } = 0.7;
