@@ -8,6 +8,8 @@
 **מה המשתמש מקבל בסוף השלב?**
 מסך הגדרות (`SettingsPage`) שבו המשתמש מדביק את מפתח ה-API שלו (ל-Gemini, או לכל ספק אחר כמו OpenAI / Claude), שומר אותו בצורה מוצפנת במכשיר (`SecureStorage`), או מוחק אותו — בלי שהמפתח ייכנס אי-פעם לקוד או ל-git.
 
+![צילום מסך חי של SettingsPage בסוף השלב](../Images/SettingsPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. **שמירת המפתח:** המשתמש פותח את `SettingsPage`, מדביק את מפתח ה-API ולוחץ **"שמור"**.
 2. `SettingsViewModel` מפעיל את `SaveCommand` וקורא ל-`IApiKeyService.SaveAsync(apiKey)`.
