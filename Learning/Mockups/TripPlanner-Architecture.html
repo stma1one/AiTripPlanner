@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>ארכיטקטורת TripPlanner AI (.NET MAUI MVVM)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", "Heebo", Arial, sans-serif; background: #f4f6fb; padding: 20px; color: #1e2433; }
+    .diagram { width: 720px; margin: 0 auto; background: #fff; border: 1px solid #d9e0f0; border-radius: 18px; padding: 22px; box-shadow: 0 10px 26px rgba(24,34,66,0.08); display: flex; flex-direction: column; gap: 14px; }
+    .title { text-align: center; }
+    .title h1 { font-size: 20px; color: #2b0b98; margin-bottom: 4px; }
+    .title p { font-size: 13px; color: #5a647a; }
+    .layer { border-radius: 14px; padding: 14px 16px; border: 1.5px solid #d9e0f0; }
+    .layer.view { background: #eef4ff; border-color: #3b82f6; }
+    .layer.vm { background: #f5f3ff; border-color: #512bd4; }
+    .layer.svc { background: #eefbf3; border-color: #198754; }
+    .layer.infra { background: #fff8eb; border-color: #d97706; }
+    .layer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .layer-head h2 { font-size: 15px; font-weight: 700; }
+    .layer-head span { font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: rgba(0,0,0,0.07); direction: ltr; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { background: #fff; border: 1px solid rgba(0,0,0,0.12); padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; direction: ltr; }
+    .arrow { text-align: center; font-size: 12px; font-weight: 700; color: #512bd4; }
+  </style>
+</head>
+<body>
+  <main class="diagram" data-guide-overview>
+    <header class="title" data-guide-block="header">
+      <h1>ארכיטקטורת השכבות של TripPlanner AI</h1>
+      <p>הפרדה מלאה בין תצוגה, לוגיקת מסך, שירותי AI ותשתית — מחוברים דרך Dependency Injection</p>
+    </header>
+
+    <section class="layer view" data-guide-block="views">
+      <div class="layer-head"><h2>שכבת התצוגה (Views — XAML + RTL)</h2><span>x:DataType Compiled Bindings</span></div>
+      <div class="chips">
+        <span class="chip">AppShell (Flyout + Tabs)</span>
+        <span class="chip">MainPage</span>
+        <span class="chip">AskTripPage</span>
+        <span class="chip">TripChatPage</span>
+        <span class="chip">ItineraryPage</span>
+        <span class="chip">LandmarkScannerPage</span>
+        <span class="chip">SettingsPage</span>
+      </div>
+    </section>
+
+    <div class="arrow">▼  Data Binding &amp; ICommand (CanExecute)  ▼</div>
+
+    <section class="layer vm" data-guide-block="viewmodels">
+      <div class="layer-head"><h2>שכבת הלוגיקה של המסך (ViewModels — Vanilla C# MVVM)</h2><span>INotifyPropertyChanged + IsLoading</span></div>
+      <div class="chips">
+        <span class="chip">BaseViewModel</span>
+        <span class="chip">AskTripViewModel</span>
+        <span class="chip">TripChatViewModel</span>
+        <span class="chip">ItineraryViewModel</span>
+        <span class="chip">LandmarkScannerViewModel</span>
+        <span class="chip">SettingsViewModel</span>
+      </div>
+    </section>
+
+    <div class="arrow">▼  Constructor Dependency Injection (Interfaces Only)  ▼</div>
+
+    <section class="layer svc" data-guide-block="services">
+      <div class="layer-head"><h2>שכבת השירותים (Services מעל Microsoft.Extensions.AI)</h2><span>IChatClient · ChatOptions · DataContent</span></div>
+      <div class="chips">
+        <span class="chip">IAiTextService (Ask + Stream)</span>
+        <span class="chip">IAiChatService (Chat + Tools)</span>
+        <span class="chip">IAiJsonService (JSON Schema)</span>
+        <span class="chip">IAiMediaService (Image/Audio/Video)</span>
+        <span class="chip">TravelTools</span>
+        <span class="chip">IMediaPickerService</span>
+      </div>
+    </section>
+
+    <div class="arrow">▼  IChatClientFactory (.AsIChatClient + UseFunctionInvocation)  ▼</div>
+
+    <section class="layer infra" data-guide-block="infra">
+      <div class="layer-head"><h2>תשתית, ספק AI ואבטחה (Infrastructure &amp; Security)</h2><span>Google.GenAI + SecureStorage</span></div>
+      <div class="chips">
+        <span class="chip">GeminiChatClientFactory</span>
+        <span class="chip">IApiKeyService (ISecureStorage)</span>
+        <span class="chip">AiSettings</span>
+        <span class="chip">ChatOptionsFactory</span>
+        <span class="chip">AiErrors</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

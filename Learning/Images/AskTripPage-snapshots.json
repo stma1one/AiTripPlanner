@@ -1,0 +1,20 @@
+{
+  "screen": "AskTripPage",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\AskTripPage.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\AskTripPage-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\AskTripPage-block1-header.png"
+    },
+    {
+      "name": "content",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\AskTripPage-block2-content.png"
+    }
+  ],
+  "viewport": {
+    "width": 454,
+    "height": 950
+  },
+  "android": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\AskTripPage-android.png"
+}

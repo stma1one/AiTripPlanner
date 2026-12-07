@@ -1,0 +1,138 @@
+# מדריך 3 · חיבור Gemini ל-`IChatClient`, שאלה ו-Streaming (`AskTripPage`)
+
+**Branch:** `step-03-ask-and-streaming` · **ממשיך מ:** `step-02-api-key`
+**דרך עבודה:** `IChatClient.GetResponseAsync` + `IChatClient.GetStreamingResponseAsync` (`Microsoft.Extensions.AI` מעל `Google.GenAI`).
+
+## המטרה והזרימה
+
+**מה המשתמש מקבל בסוף השלב?**
+מסך **"שאל מדריך" (`AskTripPage`)** שבו המשתמש שואל שאלת טיולים (למשל *"מה מומלץ לראות ברומא ביומיים?"*) ויכול לבחור בין:
+- **שאל (רגיל):** מחכה לתשובה מלאה אחת (`GetResponseAsync`).
+- **שאל בזרימה (Streaming):** התשובה נכתבת מילה אחרי מילה בזמן אמת (`GetStreamingResponseAsync`), עם כפתור **"עצור"** (`CancellationTokenSource`).
+
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. המשתמש מקליד שאלה ב-`AskTripPage` ולוחץ **"שאל"** או **"שאל בזרימה"**.
+2. `AskTripViewModel` בודק `CanSubmit()`, מדליק `IsLoading = true` וקורא ל-`IAiTextService.AskAsync` או `StreamAsync`.
+3. `ChatClientTextService` מבקש `IChatClient` מ-`IChatClientFactory` (`GeminiChatClientFactory`, המחלקה היחידה שמייבאת את `Google.GenAI` וקוראת ל-`.AsIChatClient(settings.Model)`).
+4. ב-Streaming, `ChatClientTextService` מחזיר כל מקטע טקסט (`update.Text`) עם `yield return` ו-`[EnumeratorCancellation]`, וה-ViewModel מצרף אותו ל-`Answer` בלולאת `await foreach`.
+5. לחיצה על **"עצור"** מפעילה `cancellation.Cancel()`, עוצרת את הזרם מיד בלי קריסה ומשאירה את הטקסט שכבר התקבל.
+
+**מה בונים בפועל בשלב הזה?**
+- `Helpers/MissingApiKeyException.cs`, `Helpers/AiErrors.cs`.
+- `Services/IChatClientFactory.cs`, `Services/GeminiChatClientFactory.cs`.
+- `Services/IAiTextService.cs`, `Services/ChatClientTextService.cs`.
+- `ViewModels/AskTripViewModel.cs`, `Views/AskTripPage.xaml` + בדיקות `Step03/AskTripTests.cs`.
+
+---
+
+## 1. למה צריך `IChatClientFactory` ולא פשוט להזריק `IChatClient` ב-DI (עם `UpdateKey`)?
+
+1. **ל-`Google.GenAI.Client` אין פעולת `UpdateKey()`:** הוא מקבל את מפתח ה-API בבנאי בלבד (`new Client(apiKey: apiKey)`). כדי להחליף מפתח חייבים לעשות `Dispose()` וליצור חדש.
+2. **DI הוא סינכרוני, אבל `SecureStorage` אסינכרוני:** בעליית האפליקציה עוד אי אפשר לקרוא `await SecureStorage.GetAsync(...)`, ולרוב למשתמש חדש עדיין אין מפתח בכלל.
+3. **מסך ההגדרות לא מכיר את Gemini:** `GeminiChatClientFactory` בודק אוטומטית `if (chatClient is null || cachedKey != apiKey)` ויוצר `IChatClient` חדש אם המפתח השתנה.
+
+```csharp
+using Google.GenAI;
+using MauiAiApp.Configuration;
+using Microsoft.Extensions.AI;
+
+namespace MauiAiApp.Services;
+
+public class GeminiChatClientFactory : IChatClientFactory
+{
+    private readonly IApiKeyService apiKeyService;
+    private readonly AiSettings settings;
+    private Client? sdkClient;
+    private IChatClient? chatClient;
+    private string? cachedKey;
+
+    public GeminiChatClientFactory(IApiKeyService apiKeyService, AiSettings settings)
+    {
+        this.apiKeyService = apiKeyService;
+        this.settings = settings;
+    }
+
+    public async Task<IChatClient> GetChatClientAsync()
+    {
+        string? apiKey = await apiKeyService.GetAsync();
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new MissingApiKeyException();
+
+        if (chatClient is null || cachedKey != apiKey)
+        {
+            chatClient?.Dispose();
+            sdkClient?.Dispose();
+            sdkClient = new Client(apiKey: apiKey);
+            chatClient = sdkClient.AsIChatClient(settings.Model);
+            cachedKey = apiKey;
+        }
+
+        return chatClient;
+    }
+}
+```
+
+---
+
+## 2. `ChatClientTextService` — שאלה רגילה ו-Streaming באותו שירות
+
+### לפני הקוד: מה עושים `IAsyncEnumerable<string>`, `yield return` ו-`[EnumeratorCancellation]`?
+- **`IAsyncEnumerable<string>`:** רשימה שכל איבר שלה מגיע מהרשת בעתיד; עוברים עליה ב-`await foreach`.
+- **`yield return update.Text`:** משחרר כל מקטע טקסט למסך ברגע שהוא מגיע, בלי לחכות לסוף התשובה.
+- **`[EnumeratorCancellation]`:** מחבר את ה-`CancellationToken` למתודת הזרימה כדי שכפתור "עצור" יבטל גם את קריאת הרשת.
+
+```csharp
+using System.Runtime.CompilerServices;
+using MauiAiApp.Configuration;
+using Microsoft.Extensions.AI;
+
+namespace MauiAiApp.Services;
+
+public class ChatClientTextService : IAiTextService
+{
+    private readonly IChatClientFactory chatClientFactory;
+    private readonly AiSettings settings;
+
+    public ChatClientTextService(IChatClientFactory chatClientFactory, AiSettings settings)
+    {
+        this.chatClientFactory = chatClientFactory;
+        this.settings = settings;
+    }
+
+    public async Task<string> AskAsync(string prompt, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(prompt))
+            throw new ArgumentException("השאלה ריקה.", nameof(prompt));
+
+        var chatClient = await chatClientFactory.GetChatClientAsync();
+        var options = ChatOptionsFactory.Create(settings);
+
+        var response = await chatClient.GetResponseAsync(prompt, options, cancellationToken);
+        return response.Text ?? string.Empty;
+    }
+
+    public async IAsyncEnumerable<string> StreamAsync(
+        string prompt,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(prompt))
+            throw new ArgumentException("השאלה ריקה.", nameof(prompt));
+
+        var chatClient = await chatClientFactory.GetChatClientAsync();
+        var options = ChatOptionsFactory.Create(settings);
+
+        await foreach (var update in chatClient.GetStreamingResponseAsync(prompt, options, cancellationToken))
+        {
+            if (!string.IsNullOrEmpty(update.Text))
+                yield return update.Text;
+        }
+    }
+}
+```
+
+### תצוגת המסך (`AskTripPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
+![מודל חזותי של מסך AskTripPage](../Images/AskTripPage-overview.png)
+
+## שאלות בקרה
+1. למה `GeminiChatClientFactory` היא המחלקה היחידה שמייבאת את `Google.GenAI`?
+2. איך `CancellationTokenSource` מאפשר לעצור Streaming באמצע בלי שהאפליקציה תקרוס?
