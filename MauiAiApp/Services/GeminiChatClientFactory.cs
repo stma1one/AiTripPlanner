@@ -1,0 +1,42 @@
+using Google.GenAI;
+using MauiAiApp.Configuration;
+using Microsoft.Extensions.AI;
+
+namespace MauiAiApp.Services;
+
+/// <summary>
+/// המחלקה היחידה בפרויקט שמייבאת את Google.GenAI ומחברת את Gemini לממשק האחיד IChatClient.
+/// </summary>
+public class GeminiChatClientFactory : IChatClientFactory
+{
+    private readonly IApiKeyService apiKeyService;
+    private readonly AiSettings settings;
+    private Client? sdkClient;
+    private IChatClient? chatClient;
+    private string? cachedKey;
+
+    public GeminiChatClientFactory(IApiKeyService apiKeyService, AiSettings settings)
+    {
+        this.apiKeyService = apiKeyService;
+        this.settings = settings;
+    }
+
+    public async Task<IChatClient> GetChatClientAsync()
+    {
+        string? apiKey = await apiKeyService.GetAsync();
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new MissingApiKeyException();
+
+        if (chatClient is null || cachedKey != apiKey)
+        {
+            chatClient?.Dispose();
+            sdkClient?.Dispose();
+
+            sdkClient = new Client(apiKey: apiKey);
+            chatClient = sdkClient.AsIChatClient(settings.Model);
+            cachedKey = apiKey;
+        }
+
+        return chatClient;
+    }
+}

@@ -10,6 +10,7 @@
 
     <TabBar>
         <ShellContent Title="בית" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+        <ShellContent Title="שאל מדריך" ContentTemplate="{DataTemplate views:AskTripPage}" Route="AskTripPage" />
         <ShellContent Title="הגדרות" ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
     </TabBar>
 

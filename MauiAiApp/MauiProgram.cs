@@ -26,8 +26,12 @@ public static class MauiProgram
 		builder.Services.AddAiServices();
 		builder.Services.TryAddSingleton<ISecureStorage>(_ => SecureStorage.Default);
 		builder.Services.AddSingleton<IApiKeyService, ApiKeyService>();
+		builder.Services.AddSingleton<IChatClientFactory, GeminiChatClientFactory>();
+		builder.Services.AddSingleton<IAiTextService, ChatClientTextService>();
 		builder.Services.AddTransient<SettingsViewModel>();
 		builder.Services.AddTransient<SettingsPage>();
+		builder.Services.AddTransient<AskTripViewModel>();
+		builder.Services.AddTransient<AskTripPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

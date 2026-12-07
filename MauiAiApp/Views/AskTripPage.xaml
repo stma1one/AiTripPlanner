@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiAiApp.ViewModels"
+             x:Class="MauiAiApp.Views.AskTripPage"
+             x:DataType="vm:AskTripViewModel"
+             Title="שאל מדריך">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label Text="שאל את מדריך הטיולים"
+                   Style="{StaticResource SubHeadline}" />
+
+            <Editor AutomationId="TripPromptEditor"
+                    Placeholder="למשל: מה מומלץ לראות ברומא ביומיים?"
+                    Text="{Binding Prompt}"
+                    AutoSize="TextChanges"
+                    MinimumHeightRequest="90" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Button AutomationId="AskTripButton"
+                        Text="שאל (רגיל)"
+                        Command="{Binding AskCommand}" />
+                <Button AutomationId="StreamTripButton"
+                        Text="שאל בזרימה (Streaming)"
+                        Command="{Binding StreamCommand}" />
+                <Button AutomationId="StopStreamButton"
+                        Text="עצור"
+                        Command="{Binding StopCommand}" />
+            </HorizontalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="Red"
+                   IsVisible="{Binding HasError}" />
+
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <Label AutomationId="TripAnswerLabel"
+                       Text="{Binding Answer}" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
