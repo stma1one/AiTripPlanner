@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiAiApp.ViewModels"
+             xmlns:models="clr-namespace:MauiAiApp.Models"
+             x:Class="MauiAiApp.Views.TripChatPage"
+             x:DataType="vm:TripChatViewModel"
+             Title="צ'אט וכלים">
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="16" RowSpacing="10">
+        <HorizontalStackLayout Grid.Row="0" Spacing="10">
+            <Label Text="צ'אט תכנון טיול (כולל המרת מטבע ותקציב)"
+                   Style="{StaticResource SubHeadline}"
+                   VerticalOptions="Center" />
+            <Button AutomationId="ClearChatButton"
+                    Text="נקה"
+                    Command="{Binding ClearCommand}" />
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="1"
+                        AutomationId="ChatMessagesCollection"
+                        ItemsSource="{Binding Messages}">
+            <CollectionView.EmptyView>
+                <Label Text="נסו לשאול: 'אני מתכנן טיול לרומא, כמה זה 150 EUR בשקלים?'"
+                       HorizontalTextAlignment="Center"
+                       VerticalOptions="Center"
+                       Padding="20" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Border Padding="12" Margin="0,4" StrokeShape="RoundRectangle 12">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding SenderLabel}" FontAttributes="Bold" FontSize="12" />
+                            <Label Text="{Binding Text}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="4">
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry Grid.Column="0"
+                   AutomationId="ChatDraftEntry"
+                   Placeholder="כתבו הודעה למדריך..."
+                   Text="{Binding Draft}" />
+            <Button Grid.Column="1"
+                    AutomationId="SendChatButton"
+                    Text="שליחה"
+                    Command="{Binding SendCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

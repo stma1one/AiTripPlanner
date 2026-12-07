@@ -33,7 +33,11 @@ public class GeminiChatClientFactory : IChatClientFactory
             sdkClient?.Dispose();
 
             sdkClient = new Client(apiKey: apiKey);
-            chatClient = sdkClient.AsIChatClient(settings.Model);
+            chatClient = sdkClient
+                .AsIChatClient(settings.Model)
+                .AsBuilder()
+                .UseFunctionInvocation()
+                .Build();
             cachedKey = apiKey;
         }
 
