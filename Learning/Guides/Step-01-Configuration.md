@@ -206,21 +206,53 @@ public static class ChatOptionsFactory
 
 ## 4. רישום ב-Dependency Injection (`MauiProgram.cs`)
 
-רושמים את `AiSettings` ב-`MauiProgram.cs` **בדיוק באותה צורה רגילה** שבה רושמים כל שירות אחר באפליקציית MAUI (כמו `DatabaseService` או `WebService`) — בלי שכבות הפשטה מיותרות:
+### מבנה הרישום המסודר ב-`MauiProgram.cs`
+כמו בכל פרויקט MAUI מסודר, מחלקים את הרישום ב-`MauiProgram.cs` ל-3 פעולות עזר ברורות (`RegisterServices`, `RegisterViewModels`, `RegisterViews`), וקוראים להן מתוך `CreateMauiApp()`:
+
+```csharp
+RegisterServices(builder);
+RegisterViewModels(builder);
+RegisterViews(builder);
+```
+
+בשלב 1 עדיין אין לנו מסכים או ViewModels חדשים, ולכן נתחיל ברישום הגדרות ה-AI בתוך `RegisterServices(MauiAppBuilder builder)` — **בדיוק כמו שרושמים שירות DB או WebService**.
+
+### הסבר שורה-אחר-שורה (לפני הקוד)
+1. **`AiSettings aiSettings = new AiSettings();`** — יוצר מופע אחד של מחלקת ההגדרות שלנו עם ערכי ברירת המחדל (שימו לב: כותבים את הטיפוס המפורש `AiSettings` ולא `var`, כדי שיהיה ברור מה הטיפוס של המשתנה).
+2. **`string? settingsError = aiSettings.Validate();`** — מפעיל את בדיקת התקינות שלנו; אם הכול תקין חוזר `null`, ואם יש טעות (למשל `Temperature = 5` או `Model` ריק) חוזרת הודעת שגיאה בעברית.
+3. **`if (settingsError is not null) throw new InvalidOperationException(...);`** — עוצר את עליית האפליקציה מיד עם הודעה ברורה במקרה של הגדרה שגויה (עדיף לגלות טעות בעלייה מאשר רק כשהמשתמש לוחץ על כפתור).
+4. **`builder.Services.AddSingleton(aiSettings);`** — רושם את אותו מופע `aiSettings` ב-DI כ-**Singleton**, כך שכל שירות שיבקש `AiSettings` בבנאי שלו יקבל אוטומטית את ההגדרות האלה.
+
+### הקוד ב-`MauiProgram.cs`
 
 ```csharp
 using MauiAiApp.Configuration;
 ```
 
-בתוך `CreateMauiApp()` בקובץ `MauiProgram.cs`:
-
 ```csharp
-var aiSettings = new AiSettings();
-string? settingsError = aiSettings.Validate();
-if (settingsError is not null)
-    throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+private static void RegisterServices(MauiAppBuilder builder)
+{
+    // 1. יצירת מופע אחד של הגדרות ה-AI (עם טיפוס מפורש במקום var)
+    AiSettings aiSettings = new AiSettings();
 
-builder.Services.AddSingleton(aiSettings);
+    // 2. בדיקת תקינות כבר בעליית האפליקציה (מחזיר null אם הכול תקין)
+    string? settingsError = aiSettings.Validate();
+    if (settingsError is not null)
+        throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+
+    // 3. רישום המופע כ-Singleton כדי שכל שירותי ה-AI יקבלו אותו דרך הבנאי
+    builder.Services.AddSingleton(aiSettings);
+}
+
+private static void RegisterViewModels(MauiAppBuilder builder)
+{
+    // בשלבים הבאים נרשום כאן את ה-ViewModels (AddTransient)
+}
+
+private static void RegisterViews(MauiAppBuilder builder)
+{
+    // בשלבים הבאים נרשום כאן את המסכים (AddTransient)
+}
 ```
 
 ### אורך חיים (Lifetime) — למה `AddSingleton`? והאם צריך נעילה / סמפור?
@@ -228,14 +260,11 @@ builder.Services.AddSingleton(aiSettings);
 | Lifetime | מתי נוצר מופע | מתאים ל |
 | :--- | :--- | :--- |
 | `AddSingleton` | מופע אחד לכל חיי האפליקציה | הגדרות (`AiSettings`), שירותי DB / WebService / AI |
-| `AddTransient` | מופע חדש בכל פתיחת מסך | `Pages` ו-`ViewModels` |
+| `AddTransient` | מופע חדש בכל פתיחת מסך | `Pages` (`RegisterViews`) ו-`ViewModels` (`RegisterViewModels`) |
 
 - **שאלה חשובה: אם `AiSettings` הוא `Singleton`, האם צריך סמפור או נעילה (`lock` / `SemaphoreSlim`)?**
   **לא!** נעילה נדרשת רק כשכמה תהליכונים (Threads) **משנים** נתון משותף במקביל. את `AiSettings` מגדירים פעם אחת בעליית האפליקציה, ומאותו רגע כל השירותים רק **קוראים** ממנו (Read-only) — וקריאה במקביל בטוחה לחלוטין ללא נעילה.
   *(לעומת זאת, ב-Singleton שמבצע אתחול משותף ומשתנה בזמן ריצה — כמו פתיחת חיבור SQLite או יצירת/החלפת `Client` — שם כן מקפידים על בטיחות תהליכונים).*
-
-### למה לבדוק `Validate()` כבר בעליית האפליקציה?
-אם בטעות כתבנו `Temperature = 5` או `Model = ""`, עדיף שהאפליקציה תעצור **מיד בעלייה** עם הודעה ברורה, ולא רק אחרי שהמשתמש לוחץ על כפתור.
 
 ## 5. הרצה
 הריצו את האפליקציה. לכאורה לא השתנה כלום - ועדיין "יישום AI" על המסך. זה בסדר: הכנו תשתית.

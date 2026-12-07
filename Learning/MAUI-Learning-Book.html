@@ -1193,16 +1193,46 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <p>הפרמטר האופציונלי <code>systemInstructionOverride</code> מאפשר בהמשך למסך מסוים (למשל צ'אט עם &quot;דמות&quot; או מתרגם) לתת למודל הוראת מערכת שונה באופן זמני, בלי לשנות את <code>AiSettings</code> של כל האפליקציה.</p>
 </div></div>
 <h2>4. רישום ב-Dependency Injection (<code>MauiProgram.cs</code>)</h2>
-<p>רושמים את <code>AiSettings</code> ב-<code>MauiProgram.cs</code> <strong>בדיוק באותה צורה רגילה</strong> שבה רושמים כל שירות אחר באפליקציית MAUI (כמו <code>DatabaseService</code> או <code>WebService</code>) — בלי שכבות הפשטה מיותרות:</p>
+<h3>מבנה הרישום המסודר ב-<code>MauiProgram.cs</code></h3>
+<p>כמו בכל פרויקט MAUI מסודר, מחלקים את הרישום ב-<code>MauiProgram.cs</code> ל-3 פעולות עזר ברורות (<code>RegisterServices</code>, <code>RegisterViewModels</code>, <code>RegisterViews</code>), וקוראים להן מתוך <code>CreateMauiApp()</code>:</p>
+<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="n">RegisterServices</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
+<span class="n">RegisterViewModels</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
+<span class="n">RegisterViews</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
+</code></pre></div></code></pre>
+<p>בשלב 1 עדיין אין לנו מסכים או ViewModels חדשים, ולכן נתחיל ברישום הגדרות ה-AI בתוך <code>RegisterServices(MauiAppBuilder builder)</code> — <strong>בדיוק כמו שרושמים שירות DB או WebService</strong>.</p>
+<h3>הסבר שורה-אחר-שורה (לפני הקוד)</h3>
+<ol>
+<li><strong><code>AiSettings aiSettings = new AiSettings();</code></strong> — יוצר מופע אחד של מחלקת ההגדרות שלנו עם ערכי ברירת המחדל (שימו לב: כותבים את הטיפוס המפורש <code>AiSettings</code> ולא <code>var</code>, כדי שיהיה ברור מה הטיפוס של המשתנה).</li>
+<li><strong><code>string? settingsError = aiSettings.Validate();</code></strong> — מפעיל את בדיקת התקינות שלנו; אם הכול תקין חוזר <code>null</code>, ואם יש טעות (למשל <code>Temperature = 5</code> או <code>Model</code> ריק) חוזרת הודעת שגיאה בעברית.</li>
+<li><strong><code>if (settingsError is not null) throw new InvalidOperationException(...);</code></strong> — עוצר את עליית האפליקציה מיד עם הודעה ברורה במקרה של הגדרה שגויה (עדיף לגלות טעות בעלייה מאשר רק כשהמשתמש לוחץ על כפתור).</li>
+<li><strong><code>builder.Services.AddSingleton(aiSettings);</code></strong> — רושם את אותו מופע <code>aiSettings</code> ב-DI כ-<strong>Singleton</strong>, כך שכל שירות שיבקש <code>AiSettings</code> בבנאי שלו יקבל אוטומטית את ההגדרות האלה.</li>
+</ol>
+<h3>הקוד ב-<code>MauiProgram.cs</code></h3>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">using</span><span class="w"> </span><span class="nn">MauiAiApp.Configuration</span><span class="p">;</span>
 </code></pre></div></code></pre>
-<p>בתוך <code>CreateMauiApp()</code> בקובץ <code>MauiProgram.cs</code>:</p>
-<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="kt">var</span><span class="w"> </span><span class="n">aiSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AiSettings</span><span class="p">();</span>
-<span class="kt">string?</span><span class="w"> </span><span class="n">settingsError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">aiSettings</span><span class="p">.</span><span class="n">Validate</span><span class="p">();</span>
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">settingsError</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
-<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">InvalidOperationException</span><span class="p">(</span><span class="s">$&quot;הגדרות AI לא תקינות: {settingsError}&quot;</span><span class="p">);</span>
+<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">RegisterServices</span><span class="p">(</span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// 1. יצירת מופע אחד של הגדרות ה-AI (עם טיפוס מפורש במקום var)</span>
+<span class="w">    </span><span class="n">AiSettings</span><span class="w"> </span><span class="n">aiSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AiSettings</span><span class="p">();</span>
 
-<span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="p">(</span><span class="n">aiSettings</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// 2. בדיקת תקינות כבר בעליית האפליקציה (מחזיר null אם הכול תקין)</span>
+<span class="w">    </span><span class="kt">string?</span><span class="w"> </span><span class="n">settingsError</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">aiSettings</span><span class="p">.</span><span class="n">Validate</span><span class="p">();</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">settingsError</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">InvalidOperationException</span><span class="p">(</span><span class="s">$&quot;הגדרות AI לא תקינות: {settingsError}&quot;</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// 3. רישום המופע כ-Singleton כדי שכל שירותי ה-AI יקבלו אותו דרך הבנאי</span>
+<span class="w">    </span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="p">(</span><span class="n">aiSettings</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">RegisterViewModels</span><span class="p">(</span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// בשלבים הבאים נרשום כאן את ה-ViewModels (AddTransient)</span>
+<span class="p">}</span>
+
+<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">RegisterViews</span><span class="p">(</span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// בשלבים הבאים נרשום כאן את המסכים (AddTransient)</span>
+<span class="p">}</span>
 </code></pre></div></code></pre>
 <h3>אורך חיים (Lifetime) — למה <code>AddSingleton</code>? והאם צריך נעילה / סמפור?</h3>
 <table>
@@ -1222,7 +1252,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <tr>
 <td style="text-align:left"><code>AddTransient</code></td>
 <td style="text-align:left">מופע חדש בכל פתיחת מסך</td>
-<td style="text-align:left"><code>Pages</code> ו-<code>ViewModels</code></td>
+<td style="text-align:left"><code>Pages</code> (<code>RegisterViews</code>) ו-<code>ViewModels</code> (<code>RegisterViewModels</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -1231,8 +1261,6 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <strong>לא!</strong> נעילה נדרשת רק כשכמה תהליכונים (Threads) <strong>משנים</strong> נתון משותף במקביל. את <code>AiSettings</code> מגדירים פעם אחת בעליית האפליקציה, ומאותו רגע כל השירותים רק <strong>קוראים</strong> ממנו (Read-only) — וקריאה במקביל בטוחה לחלוטין ללא נעילה.
 <em>(לעומת זאת, ב-Singleton שמבצע אתחול משותף ומשתנה בזמן ריצה — כמו פתיחת חיבור SQLite או יצירת/החלפת <code>Client</code> — שם כן מקפידים על בטיחות תהליכונים).</em></li>
 </ul>
-<h3>למה לבדוק <code>Validate()</code> כבר בעליית האפליקציה?</h3>
-<p>אם בטעות כתבנו <code>Temperature = 5</code> או <code>Model = &quot;&quot;</code>, עדיף שהאפליקציה תעצור <strong>מיד בעלייה</strong> עם הודעה ברורה, ולא רק אחרי שהמשתמש לוחץ על כפתור.</p>
 <h2>5. הרצה</h2>
 <p>הריצו את האפליקציה. לכאורה לא השתנה כלום - ועדיין &quot;יישום AI&quot; על המסך. זה בסדר: הכנו תשתית.</p>
 <h2>6. בדיקות - אילו Skip למחוק</h2>
