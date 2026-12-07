@@ -6,14 +6,52 @@
     xmlns:local="clr-namespace:MauiAiApp"
     xmlns:views="clr-namespace:MauiAiApp.Views"
     FlowDirection="RightToLeft"
+    FlyoutBehavior="Flyout"
     Title="TripPlanner AI">
 
-    <TabBar>
-        <ShellContent Title="בית" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
-        <ShellContent Title="שאל מדריך" ContentTemplate="{DataTemplate views:AskTripPage}" Route="AskTripPage" />
-        <ShellContent Title="צ'אט וכלים" ContentTemplate="{DataTemplate views:TripChatPage}" Route="TripChatPage" />
-        <ShellContent Title="מסלול יומי" ContentTemplate="{DataTemplate views:ItineraryPage}" Route="ItineraryPage" />
-        <ShellContent Title="הגדרות" ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
-    </TabBar>
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,28,20,16"
+                             Spacing="4"
+                             BackgroundColor="{StaticResource Primary}">
+            <Label Text="TripPlanner AI"
+                   TextColor="White"
+                   FontSize="22"
+                   FontAttributes="Bold" />
+            <Label Text="מדריך טיולים חכם (.NET MAUI)"
+                   TextColor="{StaticResource Secondary}"
+                   FontSize="13" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+
+    <FlyoutItem Title="תכנון טיול" FlyoutDisplayOptions="AsSingleItem">
+        <Tab Title="בית">
+            <ShellContent Title="בית"
+                          ContentTemplate="{DataTemplate local:MainPage}"
+                          Route="MainPage" />
+        </Tab>
+        <Tab Title="שאל מדריך">
+            <ShellContent Title="שאל מדריך"
+                          ContentTemplate="{DataTemplate views:AskTripPage}"
+                          Route="AskTripPage" />
+        </Tab>
+        <Tab Title="צ'אט וכלים">
+            <ShellContent Title="צ'אט וכלים"
+                          ContentTemplate="{DataTemplate views:TripChatPage}"
+                          Route="TripChatPage" />
+        </Tab>
+    </FlyoutItem>
+    <FlyoutItem Title="כלים חכמים" FlyoutDisplayOptions="AsSingleItem">
+        <Tab Title="מסלול יומי">
+            <ShellContent Title="מסלול יומי"
+                          ContentTemplate="{DataTemplate views:ItineraryPage}"
+                          Route="ItineraryPage" />
+        </Tab>
+    </FlyoutItem>
+    <FlyoutItem Title="הגדרות" FlyoutDisplayOptions="AsSingleItem">
+        <ShellContent Title="הגדרות מפתח API"
+                      ContentTemplate="{DataTemplate views:SettingsPage}"
+                      Route="SettingsPage" />
+    </FlyoutItem>
 
 </Shell>
