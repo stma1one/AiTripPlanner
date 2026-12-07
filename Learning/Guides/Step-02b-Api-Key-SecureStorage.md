@@ -1,7 +1,7 @@
-# מדריך 2 · מפתח API מחוץ לקוד: SecureStorage ומסך הגדרות
+# מדריך 2ב · מפתח API מחוץ לקוד: SecureStorage ומסך הגדרות
 
 **Branch:** `step-02-api-key` · **ממשיך מ:** `step-01-configuration`
-**מדריך נלווה:** "ניהול מפתח API - דרכים ואבטחה" (קראו אותו לפני השלב!)
+**קריאה מקדימה:** `Step-02a-Api-Key-Security-Guide` ("ניהול מפתח API: דרכים ואבטחה")
 
 ## המטרה והזרימה
 
@@ -283,8 +283,8 @@ public class SettingsViewModel : BaseViewModel
 
 ## 5. SettingsPage
 
-### תצוגת המסך (`SettingsPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך SettingsPage](../Images/SettingsPage-overview.png)
+### תצוגת המסך (`SettingsPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של SettingsPage מאמולטור Android](../Images/SettingsPage-live.png)
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -345,25 +345,44 @@ public partial class SettingsPage : ContentPage
 }
 ```
 
-## 6. רישום ב-DI ו-Shell
+## 6. רישום ב-DI (`MauiProgram.cs`) וב-`AppShell`
 
-ב-`AiServiceCollectionExtensions` נוספו שתי שורות:
-
-```csharp
-services.TryAddSingleton<ISecureStorage>(_ => SecureStorage.Default);
-services.AddSingleton<IApiKeyService, ApiKeyService>();
-```
-
-`TryAdd` = "רק אם עוד לא נרשם". בבדיקות נרשום קודם SecureStorage מזויף, והוא יישאר.
-
-ב-`MauiProgram` רושמים את המסך ואת ה-ViewModel:
+כזכור משלב 1, אנחנו מארגנים את הרישום ב-`MauiProgram.cs` באמצעות שלוש מתודות הרחבה (Extension Methods) ברורות על `MauiAppBuilder`:
 
 ```csharp
-builder.Services.AddTransient<SettingsViewModel>();
-builder.Services.AddTransient<SettingsPage>();
+public static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
+{
+    AiSettings aiSettings = new AiSettings();
+    string? settingsError = aiSettings.Validate();
+    if (settingsError is not null)
+        throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+
+    builder.Services.AddSingleton(aiSettings);
+    builder.Services.AddSingleton<ISecureStorage>(SecureStorage.Default);
+    builder.Services.AddSingleton<IApiKeyService, ApiKeyService>();
+    return builder;
+}
+
+public static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
+{
+    builder.Services.AddTransient<SettingsViewModel>();
+    return builder;
+}
+
+public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
+{
+    builder.Services.AddTransient<SettingsPage>();
+    return builder;
+}
 ```
 
-ב-`AppShell.xaml` עברנו ל-`TabBar`. מכיוון שהמסך רשום ב-DI, ה-Shell יוצר אותו דרך ה-DI ומזריק לו את ה-ViewModel.
+### שתי הערות חשובות על השורה `AddSingleton<ISecureStorage>(SecureStorage.Default)`
+1. **למה `AddSingleton` רגיל (בלי `TryAddSingleton`)?**
+   אנחנו מעבירים ישירות את האובייקט הקיים `SecureStorage.Default` בתור ה-Singleton של הממשק `ISecureStorage`. אין צורך ב-`TryAddSingleton`, כי בבדיקות היחידה אנחנו יוצרים את `ApiKeyService` ישירות עם `new InMemorySecureStorage()` בלי לעבור דרך `MauiProgram`.
+2. **מה אם תראו באינטרנט או בתיעוד `AddSingleton<ISecureStorage>(_ => SecureStorage.Default)`?**
+   התו `_` (קו תחתון) נקרא ב-C# **Discard** ("משתנה לפח"). כשרושמים פונקציית Lambda ב-DI (`sp => ...`), ה-DI Container מעביר לה פרמטר מסוג `IServiceProvider`, וכאשר אנחנו לא צריכים להשתמש בו כלל — כותבים `_` כדי להגיד לקומפיילר ולקורא: *"הפרמטר הזה מגיע, אבל בכוונה אני מתעלם ממנו"*. במקרה שלנו אפשר פשוט להעביר את `SecureStorage.Default` ישירות בלי Lambda ובלי `_`!
+
+ב-`AppShell.xaml` מוסיפים את `SettingsPage` לניווט (`FlyoutItem` / `ShellContent`). מכיוון שהמסך וה-ViewModel רשומים ב-`RegisterViews` וב-`RegisterViewModels`, ה-Shell יוצר את `SettingsPage` דרך ה-DI ומזריק לו אוטומטית את `SettingsViewModel`.
 
 ## 7. הרצה
 1. צרו מפתח ב-Google AI Studio (ראו המדריך הנלווה).
