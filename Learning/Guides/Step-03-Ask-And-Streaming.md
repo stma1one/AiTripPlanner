@@ -130,8 +130,8 @@ public class ChatClientTextService : IAiTextService
 }
 ```
 
-### תצוגת המסך (`AskTripPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך AskTripPage](../Images/AskTripPage-overview.png)
+### תצוגת המסך (`AskTripPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של AskTripPage מאמולטור Android](../Images/AskTripPage-live.png)
 
 ## שאלות בקרה
 1. למה `GeminiChatClientFactory` היא המחלקה היחידה שמייבאת את `Google.GenAI`?

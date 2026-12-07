@@ -39,8 +39,8 @@ var response = await chatClient.GetResponseAsync(prompt, options, cancellationTo
 return response.Text ?? string.Empty;
 ```
 
-### תצוגת המסך (`ItineraryPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך ItineraryPage](../Images/ItineraryPage-overview.png)
+### תצוגת המסך (`ItineraryPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של ItineraryPage מאמולטור Android](../Images/ItineraryPage-live.png)
 
 ## שאלות בקרה
 1. למה עדיף לעבוד עם `ChatResponseFormat.ForJsonSchema` במקום לפרסר טקסט חופשי עם `string.Split`?

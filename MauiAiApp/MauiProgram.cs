@@ -10,16 +10,17 @@ public static class MauiProgram
 {
 	public static MauiApp CreateMauiApp()
 	{
-		var builder = MauiApp.CreateBuilder();
+		MauiAppBuilder builder = MauiApp.CreateBuilder();
 		builder
 			.UseMauiApp<App>()
 			.ConfigureFonts(fonts =>
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-			});
-
-		builder.Services.AddAiServices();
+			})
+			.RegisterServices()
+			.RegisterViewModels()
+			.RegisterViews();
 
 #if DEBUG
 		builder.Logging.AddDebug();
@@ -29,5 +30,30 @@ public static class MauiProgram
 		builder.AddMauiDevFlowAgent();
 #endif
 		return builder.Build();
+	}
+
+	private static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
+	{
+		// 1. יצירת אובייקט הגדרות ה-AI ובדיקת תקינות כבר בעליית האפליקציה
+		AiSettings aiSettings = new AiSettings();
+		string? settingsError = aiSettings.Validate();
+		if (settingsError is not null)
+			throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+
+		// רישום ההגדרות כ-Singleton (מופע יחיד לקריאה בלבד לכל חיי האפליקציה)
+		builder.Services.AddSingleton(aiSettings);
+		return builder;
+	}
+
+	private static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
+	{
+		// ViewModels יתווספו החל משלב 2
+		return builder;
+	}
+
+	private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
+	{
+		// Views יתווספו החל משלב 2
+		return builder;
 	}
 }
