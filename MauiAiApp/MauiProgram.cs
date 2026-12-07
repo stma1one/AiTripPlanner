@@ -35,12 +35,15 @@ public static class MauiProgram
 		builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.CalculateTripBudget));
 		builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.GetCurrentLocalTime));
 		builder.Services.AddSingleton<IAiChatService, ChatClientChatService>();
+		builder.Services.AddSingleton<IAiJsonService, ChatClientJsonService>();
 		builder.Services.AddTransient<SettingsViewModel>();
 		builder.Services.AddTransient<SettingsPage>();
 		builder.Services.AddTransient<AskTripViewModel>();
 		builder.Services.AddTransient<AskTripPage>();
 		builder.Services.AddTransient<TripChatViewModel>();
 		builder.Services.AddTransient<TripChatPage>();
+		builder.Services.AddTransient<ItineraryViewModel>();
+		builder.Services.AddTransient<ItineraryPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();
