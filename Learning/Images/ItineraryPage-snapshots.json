@@ -1,0 +1,20 @@
+{
+  "screen": "ItineraryPage",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\ItineraryPage.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\ItineraryPage-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\ItineraryPage-block1-header.png"
+    },
+    {
+      "name": "content",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\ItineraryPage-block2-content.png"
+    }
+  ],
+  "viewport": {
+    "width": 454,
+    "height": 950
+  },
+  "android": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\ItineraryPage-android.png"
+}

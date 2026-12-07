@@ -15,7 +15,7 @@
 > 2. **משתנה סביבה (`GEMINI_API_KEY`) הוא רק גיבוי אופציונלי לפיתוח במחשב (Windows/Mac):** אם לא נשמר שום מפתח ב-`SecureStorage`, השירות בודק אם מוגדר `GEMINI_API_KEY`. אם כן נשמר מפתח ב-`SecureStorage` — הוא תמיד קודם.
 
 ## איך משיגים מפתח Gemini
-1. נכנסים ל-Google AI Studio: https://aistudio.google.com/api-keys
+1. נכנסים ל-[Google AI Studio — ניהול מפתחות API](https://aistudio.google.com/api-keys).
 2. **Create API key** (בוחרים פרויקט או יוצרים חדש).
 3. מעתיקים את המפתח ושומרים אותו במקום בטוח (מנהל סיסמאות).
 4. במסלול החינמי יש מגבלות קצב (Rate limits). אם מקבלים שגיאה 429 - מחכים ומנסים שוב.
@@ -97,6 +97,6 @@ export GEMINI_API_KEY="המפתח-שלכם"
 3. רק אז - אם צריך - מנקים את ההיסטוריה (`git filter-repo`). ניקוי בלי ביטול לא מספיק: ייתכן שמישהו כבר העתיק.
 
 ## מקורות
-- SecureStorage ב-MAUI: https://learn.microsoft.com/dotnet/maui/platform-integration/storage/secure-storage
-- מפתחות Gemini: https://ai.google.dev/gemini-api/docs/api-key
-- Google Gen AI .NET SDK (משתני סביבה): https://googleapis.github.io/dotnet-genai/
+- [SecureStorage ב-.NET MAUI (Microsoft Learn)](https://learn.microsoft.com/dotnet/maui/platform-integration/storage/secure-storage)
+- [ניהול מפתחות Gemini API (Google AI)](https://ai.google.dev/gemini-api/docs/api-key)
+- [Google Gen AI .NET SDK (תיעוד רשמי)](https://googleapis.github.io/dotnet-genai/)
