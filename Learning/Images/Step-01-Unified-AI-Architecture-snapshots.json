@@ -1,0 +1,27 @@
+{
+  "screen": "Step-01-Unified-AI-Architecture",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\Step-01-Unified-AI-Architecture.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-01-Unified-AI-Architecture-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-01-Unified-AI-Architecture-block1-header.png"
+    },
+    {
+      "name": "app-layer",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-01-Unified-AI-Architecture-block2-app-layer.png"
+    },
+    {
+      "name": "abstraction",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-01-Unified-AI-Architecture-block3-abstraction.png"
+    },
+    {
+      "name": "providers",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-01-Unified-AI-Architecture-block4-providers.png"
+    }
+  ],
+  "viewport": {
+    "width": 784,
+    "height": 950
+  }
+}
