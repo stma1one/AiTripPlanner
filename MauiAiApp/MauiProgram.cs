@@ -6,7 +6,6 @@ using MauiAiApp.Services;
 using MauiAiApp.ViewModels;
 using MauiAiApp.Views;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace MauiAiApp;
@@ -49,7 +48,7 @@ public static class MauiProgram
 		builder.Services.AddSingleton(aiSettings);
 
 		// 2. אחסון מאובטח ומפתח API
-		builder.Services.TryAddSingleton<ISecureStorage>(_ => SecureStorage.Default);
+		builder.Services.AddSingleton<ISecureStorage>(SecureStorage.Default);
 		builder.Services.AddSingleton<IApiKeyService, ApiKeyService>();
 
 		// 3. ספק ה-AI (Gemini דרך IChatClient) ושירותי האפליקציה

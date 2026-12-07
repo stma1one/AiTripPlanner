@@ -44,8 +44,8 @@ var response = await chatClient.GetResponseAsync(new[] { message }, options, can
 return response.Text ?? string.Empty;
 ```
 
-### תצוגת המסך (`LandmarkScannerPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך LandmarkScannerPage](../Images/LandmarkScannerPage-overview.png)
+### תצוגת המסך (`LandmarkScannerPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של LandmarkScannerPage מאמולטור Android](../Images/LandmarkScannerPage-live.png)
 
 ## שאלות בקרה
 1. למה עטפנו את `FilePicker.Default` בתוך `IMediaPickerService` במקום לקרוא לו ישירות מ-`LandmarkScannerViewModel`?
