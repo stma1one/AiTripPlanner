@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiAiApp.ViewModels"
+             x:Class="MauiAiApp.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="הגדרות">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+            <Label Text="הגדרות מפתח API"
+                   Style="{StaticResource SubHeadline}" />
+
+            <Label Text="הדביקו כאן את מפתח ה-Gemini API שלכם מ-Google AI Studio. המפתח נשמר מוצפן במכשיר בלבד (SecureStorage) ולא נכנס לקוד."
+                   FontSize="14" />
+
+            <Entry AutomationId="ApiKeyEntry"
+                   Placeholder="הדביקו מפתח API..."
+                   IsPassword="True"
+                   Text="{Binding ApiKeyInput}" />
+
+            <HorizontalStackLayout Spacing="12">
+                <Button AutomationId="SaveApiKeyButton"
+                        Text="שמור מפתח"
+                        Command="{Binding SaveCommand}" />
+                <Button AutomationId="ClearApiKeyButton"
+                        Text="מחק מפתח"
+                        Command="{Binding ClearCommand}" />
+            </HorizontalStackLayout>
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}" />
+
+            <Label AutomationId="SettingsStatusLabel"
+                   Text="{Binding StatusMessage}"
+                   FontAttributes="Bold" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="Red"
+                   IsVisible="{Binding HasError}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

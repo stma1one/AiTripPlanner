@@ -2,6 +2,10 @@
 using Microsoft.Maui.DevFlow.Agent;
 #endif
 using MauiAiApp.Configuration;
+using MauiAiApp.Services;
+using MauiAiApp.ViewModels;
+using MauiAiApp.Views;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 
 namespace MauiAiApp;
@@ -20,6 +24,10 @@ public static class MauiProgram
 			});
 
 		builder.Services.AddAiServices();
+		builder.Services.TryAddSingleton<ISecureStorage>(_ => SecureStorage.Default);
+		builder.Services.AddSingleton<IApiKeyService, ApiKeyService>();
+		builder.Services.AddTransient<SettingsViewModel>();
+		builder.Services.AddTransient<SettingsPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

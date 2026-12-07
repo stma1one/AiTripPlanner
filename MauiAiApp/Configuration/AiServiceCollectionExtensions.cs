@@ -1,4 +1,6 @@
+using MauiAiApp.Services;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MauiAiApp.Configuration;
 
@@ -19,6 +21,8 @@ public static class AiServiceCollectionExtensions
             throw new InvalidOperationException($"הגדרות AI לא תקינות: {error}");
 
         services.AddSingleton(settings);
+        services.TryAddSingleton<ISecureStorage>(_ => SecureStorage.Default);
+        services.AddSingleton<IApiKeyService, ApiKeyService>();
         return services;
     }
 }
