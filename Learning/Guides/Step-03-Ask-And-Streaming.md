@@ -10,6 +10,8 @@
 - **שאל (רגיל):** מחכה לתשובה מלאה אחת (`GetResponseAsync`).
 - **שאל בזרימה (Streaming):** התשובה נכתבת מילה אחרי מילה בזמן אמת (`GetStreamingResponseAsync`), עם כפתור **"עצור"** (`CancellationTokenSource`).
 
+![צילום מסך חי של AskTripPage בסוף השלב](../Images/AskTripPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש מקליד שאלה ב-`AskTripPage` ולוחץ **"שאל"** או **"שאל בזרימה"**.
 2. `AskTripViewModel` בודק `CanSubmit()`, מדליק `IsLoading = true` וקורא ל-`IAiTextService.AskAsync` או `StreamAsync`.
