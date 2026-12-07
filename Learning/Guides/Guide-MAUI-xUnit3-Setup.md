@@ -15,16 +15,14 @@
 1. **מוסיפים `net10.0` לרשימת ה-`<TargetFrameworks>`** (בנוסף לאנדרואיד/Windows/iOS).
 2. **מגדירים ש-`OutputType` יהיה `Exe` רק כשהיעד אינו `net10.0`** (כך ב-`net10.0` הפרויקט מתקמפל כספרייה שניתן לבדוק).
 
-```xml
-<PropertyGroup>
-    <!-- מוסיפים net10.0 כדי לאפשר לפרויקט הבדיקות להסתמך על הפרויקט -->
-    <TargetFrameworks>net10.0;net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+<pre dir="ltr" style="direction:ltr;text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;"><code>&lt;PropertyGroup&gt;
+    &lt;!-- מוסיפים net10.0 כדי לאפשר לפרויקט הבדיקות להסתמך על הפרויקט --&gt;
+    &lt;TargetFrameworks&gt;<mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">net10.0;</mark>net10.0-android;net10.0-ios;net10.0-maccatalyst&lt;/TargetFrameworks&gt;
+    &lt;TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))"&gt;$(TargetFrameworks);net10.0-windows10.0.19041.0&lt;/TargetFrameworks&gt;
 
-    <!-- ב-net10.0 מתקמפל כספריית מחלקות (Library), ובשאר הפלטפורמות כאפליקציה (Exe) -->
-    <OutputType Condition="'$(TargetFramework)' != 'net10.0'">Exe</OutputType>
-</PropertyGroup>
-```
+    &lt;!-- ב-net10.0 מתקמפל כספריית מחלקות (Library), ובשאר הפלטפורמות כאפליקציה (Exe) --&gt;
+    &lt;OutputType <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">Condition="'$(TargetFramework)' != 'net10.0'"</mark>&gt;Exe&lt;/OutputType&gt;
+&lt;/PropertyGroup&gt;</code></pre>
 
 > **שימו לב:** אם מדובר בפרויקט `.NET 9`, החליפו `net10.0` ב-`net9.0` בהתאמה.
 
@@ -89,30 +87,28 @@ dotnet sln add MyMauiApp.Tests/MyMauiApp.Tests.csproj
   dotnet add MyMauiApp.Tests/MyMauiApp.Tests.csproj package xunit.runner.visualstudio
   ```
 
-קובץ **`MyMauiApp.Tests.csproj`** תקין ייראה כך (הגרסאות מתעדכנות אוטומטית לפי NuGet):
+### ולידציה — בדקו שבקובץ `MyMauiApp.Tests.csproj` מופיעות השורות המסומנות במרקר:
 
-```xml
-<Project Sdk="Microsoft.NET.Sdk">
+<pre dir="ltr" style="direction:ltr;text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;"><code>&lt;Project Sdk="Microsoft.NET.Sdk"&gt;
 
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;<mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">net10.0</mark>&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;IsPackable&gt;false&lt;/IsPackable&gt;
+  &lt;/PropertyGroup&gt;
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageReference Include="xunit.v3" Version="4.0.4" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
-  </ItemGroup>
+  &lt;ItemGroup&gt;
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">&lt;PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" /&gt;</mark>
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">&lt;PackageReference Include="xunit.v3" Version="4.0.4" /&gt;</mark>
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">&lt;PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" /&gt;</mark>
+  &lt;/ItemGroup&gt;
 
-  <ItemGroup>
-    <Using Include="Xunit" />
-  </ItemGroup>
+  &lt;ItemGroup&gt;
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">&lt;Using Include="Xunit" /&gt;</mark>
+  &lt;/ItemGroup&gt;
 
-</Project>
-```
+&lt;/Project&gt;</code></pre>
 
 > שימו לב לשורה `<Using Include="Xunit" />` — היא מוסיפה `global using Xunit;` אוטומטית, כך שאין צורך לכתוב `using Xunit;` בראש כל קובץ בדיקות.
 
@@ -140,12 +136,11 @@ dotnet sln add MyMauiApp.Tests/MyMauiApp.Tests.csproj
 dotnet add MyMauiApp.Tests/MyMauiApp.Tests.csproj reference MyMauiApp/MyMauiApp.csproj
 ```
 
-לאחר הקישור, יתווסף אוטומטית הבלוק הבא בתוך `MyMauiApp.Tests.csproj`:
-```xml
-<ItemGroup>
-  <ProjectReference Include="..\MyMauiApp\MyMauiApp.csproj" />
-</ItemGroup>
-```
+### ולידציה — בדקו שהשורה המסומנת נוספה אוטומטית לקובץ `MyMauiApp.Tests.csproj`:
+
+<pre dir="ltr" style="direction:ltr;text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;"><code>&lt;ItemGroup&gt;
+  <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">&lt;ProjectReference Include="..\MyMauiApp\MyMauiApp.csproj" /&gt;</mark>
+&lt;/ItemGroup&gt;</code></pre>
 
 ---
 
