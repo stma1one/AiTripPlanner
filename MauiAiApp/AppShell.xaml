@@ -23,6 +23,7 @@
         </VerticalStackLayout>
     </Shell.FlyoutHeader>
 
+
     <FlyoutItem Title="תכנון טיול" FlyoutDisplayOptions="AsSingleItem">
         <Tab Title="בית">
             <ShellContent Title="בית"
@@ -40,7 +41,6 @@
                           Route="TripChatPage" />
         </Tab>
     </FlyoutItem>
-
     <FlyoutItem Title="כלים חכמים" FlyoutDisplayOptions="AsSingleItem">
         <Tab Title="מסלול יומי">
             <ShellContent Title="מסלול יומי"
@@ -53,7 +53,6 @@
                           Route="LandmarkScannerPage" />
         </Tab>
     </FlyoutItem>
-
     <FlyoutItem Title="הגדרות" FlyoutDisplayOptions="AsSingleItem">
         <ShellContent Title="הגדרות מפתח API"
                       ContentTemplate="{DataTemplate views:SettingsPage}"

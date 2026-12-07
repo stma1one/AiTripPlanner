@@ -1808,8 +1808,8 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <li><strong>מה אם תראו באינטרנט או בתיעוד <code>AddSingleton&lt;ISecureStorage&gt;(_ =&gt; SecureStorage.Default)</code>?</strong>
 התו <code>_</code> (קו תחתון) נקרא ב-C# <strong>Discard</strong> (&quot;משתנה לפח&quot;). כשרושמים פונקציית Lambda ב-DI (<code>sp =&gt; ...</code>), ה-DI Container מעביר לה פרמטר מסוג <code>IServiceProvider</code>, וכאשר אנחנו לא צריכים להשתמש בו כלל — כותבים <code>_</code> כדי להגיד לקומפיילר ולקורא: <em>&quot;הפרמטר הזה מגיע, אבל בכוונה אני מתעלם ממנו&quot;</em>. במקרה שלנו אפשר פשוט להעביר את <code>SecureStorage.Default</code> ישירות בלי Lambda ובלי <code>_</code>!</li>
 </ol>
-<h3>עדכון <code>AppShell.xaml</code> (הוספת לשונית הגדרות)</h3>
-<p>ב-<code>AppShell.xaml</code> מוסיפים את מרחב השמות <code>xmlns:views=&quot;clr-namespace:MauiAiApp.Views&quot;</code>, ומעבירים את הניווט ל-<code>TabBar</code> עם לשונית <strong>&quot;בית&quot;</strong> ולשונית <strong>&quot;הגדרות&quot;</strong> (<code>SettingsPage</code>):</p>
+<h3>עדכון <code>AppShell.xaml</code> (מבנה ה-Flyout וצירוף מסך ההגדרות)</h3>
+<p>כדי לבנות כבר מהתחלה לקראת התצורה הסופית של האפליקציה (תפריט צד <code>Flyout</code> עם כותרת ממותגת וטאבים פנימיים שיתווספו בהדרגה בשלבים הבאים), מגדירים ב-<code>AppShell.xaml</code> את <code>FlyoutBehavior=&quot;Flyout&quot;</code>, את <code>&lt;Shell.FlyoutHeader&gt;</code>, את קבוצת <strong>&quot;תכנון טיול&quot;</strong> (<code>MainPage</code>) ואת פריט הניווט <strong>&quot;הגדרות&quot;</strong> (<code>SettingsPage</code>):</p>
 <pre><code class="language-xml"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">XML</span></div><pre class="highlight"><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;</span>
 <span class="nt">&lt;Shell</span>
 <span class="w">    </span><span class="na">x:Class=</span><span class="s">&quot;MauiAiApp.AppShell&quot;</span>
@@ -1818,16 +1818,41 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">    </span><span class="na">xmlns:local=</span><span class="s">&quot;clr-namespace:MauiAiApp&quot;</span>
 <span class="w">    </span><span class="na">xmlns:views=</span><span class="s">&quot;clr-namespace:MauiAiApp.Views&quot;</span>
 <span class="w">    </span><span class="na">FlowDirection=</span><span class="s">&quot;RightToLeft&quot;</span>
+<span class="w">    </span><span class="na">FlyoutBehavior=</span><span class="s">&quot;Flyout&quot;</span>
 <span class="w">    </span><span class="na">Title=</span><span class="s">&quot;TripPlanner AI&quot;</span><span class="nt">&gt;</span>
 
-<span class="w">    </span><span class="nt">&lt;TabBar&gt;</span>
-<span class="w">        </span><span class="nt">&lt;ShellContent</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;בית&quot;</span><span class="w"> </span><span class="na">ContentTemplate=</span><span class="s">&quot;{DataTemplate local:MainPage}&quot;</span><span class="w"> </span><span class="na">Route=</span><span class="s">&quot;MainPage&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="w">        </span><span class="nt">&lt;ShellContent</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;הגדרות&quot;</span><span class="w"> </span><span class="na">ContentTemplate=</span><span class="s">&quot;{DataTemplate views:SettingsPage}&quot;</span><span class="w"> </span><span class="na">Route=</span><span class="s">&quot;SettingsPage&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="w">    </span><span class="nt">&lt;/TabBar&gt;</span>
+<span class="w">    </span><span class="nt">&lt;Shell.FlyoutHeader&gt;</span>
+<span class="w">        </span><span class="nt">&lt;VerticalStackLayout</span><span class="w"> </span><span class="na">Padding=</span><span class="s">&quot;20,28,20,16&quot;</span>
+<span class="w">                             </span><span class="na">Spacing=</span><span class="s">&quot;4&quot;</span>
+<span class="w">                             </span><span class="na">BackgroundColor=</span><span class="s">&quot;{StaticResource Primary}&quot;</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="nt">&lt;Label</span><span class="w"> </span><span class="na">Text=</span><span class="s">&quot;TripPlanner AI&quot;</span>
+<span class="w">                   </span><span class="na">TextColor=</span><span class="s">&quot;White&quot;</span>
+<span class="w">                   </span><span class="na">FontSize=</span><span class="s">&quot;22&quot;</span>
+<span class="w">                   </span><span class="na">FontAttributes=</span><span class="s">&quot;Bold&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">            </span><span class="nt">&lt;Label</span><span class="w"> </span><span class="na">Text=</span><span class="s">&quot;מדריך טיולים חכם (.NET MAUI)&quot;</span>
+<span class="w">                   </span><span class="na">TextColor=</span><span class="s">&quot;{StaticResource Secondary}&quot;</span>
+<span class="w">                   </span><span class="na">FontSize=</span><span class="s">&quot;13&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/VerticalStackLayout&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/Shell.FlyoutHeader&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;FlyoutItem</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;תכנון טיול&quot;</span><span class="w"> </span><span class="na">FlyoutDisplayOptions=</span><span class="s">&quot;AsSingleItem&quot;</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;Tab</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;בית&quot;</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="nt">&lt;ShellContent</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;בית&quot;</span>
+<span class="w">                          </span><span class="na">ContentTemplate=</span><span class="s">&quot;{DataTemplate local:MainPage}&quot;</span>
+<span class="w">                          </span><span class="na">Route=</span><span class="s">&quot;MainPage&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/Tab&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/FlyoutItem&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;FlyoutItem</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;הגדרות&quot;</span><span class="w"> </span><span class="na">FlyoutDisplayOptions=</span><span class="s">&quot;AsSingleItem&quot;</span><span class="nt">&gt;</span>
+<span class="w">        </span><span class="nt">&lt;ShellContent</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;הגדרות מפתח API&quot;</span>
+<span class="w">                      </span><span class="na">ContentTemplate=</span><span class="s">&quot;{DataTemplate views:SettingsPage}&quot;</span>
+<span class="w">                      </span><span class="na">Route=</span><span class="s">&quot;SettingsPage&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/FlyoutItem&gt;</span>
 
 <span class="nt">&lt;/Shell&gt;</span>
 </code></pre></div></code></pre>
-<p>מכיוון שהמסך וה-ViewModel רשומים ב-<code>RegisterViews</code> וב-<code>RegisterViewModels</code>, ה-Shell יוצר את <code>SettingsPage</code> דרך ה-DI ומזריק לו אוטומטית את <code>SettingsViewModel</code>.</p>
+<p>בשלבים הבאים פשוט נוסיף עוד <code>&lt;Tab&gt;</code> פנימיים (כמו <code>AskTripPage</code> ו-<code>TripChatPage</code>) ועוד <code>&lt;FlyoutItem&gt;</code> (&quot;כלים חכמים&quot;) בלי לשנות את שלד ה-<code>AppShell</code>.
+מכיוון שהמסך וה-ViewModel רשומים ב-<code>RegisterViews</code> וב-<code>RegisterViewModels</code>, ה-Shell יוצר את <code>SettingsPage</code> דרך ה-DI ומזריק לו אוטומטית את <code>SettingsViewModel</code>.</p>
 <h2>7. הרצה</h2>
 <ol>
 <li>צרו מפתח ב-Google AI Studio (ראו המדריך הנלווה).</li>
