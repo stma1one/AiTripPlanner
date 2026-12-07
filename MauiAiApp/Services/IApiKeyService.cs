@@ -5,8 +5,8 @@ namespace MauiAiApp.Services;
 /// </summary>
 public interface IApiKeyService
 {
-    Task<string?> GetAsync();
-    Task SaveAsync(string apiKey);
-    void Clear();
+    Task<string?> GetKeyAsync();
+    Task SaveKeyAsync(string apiKey);
+    Task ClearKeyAsync();
     Task<bool> HasKeyAsync();
 }

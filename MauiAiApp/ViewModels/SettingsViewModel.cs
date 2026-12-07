@@ -67,7 +67,7 @@ public class SettingsViewModel : BaseViewModel
         ErrorMessage = string.Empty;
         try
         {
-            await apiKeyService.SaveAsync(ApiKeyInput);
+            await apiKeyService.SaveKeyAsync(ApiKeyInput);
             ApiKeyInput = string.Empty;
             StatusMessage = "מפתח ה-API נשמר בצורה מוצפנת ✔";
         }
@@ -81,9 +81,9 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
-    public void ClearKey()
+    public async Task ClearKeyAsync()
     {
-        apiKeyService.Clear();
+        await apiKeyService.ClearKeyAsync();
         ApiKeyInput = string.Empty;
         ErrorMessage = string.Empty;
         StatusMessage = "מפתח ה-API נמחק מהמכשיר.";
