@@ -24,7 +24,14 @@ public static class MauiProgram
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
 			});
 
-		builder.Services.AddAiServices();
+		// 1. הגדרות AI — מופע Singleton יחיד (קריאה בלבד אחרי העלייה), בדיוק כמו כל שירות אחר ב-DI
+		var aiSettings = new AiSettings();
+		string? settingsError = aiSettings.Validate();
+		if (settingsError is not null)
+			throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+		builder.Services.AddSingleton(aiSettings);
+
+		// 2. שירותים (Services)
 		builder.Services.TryAddSingleton<ISecureStorage>(_ => SecureStorage.Default);
 		builder.Services.AddSingleton<IApiKeyService, ApiKeyService>();
 		builder.Services.AddSingleton<IChatClientFactory, GeminiChatClientFactory>();

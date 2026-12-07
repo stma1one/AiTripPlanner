@@ -8,12 +8,12 @@
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. האפליקציה שלנו מדברת תמיד מול ממשק סטנדרטי אחד של ‎.NET — **`IChatClient`** (מתוך `Microsoft.Extensions.AI`) — ולא ישירות מול מחלקות פנימיות של ספק מסוים.
 2. הספק בפועל (אצלנו **Google Gemini** דרך `Google.GenAI`, או בהמשך OpenAI / Claude / Ollama) מתחבר לממשק הזה באמצעות מתאם אחד: **`.AsIChatClient(...)`**.
-3. בעליית האפליקציה, `MauiProgram.cs` קורא ל-`builder.Services.AddAiServices(...)` שמגדיר את `AiSettings`, בודק תקינות (`Validate()`), ורושם אותו ב-DI.
+3. בעליית האפליקציה, `MauiProgram.cs` יוצר אובייקט `AiSettings`, בודק שהוא תקין (`Validate()`), ורושם אותו ב-DI ב-`builder.Services.AddSingleton(aiSettings)` — בדיוק כמו שרושמים שירות DB או WebService.
 4. בכל שלב עתידי, שירותי ה-AI יתרגמו את `AiSettings` לאובייקט האחיד **`ChatOptions`** באמצעות `ChatOptionsFactory`.
 
 **מה בונים בפועל בשלב הזה?**
 - מתקינים שתי חבילות NuGet: **`Microsoft.Extensions.AI`** (שכבת ההפשטה האחידה) ו-**`Google.GenAI`** (הספק של Google Gemini).
-- יוצרים את `AiSettings`, את `ChatOptionsFactory` (לתרגום ל-`ChatOptions`), ואת שיטת הרישום `AddAiServices()`.
+- יוצרים את `AiSettings` ואת `ChatOptionsFactory`, ורושמים את `AiSettings` ב-DI בתוך `MauiProgram.cs`.
 
 > זה שלב תשתית וקונפיגורציה בלבד, ולכן **אין בו משימת יישום**.
 
@@ -27,34 +27,33 @@
 - **חשוב להבין:** `Microsoft.Extensions.AI` **אינה מכילה בתוכה** את ה-SDK של Gemini, OpenAI או Claude! היא מספקת את **הממשק האחיד (`IChatClient`)**, את אובייקטי ההגדרות וההודעות האחידים (`ChatOptions`, `ChatMessage`, `ChatRole`), ואת שכבת ה-Pipeline (`AsBuilder().UseFunctionInvocation()`).
 - כדי לדבר בפועל עם **Gemini**, מתקינים **גם** את `Google.GenAI` (ה-SDK הרשמי של Google), שמממש את מתודת ההרחבה `.AsIChatClient(model)` ומתחבר ישירות לתוך `Microsoft.Extensions.AI`.
 
-```text
-           ┌──────────────────────────────────────────────────────────┐
-           │     האפליקציה שלנו (Ask, Chat, Streaming, JSON, Tools)    │
-           │          מדברת רק עם הממשק האחיד: IChatClient             │
-           └────────────────────────────┬─────────────────────────────┘
-                                        │  .AsIChatClient(...)
-           ┌────────────────────────────┼─────────────────────────────┐
-           ▼                            ▼                             ▼
-     Google.GenAI              OpenAI + M.E.AI.OpenAI             Anthropic
-   (Google Gemini)               (GPT / ChatGPT)                   (Claude)
-```
+![תרשים התבנית האחידה של Microsoft.Extensions.AI](../Images/Step-01-Unified-AI-Architecture-overview.png)
 
-בזכות התבנית האחידה הזו, **כל** השלבים שנבנה בפרויקט (שאלה, צ'אט, Streaming, JSON מובנה וכלים) יעבדו מול אותו ממשק `IChatClient` — ובמדריך 8 נראה איך להחליף ספק ל-OpenAI או ל-Claude בשינוי של קובץ Factory אחד בלבד!
+בזכות התבנית האחידה הזו, **כל** השלבים שנבנה בפרויקט (שאלה, Streaming, צ'אט + כלים, JSON מובנה וניתוח מדיה) יעבדו מול אותו ממשק `IChatClient` — ובמדריך 7 נראה איך להחליף ספק ל-OpenAI או ל-Claude בשינוי של מחלקת Factory אחת בלבד!
 
-## 1. התקנת החבילות
+## 1. התקנת חבילות ה-NuGet
 
-בטרמינל בתוך תיקיית `MauiAiApp` (או דרך NuGet Package Manager):
+נתקין שתי חבילות בפרויקט **`MauiAiApp`** (לא בפרויקט הבדיקות):
+1. **`Microsoft.Extensions.AI`** — מספקת את `IChatClient`, `ChatOptions`, `ChatMessage`, `DataContent`, `ChatResponseFormat` ואת `UseFunctionInvocation()`.
+2. **`Google.GenAI`** — ה-SDK הרשמי של Google ל-Gemini ב-‎.NET, כולל התמיכה המובנית ב-`.AsIChatClient(model)`.
 
+### התקנה ב-Visual Studio 2026
+1. בתפריט העליון בחרו: **`Tools` ← `NuGet Package Manager` ← `Manage NuGet Packages for Solution...`**.
+2. עברו ללשונית **`Browse`** (ודאו ש-`Include prerelease` **לא** מסומן כדי להתקין גרסה יציבה).
+3. חפשו **`Microsoft.Extensions.AI`**, סמנו בצד ימין את פרויקט **`MauiAiApp`**, ולחצו **`Install`**.
+4. חזרו על הפעולה עבור **`Google.GenAI`** ולחצו **`Install`**.
+
+### התקנה ב-JetBrains Rider
+1. פתחו את חלון ה-NuGet דרך **`Tools` ← `NuGet` ← `Manage NuGet Packages`** (או לחצו על לשונית **`NuGet`** בתחתית המסך).
+2. חפשו **`Microsoft.Extensions.AI`**, בחרו את פרויקט **`MauiAiApp`**, ולחצו על סימן ה-**`+`** (`Install`).
+3. חפשו **`Google.GenAI`**, בחרו את פרויקט **`MauiAiApp`**, ולחצו על **`+`** (`Install`).
+
+### חלופה דרך הטרמינל (CLI)
 ```bash
 cd MauiAiApp
 dotnet add package Microsoft.Extensions.AI
 dotnet add package Google.GenAI
 ```
-
-- **`Microsoft.Extensions.AI`** — מספקת את `IChatClient`, `ChatOptions`, `ChatMessage`, `ChatResponseFormat` ואת `UseFunctionInvocation()` (לכלים).
-- **`Google.GenAI`** — ה-SDK הרשמי של Google ל-Gemini ב-‎.NET, כולל התמיכה המובנית ב-`.AsIChatClient(model)`.
-
-> שימו לב: תמיד מתקינים דרך `dotnet add package` כדי לקבל את הגרסה היציבה (Stable) העדכנית ביותר מ-NuGet.org.
 
 ## 2. המחלקה `AiSettings` — כל הגדרות ה-AI במקום אחד
 
@@ -205,64 +204,38 @@ public static class ChatOptionsFactory
 
 > הפרמטר האופציונלי `systemInstructionOverride` מאפשר בהמשך למסך מסוים (למשל צ'אט עם "דמות" או מתרגם) לתת למודל הוראת מערכת שונה באופן זמני, בלי לשנות את `AiSettings` של כל האפליקציה.
 
-## 4. רישום ב-Dependency Injection
+## 4. רישום ב-Dependency Injection (`MauiProgram.cs`)
 
-### מה זה DI, במשפט אחד
-במקום שכל מחלקה תיצור לעצמה את מה שהיא צריכה (`new`), היא **מבקשת** את זה בבנאי, ומיכל ה-DI של MAUI מספק.
-
-### Extension Method אחד לכל ה-AI
+רושמים את `AiSettings` ב-`MauiProgram.cs` **בדיוק באותה צורה רגילה** שבה רושמים כל שירות אחר באפליקציית MAUI (כמו `DatabaseService` או `WebService`) — בלי שכבות הפשטה מיותרות:
 
 ```csharp
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-
-namespace MauiAiApp.Configuration;
-
-/// <summary>
-/// נקודה אחת שבה רושמים ב-Dependency Injection את כל מה שקשור ל-AI.
-/// MauiProgram קורא ל-AddAiServices() בשורה אחת, וכל השאר מרוכז כאן.
-/// </summary>
-public static class AiServiceCollectionExtensions
-{
-    public static IServiceCollection AddAiServices(this IServiceCollection services, Action<AiSettings>? configure = null)
-    {
-        // 1. הגדרות - מופע יחיד לכל האפליקציה (Singleton)
-        var settings = new AiSettings();
-        configure?.Invoke(settings);
-
-        string? error = settings.Validate();
-        if (error is not null)
-            throw new InvalidOperationException($"הגדרות AI לא תקינות: {error}");
-
-        services.AddSingleton(settings);
-
-        return services;
-    }
-}
+using MauiAiApp.Configuration;
 ```
 
-ובקובץ `MauiProgram.cs`:
+בתוך `CreateMauiApp()` בקובץ `MauiProgram.cs`:
 
 ```csharp
-builder.Services.AddAiServices(settings =>
-{
-    // כאן אפשר לשנות הגדרות בלי לגעת במחלקה עצמה
-    settings.Temperature = 0.7;
-});
+var aiSettings = new AiSettings();
+string? settingsError = aiSettings.Validate();
+if (settingsError is not null)
+    throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+
+builder.Services.AddSingleton(aiSettings);
 ```
 
-### אורך חיים (Lifetime) - איזה לבחור?
+### אורך חיים (Lifetime) — למה `AddSingleton`? והאם צריך נעילה / סמפור?
 
 | Lifetime | מתי נוצר מופע | מתאים ל |
-|---|---|---|
-| `AddSingleton` | פעם אחת לכל האפליקציה | הגדרות, Client של AI, שירותים ללא מצב |
-| `AddTransient` | בכל בקשה מחדש | Pages ו-ViewModels |
-| `AddScoped` | פעם בכל Scope | נדיר ב-MAUI |
+| :--- | :--- | :--- |
+| `AddSingleton` | מופע אחד לכל חיי האפליקציה | הגדרות (`AiSettings`), שירותי DB / WebService / AI |
+| `AddTransient` | מופע חדש בכל פתיחת מסך | `Pages` ו-`ViewModels` |
 
-`AiSettings` הוא Singleton: יש רק הגדרות אחת לאפליקציה.
+- **שאלה חשובה: אם `AiSettings` הוא `Singleton`, האם צריך סמפור או נעילה (`lock` / `SemaphoreSlim`)?**
+  **לא!** נעילה נדרשת רק כשכמה תהליכונים (Threads) **משנים** נתון משותף במקביל. את `AiSettings` מגדירים פעם אחת בעליית האפליקציה, ומאותו רגע כל השירותים רק **קוראים** ממנו (Read-only) — וקריאה במקביל בטוחה לחלוטין ללא נעילה.
+  *(לעומת זאת, ב-Singleton שמבצע אתחול משותף ומשתנה בזמן ריצה — כמו פתיחת חיבור SQLite או יצירת/החלפת `Client` — שם כן מקפידים על בטיחות תהליכונים).*
 
-### למה לבדוק תקינות בזמן הרישום?
-אם מישהו כתב `Temperature = 5`, עדיף שהאפליקציה תיכשל **מיד בעלייה** עם הודעה ברורה, ולא בפעם הראשונה שמשתמש לוחץ על כפתור.
+### למה לבדוק `Validate()` כבר בעליית האפליקציה?
+אם בטעות כתבנו `Temperature = 5` או `Model = ""`, עדיף שהאפליקציה תעצור **מיד בעלייה** עם הודעה ברורה, ולא רק אחרי שהמשתמש לוחץ על כפתור.
 
 ## 5. הרצה
 הריצו את האפליקציה. לכאורה לא השתנה כלום - ועדיין "יישום AI" על המסך. זה בסדר: הכנו תשתית.

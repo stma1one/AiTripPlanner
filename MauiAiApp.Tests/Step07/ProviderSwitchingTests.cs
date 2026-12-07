@@ -24,10 +24,10 @@ public class ProviderSwitchingTests
     public void DI_AllowsSwappingChatClientFactory_WithoutChangingServices()
     {
         var services = new ServiceCollection();
-        services.AddAiServices(s =>
+        services.AddSingleton(new AiSettings
         {
-            s.Provider = AiProvider.OpenAI;
-            s.Model = "gpt-4o-mini";
+            Provider = AiProvider.OpenAI,
+            Model = "gpt-4o-mini"
         });
         services.AddSingleton<IChatClientFactory, StubChatClientFactory>();
         services.AddSingleton<IAiTextService, ChatClientTextService>();
