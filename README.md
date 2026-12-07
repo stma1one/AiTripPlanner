@@ -1,0 +1,2 @@
+# AiTripPlanner
+תרגול שימוש בAI
