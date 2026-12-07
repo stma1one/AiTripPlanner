@@ -7,46 +7,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
-  <!--
-    ================================================================
-    הפעלת בדיקות לפי שלבים
-    ================================================================
-    CompletedStep = מספר השלב האחרון שהדוגמה שלו קיימת אצלכם בקוד (0 = main נקי).
-    TaskSteps     = רשימת השלבים שמשימת היישום שלהם כבר כתובה, מופרדת ב-; (למשל 2;3).
-
-    למה צריך את זה? קבצי הבדיקות של שלב 4 משתמשים במחלקות שנוצרות רק בשלב 4.
-    כל עוד השלב לא סומן כאן, כל קובץ בדיקות מתקמפל בגרסת "ממתין" שבה כל הבדיקות
-    שלו מסומנות Skip. כך ב-Test Explorer רואים את כל הבדיקות, והפרויקט ממשיך להתקמפל.
-    אחרי שמעדכנים את המספר - מוחקים את ה-Skip לפי ההוראות במדריך של אותו שלב.
-    ================================================================
-  -->
-  <PropertyGroup>
-    <CompletedStep>0</CompletedStep>
-    <TaskSteps></TaskSteps>
-  </PropertyGroup>
-
-  <PropertyGroup>
-    <_TaskList>;$(TaskSteps.Replace(' ', '').Replace(',', ';'));</_TaskList>
-  </PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 1"><DefineConstants>$(DefineConstants);STEP01</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 2"><DefineConstants>$(DefineConstants);STEP02</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 3"><DefineConstants>$(DefineConstants);STEP03</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 4"><DefineConstants>$(DefineConstants);STEP04</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 5"><DefineConstants>$(DefineConstants);STEP05</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 6"><DefineConstants>$(DefineConstants);STEP06</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(CompletedStep) &gt;= 7"><DefineConstants>$(DefineConstants);STEP07</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(_TaskList.Contains(';2;'))"><DefineConstants>$(DefineConstants);TASK02</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(_TaskList.Contains(';3;'))"><DefineConstants>$(DefineConstants);TASK03</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(_TaskList.Contains(';4;'))"><DefineConstants>$(DefineConstants);TASK04</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(_TaskList.Contains(';5;'))"><DefineConstants>$(DefineConstants);TASK05</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(_TaskList.Contains(';6;'))"><DefineConstants>$(DefineConstants);TASK06</DefineConstants></PropertyGroup>
-  <PropertyGroup Condition="$(_TaskList.Contains(';7;'))"><DefineConstants>$(DefineConstants);TASK07</DefineConstants></PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="6.0.4" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="coverlet.collector" Version="10.1.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 
   <ItemGroup>

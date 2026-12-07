@@ -1,34 +1,22 @@
-# יישום AI · ‎.NET MAUI + Google Gen AI
+# TripPlanner AI · מדריך טיולים חכם (.NET MAUI + Microsoft.Extensions.AI + Google Gemini)
 
-פרויקט לימוד, שלב אחר שלב, לשילוב Gemini באפליקציית ‎.NET MAUI ‏(‎.NET 10) עם Dependency Injection, מחלקת הגדרות נפרדת, מפתח API מחוץ לקוד, ופרויקט בדיקות מלא.
+פרויקט לימוד מלא, שלב אחר שלב, לבניית אפליקציית **מדריך טיולים חכם (`TripPlanner AI`)** ב-.NET 10 MAUI מעל שכבת ההפשטה האחידה **`Microsoft.Extensions.AI` (`IChatClient`)**, עם **Google Gemini (`Google.GenAI`)** כספק ברירת המחדל — ואפשרות החלפה מהירה ל-OpenAI, Claude או Ollama.
 
-## השלבים (branches)
+## השלבים (Branches מצטברים)
 
-| Branch | נושא |
-|---|---|
-| `main` | פרויקט נקי + כל המדריכים + בדיקות (הכול Skip חוץ מ-Smoke) |
-| `step-01-configuration` | Google.GenAI, `AiSettings`, `AddAiServices()` |
-| `step-02-api-key` | מפתח ב-SecureStorage + מסך הגדרות |
-| `step-03-first-request` | `GenerateContentAsync` - שאלה ותשובה |
-| `step-04-chat` | צ'אט עם היסטוריה |
-| `step-05-streaming` | `GenerateContentStreamAsync` + עצירה |
-| `step-06-structured-output` | חידון כ-JSON לפי סכמה |
-| `step-07-ichatclient-tools` | `IChatClient` + Function Calling + החלפת מימוש ב-DI |
-
-כל branch מצטבר וכולל את המסמכים עד אותו שלב.
+| Branch | נושא | יכולת AI (`Microsoft.Extensions.AI`) |
+|---|---|---|
+| `main` | פרויקט MAUI נקי + בדיקת עשן (`xunit.v3`) + כל המדריכים | - |
+| `step-01-configuration` | מבוא ל-`Microsoft.Extensions.AI`, `Google.GenAI`, `AiSettings`, `ChatOptionsFactory`, ו-DI | `ChatOptions` + DI |
+| `step-02-api-key` | ניהול מפתח API ב-`SecureStorage` + `BaseViewModel` + מסך `SettingsPage` | `IApiKeyService` |
+| `step-03-ask-and-streaming` | חיבור Gemini (`IChatClientFactory`) + מסך `AskTripPage` (שאלה רגילה + Streaming + עצור) | `GetResponseAsync` + `GetStreamingResponseAsync` |
+| `step-04-chat-and-tools` | מסך `TripChatPage`: צ'אט רב-תורי + כלים (`ConvertCurrency`, `GetLocalTime`, `CalculateTripBudget`) | `GetResponseAsync(messages)` + `UseFunctionInvocation()` |
+| `step-05-structured-itinerary` | מסך `ItineraryPage`: לוח זמנים יומי לטיול ב-JSON מובנה + פענוח ואימות | `ChatResponseFormat.ForJsonSchema` |
+| `step-06-multimodal-media` | מסך `LandmarkScannerPage`: ניתוח תמונה, קול או וידאו (זיהוי אתר/שלט) | `DataContent` + `MediaPicker` / `FilePicker` |
+| `step-07-switching-providers` | החלפת ספק AI (Gemini / OpenAI / Claude / Ollama) ב-DI בלי לגעת ב-ViewModels | החלפת `IChatClientFactory` |
 
 ## איפה מה
-- `Learning/Guides/` - המדריכים (Markdown)
-- `Docs/` - אותם מדריכים כ-PDF
-- `Docs/architecture/` - ERD ו-Class Diagram ‏(PDF, PNG, ומקור PlantUML)
-- `.agents/` - ה-skill ‏`maui-k12-baton-workflow` במצב Code
-
-## התחלה מהירה
-```bash
-git checkout main
-dotnet workload install maui
-dotnet test MauiAiApp.Tests      # 1 עובר (Smoke), כל השאר Skipped
-```
-ואז: `Docs/Step-00-Overview.pdf`.
-
-> המפתח לא נמצא בקוד. ראו `Docs/Step-02a-Api-Key-Security-Guide.pdf`.
+- `Learning/Guides/` — מדריכי השלבים (Markdown בעברית)
+- `MauiAiApp/Docs/` — כל המדריכים וספר הלימוד כ-PDF בתוך פרויקט ה-MAUI
+- `Learning/MAUI-Learning-Book.pdf` — ספר הלימוד המלא המאומת (כולל צילומי אמולטור חיים דרך `MAUI DevFlow`)
+- `MauiAiApp.Tests/` — בדיקות יחידה ב-`xunit.v3` (ללא קריאות רשת חיות)

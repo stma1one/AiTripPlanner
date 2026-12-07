@@ -1,32 +1,41 @@
-# מדריך 4 · צ'אט עם היסטוריה (Multi-turn)
+# מדריך 4 · צ'אט עם היסטוריה (Multi-turn) מעל `IChatClient`
 
-**Branch:** `step-04-chat` · **ממשיך מ:** `step-03-first-request`
-**דרך עבודה:** `GenerateContentAsync` עם `List<Content>` - כל ההיסטוריה בכל בקשה.
+**דרך עבודה:** `IChatClient.GetResponseAsync(messages, options)` — שליחת כל היסטוריית השיחה בכל בקשה.
 
-## המטרה
-להבין את העיקרון הכי חשוב בעבודה עם מודלי שפה: **המודל לא זוכר כלום בין קריאות.**
-"זיכרון" של צ'אט = אנחנו שולחים בכל פעם את כל השיחה מחדש.
+## המטרה והזרימה
 
-```plantuml
-@startuml
-participant ChatViewModel as VM
-participant "IAiChatService" as Svc
-participant "Gemini API" as API
-VM -> Svc : [user: "Hi"]
-Svc -> API : contents = [user]
-API --> VM : "Hello!"
-VM -> Svc : [user: "Hi", model: "Hello!", user: "My name is Dana"]
-Svc -> API : contents = [user, model, user]
-API --> VM : "Nice to meet you, Dana"
-@enduml
-```
+**מה המשתמש מקבל בסוף השלב?**
+מסך צ'אט (`ChatPage`) שבו אפשר לנהל שיחה רציפה של כמה הודעות, וה-AI "זוכר" מה נאמר קודם בשיחה — כולל כפתור לניקוי השיחה.
 
-## 1. המודלים: ChatMessage ו-MessageRole
+**העיקרון המרכזי:** מודל שפה **לא שומר זיכרון** בין קריאות. כדי שיהיה "זיכרון" בצ'אט, האפליקציה שומרת את היסטוריית ההודעות אצלה ב-`ChatViewModel`, ושולחת בכל פעם את **כל השיחה מחדש** אל `IChatClient`.
+
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. המשתמש מקליד הודעה ב-`ChatPage` (למשל `"קוראים לי דנה"`) ולוחץ **"שליחה"**.
+2. `ChatViewModel` מוסיף את ההודעה לרשימה `Messages` (`ObservableCollection<ChatMessage>`) כדי שתופיע מיד על המסך.
+3. `ChatViewModel` שולח את כל `Messages` אל `IAiChatService.SendAsync(history)`.
+4. `ChatClientChatService` ממיר את ההודעות שלנו לרשימת `Microsoft.Extensions.AI.ChatMessage` (`ChatRole.User` / `ChatRole.Assistant`) דרך `ChatClientMessageMapper`, ושולח אל `chatClient.GetResponseAsync(messages, options)`.
+5. התשובה חוזרת, מתווספת ל-`Messages` כהודעת `Model`, ומופיעה מיד על המסך.
+
+**מה בונים בפועל בשלב הזה?**
+- מודלים: `Models/MessageRole.cs` ו-`Models/ChatMessage.cs`.
+- שירות צ'אט (תואם לכל ספק AI!): `Services/IAiChatService.cs`, `Services/ChatClientMessageMapper.cs`, ו-`Services/ChatClientChatService.cs`.
+- מסך צ'אט: `ViewModels/ChatViewModel.cs` ו-`Views/ChatPage.xaml`.
+
+---
+
+## 1. המודלים: `MessageRole` ו-`ChatMessage`
+
+### לפני הקוד: מה מייצגת כל הודעה בצ'אט?
+- `MessageRole` הוא `enum` שמבדיל בין הודעה שכתב המשתמש (`User`) לתשובה שהחזיר המודל (`Model`).
+- `ChatMessage` שומר את התפקיד (`Role`), הטקסט (`Text`), שעת השליחה (`Timestamp`), ומאפיין מחושב `IsUser` (שעוזר ב-XAML ליישר בועות משתמש לימין ובועות AI לשמאל).
+- המאפיין `Text` מממש `INotifyPropertyChanged` עם Setter מפורש, כך שהמסך יידע להתעדכן גם אם הטקסט משתנה תוך כדי.
+
+### הקוד: `Models/MessageRole.cs` ו-`Models/ChatMessage.cs`
 
 ```csharp
 namespace MauiAiApp.Models;
 
-/// <summary>מי כתב את ההודעה.</summary>
+/// <summary>מי כתב את ההודעה בשיחה.</summary>
 public enum MessageRole
 {
     User,
@@ -40,10 +49,6 @@ using System.Runtime.CompilerServices;
 
 namespace MauiAiApp.Models;
 
-/// <summary>
-/// הודעה אחת בשיחה.
-/// Text מודיע על שינוי (INotifyPropertyChanged) כי ב-Streaming הוא מתעדכן תוך כדי.
-/// </summary>
 public class ChatMessage : INotifyPropertyChanged
 {
     public ChatMessage(MessageRole role, string text)
@@ -56,9 +61,7 @@ public class ChatMessage : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public MessageRole Role { get; }
-
     public DateTime Timestamp { get; }
-
     public bool IsUser => Role == MessageRole.User;
 
     private string text;
@@ -81,9 +84,15 @@ public class ChatMessage : INotifyPropertyChanged
 }
 ```
 
-`Text` מודיע על שינוי - נשתמש בזה כשהתשובה תגיע בחלקים.
+---
 
-## 2. הממשק
+## 2. הממשק `IAiChatService`
+
+### לפני הקוד: למה השירות הוא "חסר מצב" (Stateless)?
+השירות **לא** שומר אצלו את רשימת ההודעות — ההיסטוריה נשמרת ב-`ChatViewModel`, והשירות רק מקבל `IReadOnlyList<ChatMessage>` בכל קריאה ושולח אותה ל-AI.
+היתרון: אפשר לרשום אותו כ-Singleton, לפתוח כמה מסכי צ'אט במקביל, ולבדוק אותו בקלות בלי "זיכרון תקוע" מבדיקה קודמת.
+
+### הקוד: `Services/IAiChatService.cs`
 
 ```csharp
 using MauiAiApp.Models;
@@ -91,8 +100,7 @@ using MauiAiApp.Models;
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// צ'אט: שולחים את כל ההיסטוריה ומקבלים את התשובה הבאה.
-/// השירות "חסר מצב" (stateless) - ההיסטוריה נשמרת ב-ViewModel.
+/// שירות צ'אט חסר מצב: מקבל את ההיסטוריה ומחזיר את התשובה הבאה.
 /// </summary>
 public interface IAiChatService
 {
@@ -103,28 +111,32 @@ public interface IAiChatService
 }
 ```
 
-השירות **חסר מצב (stateless)**: ההיסטוריה שמורה ב-ViewModel, השירות רק שולח. כך אפשר לרשום אותו כ-Singleton, ואין "שיחה תקועה" בתוך השירות.
+---
 
-## 3. המרה לפורמט של ה-SDK
+## 3. `ChatClientMessageMapper` — המרה לפורמט ההודעות האחיד של `Microsoft.Extensions.AI`
 
-Gemini מכיר שני תפקידים: `user` ו-`model`. כל הודעה היא `Content` עם `Role` ו-`Parts`:
+### לפני הקוד: 2 דברים חשובים שכדאי להכיר לפני שקוראים את הקוד
+1. **למה יש `using AiChatMessage = Microsoft.Extensions.AI.ChatMessage;` בראש הקובץ?**
+   כי גם אצלנו (`MauiAiApp.Models.ChatMessage`) וגם בספרייה של מיקרוסופט (`Microsoft.Extensions.AI.ChatMessage`) יש מחלקה באותו שם! הכינוי (Alias) מונע התנגשות שמות בקומפילציה.
+2. **תפקידי `ChatRole` ו-`TakeLast(maxMessages)`:**
+   - בעולם האחיד של `Microsoft.Extensions.AI`, הודעת משתמש היא `ChatRole.User` והודעת מודל היא `ChatRole.Assistant` (המתאם של Gemini מתרגם את זה אוטומטית ל-`"model"`, ושל OpenAI/Claude ל-`"assistant"`).
+   - `TakeLast(maxMessages)` שומר רק את ה-`MaxHistoryMessages` ההודעות האחרונות מ-`AiSettings`, כדי שהשיחה לא תתנפח בלי סוף ותעבור את מגבלת הטוקנים.
+
+### הקוד: `Services/ChatClientMessageMapper.cs`
 
 ```csharp
-using Google.GenAI.Types;
 using MauiAiApp.Models;
+using AiChatMessage = Microsoft.Extensions.AI.ChatMessage;
+using AiChatRole = Microsoft.Extensions.AI.ChatRole;
 
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// ממירה את ההודעות שלנו (ChatMessage) לפורמט של ה-SDK (Content).
-/// Gemini מכיר שני תפקידים: "user" ו-"model".
+/// ממירה את הודעות האפליקציה (MauiAiApp.Models.ChatMessage) להודעות האחידות של Microsoft.Extensions.AI.
 /// </summary>
-public static class ChatContentMapper
+public static class ChatClientMessageMapper
 {
-    public const string UserRole = "user";
-    public const string ModelRole = "model";
-
-    public static List<Content> ToContents(IEnumerable<ChatMessage> history, int maxMessages)
+    public static List<AiChatMessage> ToChatMessages(IEnumerable<ChatMessage> history, int maxMessages)
     {
         if (maxMessages < 1)
             throw new ArgumentOutOfRangeException(nameof(maxMessages));
@@ -132,19 +144,22 @@ public static class ChatContentMapper
         return history
             .Where(m => !string.IsNullOrWhiteSpace(m.Text))
             .TakeLast(maxMessages)
-            .Select(m => new Content
-            {
-                Role = m.Role == MessageRole.User ? UserRole : ModelRole,
-                Parts = new List<Part> { new Part { Text = m.Text } }
-            })
+            .Select(m => new AiChatMessage(
+                m.Role == MessageRole.User ? AiChatRole.User : AiChatRole.Assistant,
+                m.Text))
             .ToList();
     }
 }
 ```
 
-`TakeLast(maxMessages)` - לא שולחים שיחה אינסופית. כל הודעה בהיסטוריה עולה טוקנים (כסף וזמן). המגבלה מגיעה מ-`AiSettings.MaxHistoryMessages`.
+---
 
-## 4. המימוש
+## 4. המימוש `ChatClientChatService`
+
+### לפני הקוד: ההבדל היחיד משלב 3
+במקום להעביר ל-`chatClient.GetResponseAsync(...)` מחרוזת אחת (`string prompt`), מעבירים רשימת הודעות (`List<AiChatMessage>`). ה-`IChatClient` והספק שמאחוריו (Gemini / OpenAI / Claude) מטפלים בכל השאר!
+
+### הקוד: `Services/ChatClientChatService.cs`
 
 ```csharp
 using MauiAiApp.Configuration;
@@ -153,17 +168,17 @@ using MauiAiApp.Models;
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// דרך עבודה 2: צ'אט (multi-turn). שולחים List&lt;Content&gt; עם כל ההיסטוריה.
-/// המודל לא "זוכר" כלום בין קריאות - הזיכרון הוא ההיסטוריה שאנחנו שולחים.
+/// דרך עבודה 2: צ'אט רב-תורי (Multi-turn) דרך IChatClient.
+/// עובד באופן זהה מול Gemini, OpenAI, Claude ו-Ollama.
 /// </summary>
-public class GeminiChatService : IAiChatService
+public class ChatClientChatService : IAiChatService
 {
-    private readonly IGeminiClientFactory clientFactory;
+    private readonly IChatClientFactory chatClientFactory;
     private readonly AiSettings settings;
 
-    public GeminiChatService(IGeminiClientFactory clientFactory, AiSettings settings)
+    public ChatClientChatService(IChatClientFactory chatClientFactory, AiSettings settings)
     {
-        this.clientFactory = clientFactory;
+        this.chatClientFactory = chatClientFactory;
         this.settings = settings;
     }
 
@@ -172,27 +187,28 @@ public class GeminiChatService : IAiChatService
         string? systemInstruction = null,
         CancellationToken cancellationToken = default)
     {
-        var contents = ChatContentMapper.ToContents(history, settings.MaxHistoryMessages);
-        if (contents.Count == 0)
+        var messages = ChatClientMessageMapper.ToChatMessages(history, settings.MaxHistoryMessages);
+        if (messages.Count == 0)
             throw new ArgumentException("אין הודעות לשליחה.", nameof(history));
 
-        var client = await clientFactory.GetClientAsync();
-        var config = GeminiConfigFactory.Create(settings, systemInstruction);
+        var chatClient = await chatClientFactory.GetChatClientAsync();
+        var options = ChatOptionsFactory.Create(settings, systemInstruction);
 
-        var response = await client.Models.GenerateContentAsync(
-            model: settings.Model,
-            contents: contents,
-            config: config,
-            cancellationToken: cancellationToken);
-
+        var response = await chatClient.GetResponseAsync(messages, options, cancellationToken);
         return response.Text ?? string.Empty;
     }
 }
 ```
 
-ההבדל היחיד מהשלב הקודם: `contents` הוא `List<Content>` במקום `string`. ה-SDK תומך בשני ה-overloads.
+---
 
-## 5. ChatViewModel
+## 5. `ChatViewModel` — ניהול השיחה במסך
+
+### לפני הקוד: למה `ObservableCollection<ChatMessage>` ולא `List<ChatMessage>`?
+`List<T>` רגיל לא מודיע למסך ה-XAML כשמוסיפים לו איבר או מנקים אותו.
+`ObservableCollection<ChatMessage>` שולח אוטומטית אירוע ל-`CollectionView` בכל `Add()` או `Clear()`, כך שכל הודעה חדשה מופיעה מיד על המסך.
+
+### הקוד: `ViewModels/ChatViewModel.cs`
 
 ```csharp
 using System.Collections.ObjectModel;
@@ -213,7 +229,6 @@ public class ChatViewModel : BaseViewModel
         ClearCommand = new Command(Clear);
     }
 
-    /// <summary>ההיסטוריה. ObservableCollection = המסך מתעדכן כשמוסיפים הודעה.</summary>
     public ObservableCollection<ChatMessage> Messages { get; } = new();
 
     private string draft = string.Empty;
@@ -231,13 +246,9 @@ public class ChatViewModel : BaseViewModel
     }
 
     public ICommand SendCommand { get; }
-
     public ICommand ClearCommand { get; }
 
-    private bool CanSend()
-    {
-        return !IsLoading && !string.IsNullOrWhiteSpace(Draft);
-    }
+    private bool CanSend() => !IsLoading && !string.IsNullOrWhiteSpace(Draft);
 
     protected override void OnIsLoadingChanged()
     {
@@ -249,15 +260,16 @@ public class ChatViewModel : BaseViewModel
         if (!CanSend())
             return;
 
-        var userMessage = new ChatMessage(MessageRole.User, Draft.Trim());
-        Messages.Add(userMessage);
+        string userText = Draft.Trim();
         Draft = string.Empty;
+        ErrorMessage = string.Empty;
+
+        Messages.Add(new ChatMessage(MessageRole.User, userText));
 
         IsLoading = true;
-        ErrorMessage = string.Empty;
         try
         {
-            string reply = await chatService.SendAsync(Messages.ToList());
+            string reply = await chatService.SendAsync(Messages);
             Messages.Add(new ChatMessage(MessageRole.Model, reply));
         }
         catch (Exception ex)
@@ -278,10 +290,9 @@ public class ChatViewModel : BaseViewModel
 }
 ```
 
-- `ObservableCollection` - כשמוסיפים הודעה, ה-`CollectionView` מתעדכן לבד.
-- `Messages.ToList()` - שולחים **עותק**, כדי שהשירות לא יראה שינויים שקורים בזמן ההמתנה.
+---
 
-## 6. ChatPage
+## 6. `Views/ChatPage.xaml` ורישום ב-DI
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -293,77 +304,46 @@ public class ChatViewModel : BaseViewModel
              x:DataType="vm:ChatViewModel"
              Title="צ'אט">
 
-    <Grid RowDefinitions="*,Auto,Auto,Auto" Padding="12" RowSpacing="8">
+    <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="16" RowSpacing="10">
+        <HorizontalStackLayout Grid.Row="0" Spacing="10">
+            <Label Text="שיחה עם העוזר" Style="{StaticResource SubHeadline}" VerticalOptions="Center" />
+            <Button Text="נקה שיחה" Command="{Binding ClearCommand}" />
+        </HorizontalStackLayout>
 
-        <CollectionView Grid.Row="0" ItemsSource="{Binding Messages}">
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Messages}">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:ChatMessage">
-                    <Border Margin="0,4" Padding="10" StrokeShape="RoundRectangle 10">
-                        <Border.Triggers>
-                            <DataTrigger TargetType="Border" Binding="{Binding IsUser}" Value="True">
-                                <Setter Property="BackgroundColor" Value="#E8E0FF" />
-                            </DataTrigger>
-                        </Border.Triggers>
+                    <Border Padding="12" Margin="0,4" StrokeShape="RoundRectangle 12">
                         <Label Text="{Binding Text}" />
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
-        <Label Grid.Row="2" Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
+        <VerticalStackLayout Grid.Row="2" Spacing="4">
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
+            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
+        </VerticalStackLayout>
 
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
-            <Entry Grid.Column="0" Placeholder="כתבו הודעה..." Text="{Binding Draft}"
-                   ReturnCommand="{Binding SendCommand}" />
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Entry Grid.Column="0" Placeholder="כתבו הודעה..." Text="{Binding Draft}" />
             <Button Grid.Column="1" Text="שליחה" Command="{Binding SendCommand}" />
-            <Button Grid.Column="2" Text="ניקוי" Command="{Binding ClearCommand}" />
         </Grid>
     </Grid>
-
 </ContentPage>
 ```
 
-`DataTrigger` על `IsUser` צובע את הודעות המשתמש - בלי Converter ובלי קוד ב-code-behind.
-
-## 7. רישום
+רישום ב-`AddAiServices`:
 ```csharp
-services.AddSingleton<IAiChatService, GeminiChatService>();   // AddAiServices
-builder.Services.AddTransient<ChatViewModel>();               // MauiProgram
+services.AddSingleton<IAiChatService, ChatClientChatService>();
+```
+וב-`MauiProgram.cs`:
+```csharp
+builder.Services.AddTransient<ChatViewModel>();
 builder.Services.AddTransient<ChatPage>();
 ```
-ולשונית "צ'אט" ב-`AppShell.xaml`.
 
-## 8. הרצה
-כתבו "קוראים לי דנה", ואז "איך קוראים לי?". המודל יודע - כי שלחנו לו את ההודעה הקודמת.
-לחצו "ניקוי" ושאלו שוב - הוא כבר לא יודע.
-
-## 9. בדיקות - אילו Skip למחוק
-1. `CompletedStep` ← `4`.
-2. בקובץ `Step04/ChatTests.cs` מחקו את כל ה-`Skip` של `"שלב 4 - דוגמה"` (7 בדיקות).
-3. `dotnet test`.
-
-הבדיקה `Whole_history_is_sent_every_time` מוכיחה את העיקרון של השלב: בהודעה השנייה נשלחות 3 הודעות.
-
-## משימת יישום · בחירת "דמות" (Persona)
-
-<div class="task" markdown="1">
-
-הפרמטר `systemInstruction` של `SendAsync` כבר קיים - עכשיו נשתמש בו.
-
-1. `Models/Persona.cs`: ‏`public record Persona(string Name, string SystemInstruction);`
-2. `Services/PersonaCatalog.cs`: מחלקה סטטית עם `public static IReadOnlyList<Persona> All` - לפחות 3 דמויות עם שמות שונים (למשל "מורה סבלני", "מתכנת בכיר", "סוקרטס - עונה רק בשאלות").
-3. ב-`ChatViewModel`:
-   - `Personas` - מחזיר את `PersonaCatalog.All`.
-   - `SelectedPersona` - ברירת מחדל: הראשונה. **שינוי דמות מנקה את השיחה** (קוראים ל-`Clear()`).
-   - ב-`SendAsync` מעבירים `SelectedPersona.SystemInstruction` לשירות.
-4. ב-`ChatPage` - `Picker` עם `ItemsSource="{Binding Personas}"`, `ItemDisplayBinding="{Binding Name}"`, `SelectedItem="{Binding SelectedPersona}"`.
-
-**בדיקות:** הוסיפו `4` ל-`TaskSteps`, ומחקו את ה-`Skip` בקובץ `Step04/PersonaTaskTests.cs` (4 בדיקות).
-
-</div>
-
-## שאלות לחשיבה
-- מה קורה למחיר ולזמן התגובה ככל שהשיחה מתארכת?
-- למה שינוי דמות צריך לנקות את השיחה?
-- מה היה קורה אם השירות היה שומר את ההיסטוריה בעצמו, והוא Singleton, ושני מסכים משתמשים בו?
+## שאלות בקרה לחשיבה
+1. מה היה קורה אם היינו שולחים בכל פעם רק את ההודעה האחרונה של המשתמש במקום את `Messages`?
+2. למה `ChatClientChatService` לא נזקק לשינוי גם אם מחליפים מ-Gemini ל-OpenAI או ל-Claude?
+3. למה `Messages` הוא מסוג `ObservableCollection<ChatMessage>` ולא `List<ChatMessage>`?

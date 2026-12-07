@@ -1,9 +1,9 @@
 # MAUI Learning-Book Chapter Template
 
-Use this template as a structure, not as filler. Remove sections that do not help the current student, but never invent project facts to fill them.
+Use this template as a structure, not as filler. Remove sections that do not help the current student, but never invent project facts to fill them. Write explanations in Hebrew while keeping code and technical identifiers in English.
 
 ```markdown
-# <Feature or Screen> — <student-facing title>
+# <Feature or Screen> – <student-facing title>
 
 ## מטרת הפרק / Chapter goal
 
@@ -11,7 +11,7 @@ Use this template as a structure, not as filler. Remove sections that do not hel
 - **Current project facts:** <actual files, project names, and existing behavior>
 - **Why this is the next milestone:** <connection to the agreed end goal>
 
-## מפת הדרך / Roadmap position
+## מיקום במפת הדרכים / Roadmap position
 
 | Current state | This milestone | Next milestone | Crucial idea |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Use this template as a structure, not as filler. Remove sections that do not hel
 | --- | --- | --- | --- |
 | <hero/list/action/state> | `<actual path>` | <why it belongs here> | <snapshot, test, or manual behavior> |
 
-## Block 1 — <small, meaningful name>
+## Block 1 – <small, meaningful name>
 
 ### What changes
 
@@ -35,7 +35,7 @@ Use this template as a structure, not as filler. Remove sections that do not hel
 
 ### Where it belongs and why
 
-`<actual file path>` — <View, ViewModel, Model, or Service rationale>.
+`<actual file path>` – <View, ViewModel, Model, or Service rationale>.
 
 ### Small code change
 
@@ -58,7 +58,7 @@ Use this template as a structure, not as filler. Remove sections that do not hel
 
 - <Focused expected behavior, test, build, or validation command.>
 
-## Block 2 — <next small change>
+## Block 2 – <next small change>
 
 <Repeat the same contract only for material blocks.>
 
@@ -70,7 +70,7 @@ Use this template as a structure, not as filler. Remove sections that do not hel
 
 ## Sources
 
-- <official documentation used for a high-friction API or control>
+- <official documentation used for a high-friction API or code/control>
 ```
 
 For chapters without visual UI, omit the snapshot sections and use a focused test or state-transition table as evidence instead.

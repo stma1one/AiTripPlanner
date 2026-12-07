@@ -1,10 +1,18 @@
 # מדריך נלווה · ניהול מפתח API: דרכים ואבטחה
 
+> **הערה:** התרשים שלהלן הוא מודל חזותי ב-HTML (`Learning/Mockups/Step-02a-Api-Key-Security.html`) שנוצר לצורכי הוראה בלבד (אינו צילום מסך מאמולטור).
+
+![השוואה חזותית של גישות לאבטחת מפתח API](../Images/Step-02a-Api-Key-Security-overview.png)
+
 ## למה זה כל כך חשוב
 מפתח API הוא כמו **סיסמה + כרטיס אשראי**. מי שמחזיק בו יכול להשתמש במכסה שלכם, ובחשבון בתשלום - לחייב אתכם.
 בוטים סורקים את GitHub כל הזמן ומוצאים מפתחות **תוך דקות** מרגע ה-push.
 
 > כלל ברזל: **מפתח לא נכתב בקוד, לא נכנס ל-git, ולא נשלח בצ'אט או במייל.**
+
+> **שורה תחתונה — מה עושים בפועל בפרויקט שלנו?**
+> 1. **קולטים את המפתח מהמשתמש במסך ההגדרות ושומרים אותו ב-`SecureStorage`** (זו הדרך הראשית, והיחידה שעובדת גם באמולטור ובטלפון אנדרואיד).
+> 2. **משתנה סביבה (`GEMINI_API_KEY`) הוא רק גיבוי אופציונלי לפיתוח במחשב (Windows/Mac):** אם לא נשמר שום מפתח ב-`SecureStorage`, השירות בודק אם מוגדר `GEMINI_API_KEY`. אם כן נשמר מפתח ב-`SecureStorage` — הוא תמיד קודם.
 
 ## איך משיגים מפתח Gemini
 1. נכנסים ל-Google AI Studio: https://aistudio.google.com/api-keys
@@ -68,18 +76,10 @@ export GEMINI_API_KEY="המפתח-שלכם"
 המכשיר פונה **לשרת שלכם** (למשל ASP.NET Core Minimal API), והשרת - שבו המפתח נמצא כמשתנה סביבה - פונה ל-Gemini.
 יתרונות: המפתח לא במכשיר, אפשר להגביל כמה כל משתמש שולח, אפשר לסנן תוכן ולהחליף ספק בלי לעדכן את האפליקציה.
 
-```plantuml
-@startuml
-actor User
-participant "MAUI App" as App
-participant "Your Server\n(key in env var)" as Server
-participant "Gemini API" as Gemini
-User -> App : question
-App -> Server : POST /ask (user token)
-Server -> Gemini : GenerateContent (API key)
-Gemini --> Server : answer
-Server --> App : answer
-@enduml
+```text
+משתמש ──► אפליקציית MAUI ── POST /ask (טוקן משתמש) ──► השרת שלכם (המפתח שמור רק בשרת) ──► Gemini API
+                                                                                          │
+משתמש ◄── אפליקציית MAUI ◄──────────── תשובה ──────────── השרת שלכם ◄──────── תשובה ──────┘
 ```
 
 בזכות ה-DI, המעבר לשרת מתווך הוא **מימוש חדש של `IAiTextService`** (שקורא ל-HttpClient) - בלי לשנות אף ViewModel.

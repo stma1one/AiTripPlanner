@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+#if DEBUG && (ANDROID || IOS || MACCATALYST || WINDOWS)
+using Microsoft.Maui.DevFlow.Agent;
+#endif
+using Microsoft.Extensions.Logging;
 
 namespace MauiAiApp;
 
@@ -19,6 +22,9 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 
+#if DEBUG && (ANDROID || IOS || MACCATALYST || WINDOWS)
+		builder.AddMauiDevFlowAgent();
+#endif
 		return builder.Build();
 	}
 }

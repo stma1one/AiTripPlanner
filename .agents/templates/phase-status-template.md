@@ -1,14 +1,11 @@
 # Phase Status Templates
 
+Every response must start with `Mode: ...` on the very first line and end with `Workflow Stage: ...` and `Status: ...` on the final two lines (as plain text, never wrapped inside a markdown code fence).
+
 ## Baton Stage: Planning Coach
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: no
-Workflow Stage: PLANNING_COACH
-Status: PLANNING_WITH_STUDENT
 
 What we are deciding now:
 - ...
@@ -21,17 +18,15 @@ Question 2:
 
 NEXT:
 Answer these planning questions. After that I will summarize the plan for approval.
+
+Workflow Stage: PLANNING_COACH
+Status: PLANNING_WITH_STUDENT
 ```
 
 ## Baton Stage: Plan Confirmation
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: no
-Workflow Stage: PLAN_CONFIRMATION
-Status: PLAN_APPROVAL_PENDING
 
 Proposed plan:
 - Goal: ...
@@ -43,17 +38,15 @@ Proposed plan:
 
 NEXT:
 Approve this plan or correct it before we move to the concept lesson.
+
+Workflow Stage: PLAN_CONFIRMATION
+Status: PLAN_APPROVAL_PENDING
 ```
 
 ## Baton Stage: Concept Tutor
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: no
-Workflow Stage: CONCEPT_TUTOR
-Status: CONCEPT_GATE_PENDING
 
 Concept for this slice:
 ...
@@ -70,6 +63,9 @@ Understanding questions:
 
 NEXT:
 Answer in your own words. This gate shows theory readiness for guided practice; it does not yet prove independent coding mastery. "Approve" or "continue" is not enough for an explanation question.
+
+Workflow Stage: CONCEPT_TUTOR
+Status: CONCEPT_GATE_PENDING
 ```
 
 ## Baton Stage: Stuck Student Support
@@ -77,12 +73,7 @@ Answer in your own words. This gate shows theory readiness for guided practice; 
 Use this when the student says "I do not know", "continue", "do it", "my teacher said it is fine", or gives another bypass answer during a concept gate.
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: no
-Workflow Stage: CONCEPT_TUTOR
-Status: CONCEPT_GATE_PENDING
 
 What seems blocked:
 - ...
@@ -95,19 +86,18 @@ Smaller checkpoint:
 
 NEXT:
 Answer the smaller checkpoint. If it is still unclear, say which word or step is confusing.
+
+Workflow Stage: CONCEPT_TUTOR
+Status: CONCEPT_GATE_PENDING
 ```
 
 ## Baton Stage: Ownership Negotiator
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: no
-Workflow Stage: OWNERSHIP_NEGOTIATOR
-Status: OWNERSHIP_SELECTION_PENDING
 
-Mastery check for any agent-safe routine work:
+Project & mastery check for any agent-safe routine production work:
+- First Vertical Slice Gate: Pending / Passed
 - Theory evidence: ...
 - Applied coding evidence: ...
 - Routine eligibility: Yes/No
@@ -115,30 +105,28 @@ Mastery check for any agent-safe routine work:
 Planned changes:
 - Good student practice: ...
 - Agent can scaffold: ...
-- Agent-safe routine work: ...
+- Agent-safe routine work: ... (or Locked until First Vertical Slice Gate is Passed)
 - Shared review: ...
 - Testing plan: ...
 
-Choose one:
+Choose one (when First Vertical Slice Gate is Passed; if Pending, only Option 1 is available for production code):
 1. Student implements the core logic with agent scaffold, hints, and review.
-2. Student implements selected core parts; agent handles approved routine wiring.
-3. Agent implements only routine-eligible parts; student explains and approves the test plan.
+2. Student implements selected core parts; agent handles approved routine wiring. (Requires First Vertical Slice Gate: Passed)
+3. Agent implements only routine-eligible parts; student explains and approves the test plan. (Requires First Vertical Slice Gate: Passed)
 
 NEXT:
-Tell me which option you choose and, if needed, which exact items belong to you.
+Tell me which option you choose and approve the test plan.
+
+Workflow Stage: OWNERSHIP_NEGOTIATOR
+Status: OWNERSHIP_SELECTION_PENDING
 ```
 
-## Baton Stage: Execution Hand-Off
+## Baton Stage: Execution Hand-Off (Waiting for Student TODO)
 
-Use this only after plan approval, concept-gate evidence, and ownership selection.
+Use this only after plan approval, concept-gate evidence, and ownership selection when student-owned `// TODO (Student)` items remain open.
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: no
-Workflow Stage: EXECUTION_AGENT
-Status: WAITING_FOR_STUDENT
 
 What the agent changed:
 - ...
@@ -151,23 +139,56 @@ Student TODO:
 - Task: ...
 - Constraints: ...
 
-Evidence to record after the student completes it:
-- Theory: explain the purpose and key choices.
-- Applied coding: identify the student-authored change and its verification result.
-
 NEXT:
 Implement the TODO, then tell me what you changed and why.
+
+Workflow Stage: EXECUTION_AGENT
+Status: WAITING_FOR_STUDENT
+```
+
+## Baton Stage: Execution Complete (Ready for Code Learning Review)
+
+Use this only after all slice code (including student-owned `TODO`s) is implemented.
+
+```text
+Mode: MAXIMIZE STUDENT CAPABILITY
+
+Completed slice files:
+- ...
+
+NEXT:
+Proceed to CODE_LEARNING_REVIEWER to walk through the completed code and update Learning/MAUI-Learning-Book.md in Hebrew.
+
+Workflow Stage: EXECUTION_AGENT
+Status: CODE_LEARNING_REVIEW_PENDING
+```
+
+## Baton Stage: Code Learning Reviewer
+
+```text
+Mode: MAXIMIZE STUDENT CAPABILITY
+
+Code walk-through & layer responsibilities:
+- ...
+
+Learning book update (Hebrew with English identifiers):
+- Updated: Learning/MAUI-Learning-Book.md
+
+Reflection / Comprehension questions on student-authored code:
+1. ...
+2. ...
+
+NEXT:
+Answer the reflection questions so we can record applied coding evidence and run verification.
+
+Workflow Stage: CODE_LEARNING_REVIEWER
+Status: LEARNING_REVIEW_WITH_STUDENT
 ```
 
 ## Baton Stage: Verification
 
 ```text
-PHASE STATUS
-============
 Mode: MAXIMIZE STUDENT CAPABILITY
-Complete: yes/no
-Workflow Stage: VERIFICATION_AUDITOR
-Status: COMPLETE / READY_TO_VERIFY / BLOCKED
 
 Evidence:
 - Build: ...
@@ -179,6 +200,7 @@ Review:
 - What worked: ...
 - What needs correction: ...
 
-NEXT:
-...
+Workflow Stage: VERIFICATION_AUDITOR
+Status: COMPLETE
 ```
+*(or `Status: READY_TO_VERIFY` / `Status: BLOCKED`)*

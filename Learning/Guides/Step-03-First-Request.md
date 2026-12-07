@@ -1,87 +1,99 @@
-# מדריך 3 · בקשה ראשונה ל-AI: שאלה ← תשובה
+# מדריך 3 · בקשה ראשונה ל-AI: חיבור Gemini ל-`IChatClient` (שאלה ← תשובה)
 
-**Branch:** `step-03-first-request` · **ממשיך מ:** `step-02-api-key`
-**דרך עבודה:** `client.Models.GenerateContentAsync` - בקשה אחת, תשובה אחת.
+**דרך עבודה:** `IChatClient.GetResponseAsync` (`Microsoft.Extensions.AI` מעל `Google.GenAI`) — בקשה אחת, תשובה אחת.
 
-## המטרה
-- ליצור את ה-`Client` של Google.GenAI בצורה נכונה (עם המפתח מהשלב הקודם).
-- ליצור שירות AI מאחורי **interface** ולהזריק אותו ל-ViewModel.
-- מסך "שאלה" ראשון עם `ActivityIndicator` והודעות שגיאה ידידותיות.
+## המטרה והזרימה
 
-## הזרימה
+**מה המשתמש מקבל בסוף השלב?**
+מסך "שאלה ותשובה" (`AskPage`): המשתמש מקליד שאלה, רואה מחוון טעינה (`ActivityIndicator`) בזמן ההמתנה, ומקבל תשובה מ-Gemini (או הודעת שגיאה ברורה אם אין מפתח / אין אינטרנט).
 
-```plantuml
-@startuml
-actor Student
-participant AskPage
-participant AskViewModel
-participant "IAiTextService\n(GeminiTextService)" as Svc
-participant GeminiClientFactory
-participant IApiKeyService
-participant "Gemini API" as API
-Student -> AskPage : types + taps Send
-AskPage -> AskViewModel : AskCommand
-AskViewModel -> Svc : AskAsync(prompt)
-Svc -> GeminiClientFactory : GetClientAsync()
-GeminiClientFactory -> IApiKeyService : GetAsync()
-Svc -> API : GenerateContentAsync(model, prompt, config)
-API --> Svc : response.Text
-Svc --> AskViewModel : answer
-AskViewModel --> AskPage : Answer (binding)
-@enduml
-```
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. המשתמש מקליד שאלה ב-`AskPage` ולוחץ **"שלח"**.
+2. המסך מפעיל ב-Binding את `AskCommand` ב-`AskViewModel` (אין קוד AI במסך עצמו).
+3. `AskViewModel` מדליק `IsLoading = true` וקורא ל-`IAiTextService.AskAsync(prompt)`.
+4. `ChatClientTextService` מבקש `IChatClient` מוכן מ-`IChatClientFactory` (אצלנו `GeminiChatClientFactory`, ששולף את מפתח ה-API מ-`IApiKeyService` ומחבר את `Google.GenAI.Client` דרך `.AsIChatClient(settings.Model)`).
+5. השירות שולח את השאלה דרך המתודה האחידה `chatClient.GetResponseAsync(prompt, options)` ומחזיר את `response.Text` אל `AskViewModel`, שמוצג מיד על המסך.
 
-## 1. למה Factory ולא לרשום Client ב-DI?
-ה-`Client` צריך מפתח. המפתח נקרא **אסינכרונית** מ-SecureStorage, ויכול להשתנות כשהמשתמש שומר מפתח חדש. בזמן בניית מיכל ה-DI עוד אין לנו מפתח.
-לכן רושמים **Factory** שיוצר את ה-Client ברגע הראשון שצריך אותו, ושומר אותו לשימוש חוזר:
+**מה בונים בפועל בשלב הזה?**
+- חיבור Gemini לתבנית האחידה: `IChatClientFactory`, `GeminiChatClientFactory` ו-`MissingApiKeyException`.
+- שירות שאלה-תשובה (תואם לכל ספק!): `IAiTextService` ו-`ChatClientTextService`.
+- הודעות שגיאה ידידותיות ומסך ראשון: `AiErrors`, `AskViewModel` ו-`AskPage.xaml`.
+
+## 1. חיבור Gemini אל `IChatClient` — למה צריך `IChatClientFactory` ולא פשוט להזריק `IChatClient` ב-DI (עם `UpdateKey`)?
+
+שאלה מצוינת שכל מפתח שואל: למה לא לרשום `IChatClient` ישירות ב-`MauiProgram.cs`, ואם המשתמש מחליף מפתח פשוט לקרוא לפעולה `UpdateKey()`?
+
+יש לזה **3 סיבות פשוטות ופרקטיות**:
+
+1. **ל-`Client` של Google (ולרוב ספקי ה-AI) אין פעולת `UpdateKey()`:**
+   המחלקה `Google.GenAI.Client` מקבלת את מפתח ה-API **בבנאי בלבד** (`new Client(apiKey: apiKey)`), וממנה יוצרים `client.AsIChatClient(settings.Model)`. אחרי שנוצר `Client`, אי אפשר לשנות לו מפתח — כדי להחליף מפתח חייבים לסגור את הישן (`Dispose`) וליצור חדש.
+2. **אי אפשר לקרוא מ-`SecureStorage` בזמן שהאפליקציה רק עולה:**
+   הרישום ב-DI (`MauiProgram.cs`) רץ בצורה **סינכרונית** בהפעלת האפליקציה, אבל קריאת מפתח מ-`SecureStorage` היא **אסינכרונית** (`await`). בנוסף, כשמשתמש פותח את האפליקציה בפעם הראשונה — **עדיין אין לו מפתח שמור בכלל**.
+   לכן ה-Factory (`GetChatClientAsync()`) יוצר את ה-`IChatClient` רק ברגע שבאמת שולחים בקשה ל-AI.
+3. **מסך ההגדרות לא צריך להכיר שום ספק AI — והחלפת ספק הופכת לקלה:**
+   - מסך ההגדרות (`SettingsViewModel`) מדבר **רק** עם `IApiKeyService`. בכל פנייה ל-AI, ה-Factory בודק לבד `if (chatClient is null || cachedKey != apiKey)` — ואם המשתמש החליף מפתח, הוא יוצר `IChatClient` חדש אוטומטית.
+   - **בונוס ענק:** מכיוון שהממשק `IChatClientFactory` מחזיר `IChatClient` כללי (ולא `Google.GenAI.Client`), אם תרצו לעבור ל-OpenAI או ל-Claude (מדריך 8) — תחליפו **רק** את מחלקת ה-Factory!
+
+**לסיכום במשפט אחד:** `GeminiChatClientFactory` הוא הנקודה **היחידה** בכל האפליקציה שמכירה את `Google.GenAI` — הוא יוצר `Client`, עוטף אותו ב-`.AsIChatClient(settings.Model)`, ומחליף אותו אוטומטית אם המפתח השתנה.
 
 ```csharp
-using Google.GenAI;
+using Microsoft.Extensions.AI;
 
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// יוצר את ה-Client של Google.GenAI.
-/// למה לא לרשום Client ישירות ב-DI? כי הוא צריך את המפתח, והמפתח נקרא
-/// באופן אסינכרוני מ-SecureStorage ויכול להשתנות בזמן ריצה.
+/// יוצר IChatClient מוכן לעבודה (עבור Gemini, OpenAI, Claude או Ollama).
+/// קורא את מפתח ה-API אסינכרונית מ-SecureStorage ומחליף את ה-Client אוטומטית אם המפתח השתנה.
 /// </summary>
-public interface IGeminiClientFactory
+public interface IChatClientFactory
 {
-    Task<Client> GetClientAsync();
+    Task<IChatClient> GetChatClientAsync();
 }
 ```
 
 ```csharp
 using Google.GenAI;
+using MauiAiApp.Configuration;
+using Microsoft.Extensions.AI;
 
 namespace MauiAiApp.Services;
 
-public class GeminiClientFactory : IGeminiClientFactory
+/// <summary>
+/// המימוש של IChatClientFactory עבור Google Gemini.
+/// זו המחלקה היחידה בפרויקט שמייבאת את Google.GenAI!
+/// </summary>
+public class GeminiChatClientFactory : IChatClientFactory
 {
     private readonly IApiKeyService apiKeyService;
-    private Client? client;
-    private string? clientKey;
+    private readonly AiSettings settings;
+    private Client? sdkClient;
+    private IChatClient? chatClient;
+    private string? cachedKey;
 
-    public GeminiClientFactory(IApiKeyService apiKeyService)
+    public GeminiChatClientFactory(IApiKeyService apiKeyService, AiSettings settings)
     {
         this.apiKeyService = apiKeyService;
+        this.settings = settings;
     }
 
-    public async Task<Client> GetClientAsync()
+    public async Task<IChatClient> GetChatClientAsync()
     {
         string? apiKey = await apiKeyService.GetAsync();
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new MissingApiKeyException();
 
-        // יוצרים Client חדש רק אם אין עדיין, או שהמפתח הוחלף
-        if (client is null || clientKey != apiKey)
+        // יוצרים Client חדש רק אם אין עדיין, או שהמפתח הוחלף במסך ההגדרות
+        if (chatClient is null || cachedKey != apiKey)
         {
-            client?.Dispose();
-            client = new Client(apiKey: apiKey);
-            clientKey = apiKey;
+            chatClient?.Dispose();
+            sdkClient?.Dispose();
+
+            sdkClient = new Client(apiKey: apiKey);
+            chatClient = sdkClient.AsIChatClient(settings.Model);
+            cachedKey = apiKey;
         }
 
-        return client;
+        return chatClient;
     }
 }
 ```
@@ -101,7 +113,15 @@ public class MissingApiKeyException : Exception
 }
 ```
 
-## 2. השירות: interface + מימוש
+## 2. השירות: `IAiTextService` ו-`ChatClientTextService`
+
+### לפני הקוד: למה ממשק (`Interface`) ומה כל חלק עושה?
+- **למה `IAiTextService`?** ה-ViewModel מכיר רק את הממשק (`AskAsync`), ולא תלוי באף ספק. בבדיקות יחידה מזריקים `FakeAiTextService` (בלי אינטרנט).
+- **שימו לב ל-`ChatClientTextService`:** המחלקה הזו **בכלל לא מייבאת את `Google.GenAI`!** היא מדברת רק עם `IChatClient` ו-`ChatOptionsFactory` — לכן היא תעבוד זהה גם מול Gemini, גם מול OpenAI וגם מול Claude.
+- **מה זה `CancellationToken`?** "אסימון ביטול" שמאפשר לעצור בקשת רשת באמצע (נראה אותו בפעולה בשלב 5).
+- **מה זה `response.Text`?** מאפיין של `ChatResponse` ב-`Microsoft.Extensions.AI` שמחזיר ישירות את טקסט התשובה.
+
+### הקוד: `Services/IAiTextService.cs` ו-`Services/ChatClientTextService.cs`
 
 ```csharp
 namespace MauiAiApp.Services;
@@ -119,17 +139,17 @@ using MauiAiApp.Configuration;
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// דרך עבודה 1: קריאה אחת ל-GenerateContentAsync.
-/// https://googleapis.github.io/dotnet-genai/ (Generate Content)
+/// דרך עבודה 1: קריאה אחת ל-IChatClient.GetResponseAsync.
+/// עובד מול כל ספק AI (Gemini, OpenAI, Claude, Ollama) בלי לשנות שורה!
 /// </summary>
-public class GeminiTextService : IAiTextService
+public class ChatClientTextService : IAiTextService
 {
-    private readonly IGeminiClientFactory clientFactory;
+    private readonly IChatClientFactory chatClientFactory;
     private readonly AiSettings settings;
 
-    public GeminiTextService(IGeminiClientFactory clientFactory, AiSettings settings)
+    public ChatClientTextService(IChatClientFactory chatClientFactory, AiSettings settings)
     {
-        this.clientFactory = clientFactory;
+        this.chatClientFactory = chatClientFactory;
         this.settings = settings;
     }
 
@@ -138,25 +158,26 @@ public class GeminiTextService : IAiTextService
         if (string.IsNullOrWhiteSpace(prompt))
             throw new ArgumentException("השאלה ריקה.", nameof(prompt));
 
-        var client = await clientFactory.GetClientAsync();
-        var config = GeminiConfigFactory.Create(settings);
+        var chatClient = await chatClientFactory.GetChatClientAsync();
+        var options = ChatOptionsFactory.Create(settings);
 
-        var response = await client.Models.GenerateContentAsync(
-            model: settings.Model,
-            contents: prompt,
-            config: config,
-            cancellationToken: cancellationToken);
-
+        var response = await chatClient.GetResponseAsync(prompt, options, cancellationToken);
         return response.Text ?? string.Empty;
     }
 }
 ```
 
-- `response.Text` - מאפיין נוחות של ה-SDK שמחבר את כל חלקי הטקסט בתשובה. (בתיעוד רואים גם `response.Candidates[0].Content.Parts[0].Text`.)
-- `CancellationToken` - מאפשר לבטל בקשה (נשתמש בזה בשלב 5).
-- ה-ViewModel **לא מכיר** את Google.GenAI. הוא מכיר רק את `IAiTextService`.
+- `chatClient.GetResponseAsync(...)` — המתודה האחידה של `Microsoft.Extensions.AI`.
+- `CancellationToken` — מאפשר לבטל בקשה (נשתמש בזה בשלב 5).
+- לא ה-ViewModel **ולא** השירות מכירים את `Google.GenAI` — רק `GeminiChatClientFactory`.
 
-## 3. הודעות שגיאה ידידותיות
+## 3. הודעות שגיאה ידידותיות (`AiErrors`)
+
+### לפני הקוד: למה צריך מחלקה כזו?
+כשהפנייה לרשת נכשלת, C# זורק חריגות טכניות באנגלית (`HttpRequestException`, `OperationCanceledException` וכו') שמשתמש רגיל לא מבין.
+`AiErrors.ToFriendlyMessage` משתמש ב-`switch expression` של C# כדי לתרגם כל סוג חריגה להודעה קצרה וברורה בעברית.
+
+### הקוד: `Services/AiErrors.cs`
 
 ```csharp
 namespace MauiAiApp.Services;
@@ -178,7 +199,16 @@ public static class AiErrors
 }
 ```
 
-## 4. AskViewModel
+## 4. `AskViewModel` — ניהול מסך השאלה והתשובה
+
+### לפני הקוד: איך ה-ViewModel מנהל טעינה ושגיאות?
+- `CanAsk()` דואג שכפתור "שלח" יהיה פעיל **רק** כשהמשתמש הקליד שאלה ואיננו באמצע טעינה.
+- בתוך `AskAsync()` משתמשים ב-`try / catch / finally`:
+  - ב-`try` שולחים את השאלה ומציבים את התוצאה ב-`Answer`.
+  - ב-`catch` מתרגמים כל שגיאה להודעה ברורה דרך `AiErrors.ToFriendlyMessage`.
+  - ב-`finally` מכבים תמיד `IsLoading = false` — גם אם הצליח וגם אם נכשל, כדי שמחוון הטעינה לעולם לא "ייתקע".
+
+### הקוד: `ViewModels/AskViewModel.cs`
 
 ```csharp
 using System.Windows.Input;
@@ -304,8 +334,8 @@ public class AskViewModel : BaseViewModel
 ב-`AddAiServices`:
 
 ```csharp
-services.AddSingleton<IGeminiClientFactory, GeminiClientFactory>();
-services.AddSingleton<IAiTextService, GeminiTextService>();
+services.AddSingleton<IChatClientFactory, GeminiChatClientFactory>();
+services.AddSingleton<IAiTextService, ChatClientTextService>();
 ```
 
 ב-`MauiProgram`:
@@ -315,7 +345,7 @@ builder.Services.AddTransient<AskViewModel>();
 builder.Services.AddTransient<AskPage>();
 ```
 
-ובשרשרת: `AskPage` ← צריך `AskViewModel` ← צריך `IAiTextService` ← צריך `IGeminiClientFactory` + `AiSettings` ← צריך `IApiKeyService` ← צריך `ISecureStorage`. מיכל ה-DI פותר את כל השרשרת לבד.
+ובשרשרת: `AskPage` ← צריך `AskViewModel` ← צריך `IAiTextService` ← צריך `IChatClientFactory` + `AiSettings` ← צריך `IApiKeyService` ← צריך `ISecureStorage`. מיכל ה-DI פותר את כל השרשרת לבד.
 
 ## 7. הרצה
 1. ודאו שיש מפתח שמור (לשונית הגדרות).
@@ -351,6 +381,6 @@ builder.Services.AddTransient<AskPage>();
 </div>
 
 ## שאלות לחשיבה
-- מה היה קורה אם היינו כותבים `new GeminiTextService(...)` בתוך ה-ViewModel? איך היינו בודקים אותו?
+- מה היה קורה אם היינו כותבים `new ChatClientTextService(...)` בתוך ה-ViewModel? איך היינו בודקים אותו?
 - למה ה-Factory הוא Singleton? מה היה קורה אם היה Transient?
 - למה `IsLoading = false` נמצא ב-`finally` ולא בסוף ה-`try`?

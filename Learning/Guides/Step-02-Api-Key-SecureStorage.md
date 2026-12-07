@@ -3,10 +3,21 @@
 **Branch:** `step-02-api-key` · **ממשיך מ:** `step-01-configuration`
 **מדריך נלווה:** "ניהול מפתח API - דרכים ואבטחה" (קראו אותו לפני השלב!)
 
-## המטרה
-- לשמור את מפתח ה-Gemini **במכשיר בלבד**, ב-`SecureStorage`, ולא בקוד ולא ב-git.
-- לאפשר מצב פיתוח נוח: משתנה סביבה `GEMINI_API_KEY`.
-- לבנות מסך הגדרות ראשון (Model-View-ViewModel) עם DI.
+## המטרה והזרימה
+
+**מה המשתמש מקבל בסוף השלב?**
+מסך הגדרות (`SettingsPage`) שבו המשתמש מדביק את מפתח ה-API שלו (ל-Gemini, או לכל ספק אחר כמו OpenAI / Claude), שומר אותו בצורה מוצפנת במכשיר (`SecureStorage`), או מוחק אותו — בלי שהמפתח ייכנס אי-פעם לקוד או ל-git.
+
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. **שמירת המפתח:** המשתמש פותח את `SettingsPage`, מדביק את מפתח ה-API ולוחץ **"שמור"**.
+2. `SettingsViewModel` מפעיל את `SaveCommand` וקורא ל-`IApiKeyService.SaveAsync(apiKey)`.
+3. `ApiKeyService` שומר את המפתח מוצפן במכשיר דרך `ISecureStorage` (Android Keystore / Keychain / DPAPI).
+4. **קריאת המפתח (בשלבים הבאים):** כששירות AI צריך מפתח, הוא קורא ל-`ApiKeyService.GetAsync()`. השירות מחזיר קודם כל את המפתח ששמור ב-`SecureStorage`, ורק אם לא נשמר שם כלום — בודק כגיבוי אופציונלי את משתנה הסביבה `GEMINI_API_KEY` (לנוחות פיתוח במחשב).
+
+**מה בונים בפועל בשלב הזה?**
+- שירות מפתח: `IApiKeyService` ו-`ApiKeyService` (מעל `ISecureStorage`).
+- בסיס MVVM: `BaseViewModel` (עם `INotifyPropertyChanged` ו-`IsLoading`).
+- מסך הגדרות מלא: `SettingsViewModel` + `SettingsPage.xaml` ורישום ב-`AppShell` וב-DI.
 
 ## 1. הממשק IApiKeyService
 
@@ -28,7 +39,19 @@ public interface IApiKeyService
 }
 ```
 
-## 2. המימוש ApiKeyService
+## 2. המימוש `ApiKeyService`
+
+### לפני הקוד: מה חשוב להבין ב-`ApiKeyService`?
+1. **למה מקבלים `ISecureStorage` בבנאי (ולא קוראים ישירות ל-`SecureStorage.Default`)?**
+   כי `SecureStorage.Default` תלוי במערכת ההפעלה (Keystore באנדרואיד / DPAPI ב-Windows). כשמקבלים אותו דרך הממשק `ISecureStorage`, אפשר להחליף אותו בבדיקות יחידה ב-`InMemorySecureStorage` פשוט שרץ בזיכרון.
+2. **סדר העדיפויות בקריאת המפתח (`GetAsync`):**
+   קודם בודקים אם המשתמש שמר מפתח ב-`SecureStorage`. **רק אם ריק**, בודקים כגיבוי את משתנה הסביבה `GEMINI_API_KEY`.
+3. **למה יש `Func<string, string?> ReadEnvironmentVariable`?**
+   זהו "תפר" (Seam) לבדיקות: ברירת המחדל שלו היא `Environment.GetEnvironmentVariable`, אבל בבדיקות יחידה אפשר להחליף אותו בפונקציית דמה כדי לא לקרוא משתני סביבה אמיתיים מהמחשב של התלמיד.
+4. **למה `Trim()`?**
+   כשמדביקים מפתח מ-Google AI Studio, קל מאוד להדביק רווח מיותר בתחילה או בסוף — `Trim()` מנקה אותו מראש ומונע שגיאות התחברות מיותרות.
+
+### הקוד: `Services/ApiKeyService.cs`
 
 ```csharp
 namespace MauiAiApp.Services;
@@ -89,9 +112,16 @@ public class ApiKeyService : IApiKeyService
 - `Trim()` - רווח מיותר בהדבקה הוא תקלה נפוצה מאוד.
 - `ReadEnvironmentVariable` הוא "תפר" (seam) לבדיקות: בבדיקה לא רוצים לקרוא את משתני הסביבה האמיתיים של המחשב.
 
-## 3. BaseViewModel
+## 3. `BaseViewModel` — הבסיס לכל המסכים
 
-כל ה-ViewModels יורשים ממחלקה אחת שמטפלת ב-`INotifyPropertyChanged`, ב-`IsLoading` וב-`ErrorMessage`:
+### לפני הקוד: 4 מושגים שכדאי להכיר כאן
+כל ה-ViewModels בפרויקט יורשים מ-`BaseViewModel` כדי לא לשכפל קוד בסיסי של MVVM:
+1. **`INotifyPropertyChanged` ו-`OnPropertyChanged`:** כך ה-ViewModel מודיע למסך ה-XAML *"הערך של תכונה X השתנה, תעדכן את התצוגה!"*.
+2. **`[CallerMemberName]`:** תכונה (Attribute) של C# שממלאת אוטומטית את שם המאפיין שקרא ל-`OnPropertyChanged()`, כך שלא צריך לכתוב `"IsLoading"` כמחרוזת ידנית.
+3. **`IsLoading` ו-`ErrorMessage` / `HasError`:** כל מסך שפונה ל-AI צריך להציג מצב טעינה (`ActivityIndicator`) והודעת שגיאה ידידותית (במקום `Page.IsBusy` המיושן).
+4. **`protected virtual void OnIsLoadingChanged()`:** מתודה "ריקה" ש-ViewModels יורשים יכולים לדרוס (`override`) כדי לעדכן כפתורים (`ChangeCanExecute`) ברגע שטעינה מתחילה או נגמרת.
+
+### הקוד: `ViewModels/BaseViewModel.cs`
 
 ```csharp
 using System.ComponentModel;
@@ -148,9 +178,17 @@ public abstract class BaseViewModel : INotifyPropertyChanged
 }
 ```
 
-> לפי ה-skill: Setter מפורש (עם בדיקת שוויון ו-`OnPropertyChanged`) לפני קיצורים כמו `SetProperty`. ו-`IsLoading` ב-ViewModel עם `ActivityIndicator` - לא `Page.IsBusy`.
+> עקרון כתיבה נקי: Setter מפורש (עם בדיקת שוויון ו-`OnPropertyChanged`) לפני קיצורים כמו `SetProperty`. ו-`IsLoading` ב-ViewModel עם `ActivityIndicator` - לא `Page.IsBusy`.
 
-## 4. SettingsViewModel
+## 4. `SettingsViewModel` — לוגיקת מסך ההגדרות
+
+### לפני הקוד: מה ה-ViewModel הזה עושה?
+- מחזיק את הטקסט שהמשתמש מקליד (`ApiKeyInput`) ואת הודעת המצב (`StatusMessage`, למשל `"קיים מפתח שמור ✔"`).
+- חושף פקודה (`SaveCommand`) עם תנאי הפעלה **`CanSave()`**: הכפתור "שמור" פעיל **רק** כשהשדה לא ריק ואין כרגע פעולת טעינה (`!IsLoading && !string.IsNullOrWhiteSpace(ApiKeyInput)`).
+- בכל שינוי של `ApiKeyInput` או `IsLoading`, קוראים ל-`ChangeCanExecute()` כדי שהכפתור ב-XAML יידלק או ייכבה אוטומטית.
+- המתודה `LoadAsync()` נקראת כשהמסך עולה (`OnAppearing`) — **לא** בבנאי, כי קריאה ל-`SecureStorage` היא אסינכרונית.
+
+### הקוד: `ViewModels/SettingsViewModel.cs`
 
 ```csharp
 using System.Windows.Input;

@@ -1,20 +1,40 @@
-# מדריך 6 · פלט מובנה (JSON): חידון שנוצר על ידי AI
+# מדריך 6 · פלט מובנה (JSON): חידון שנוצר על ידי AI מעל `IChatClient`
 
-**Branch:** `step-06-structured-output` · **ממשיך מ:** `step-05-streaming`
-**דרך עבודה:** `ResponseMimeType = "application/json"` + `ResponseJsonSchema`.
+**דרך עבודה:** `ChatResponseFormat.ForJsonSchema` (`Microsoft.Extensions.AI`) + פענוח ואימות ב-`System.Text.Json`.
 
-## המטרה
-עד עכשיו קיבלנו **טקסט חופשי** - טוב לבני אדם, גרוע לקוד. אם רוצים להציג חידון עם 4 תשובות וסימון התשובה הנכונה, צריך **נתונים**.
-נבקש מהמודל להחזיר JSON שמתאים בדיוק לסכמה שלנו, נמיר אותו לאובייקטים, ו**נבדוק אותו** - כי לא סומכים על AI בעיניים עצומות.
+## המטרה והזרימה
 
-## 1. המודלים
+**מה המשתמש מקבל בסוף השלב?**
+מסך חידון (`QuizPage`): המשתמש מקליד נושא (למשל `"היסטוריה"` או `"C#"`), והאפליקציה מייצרת חידון אמריקאי אינטראקטיבי עם שאלות, 4 אפשרויות, בדיקת תשובה והסבר — מתוך **נתוני JSON מובנים** שה-AI מחזיר.
+
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. המשתמש מזין נושא ב-`QuizPage` ולוחץ **"צור חידון"**.
+2. `QuizViewModel` קורא ל-`IAiJsonService.GetJsonAsync(prompt, schema)` ושולח גם **סכמת JSON (`QuizSchema`)** שמגדירה במדויק אילו שדות חייבים לחזור.
+3. `ChatClientJsonService` מגדיר ב-`ChatOptions` את `ResponseFormat = ChatResponseFormat.ForJsonSchema(schema, "quiz")` ושולח ל-`IChatClient.GetResponseAsync`.
+4. `QuizParser` ממיר את ה-JSON לאובייקטי C# (`Quiz` / `QuizQuestion`) בעזרת `JsonSerializer.Deserialize` ו**מאמת** שהנתונים תקינים (לא סומכים על AI בעיניים עצומות).
+5. השאלות נטענות ל-`QuizViewModel` ומוצגות במסך כחידון שניתן לענות עליו.
+
+**מה בונים בפועל בשלב הזה?**
+- מודלים וסכמה: `Models/QuizQuestion.cs`, `Models/Quiz.cs`, ו-`Services/QuizSchema.cs`.
+- שירות JSON (תואם לכל ספק AI!) ואימות: `Services/IAiJsonService.cs`, `Services/ChatClientJsonService.cs`, ו-`Services/QuizParser.cs`.
+- מסך חידון: `ViewModels/QuizViewModel.cs` ו-`Views/QuizPage.xaml`.
+
+---
+
+## 1. המודלים: `QuizQuestion` ו-`Quiz`
+
+### לפני הקוד: מה עושות התכונות `[JsonPropertyName]` ו-`[JsonIgnore]`?
+ב-JSON שמות השדות נכתבים ב-`camelCase` (למשל `"correctIndex"`), בעוד שב-C# מאפיינים נכתבים ב-`PascalCase` (`CorrectIndex`).
+- **`[JsonPropertyName("...")]`** מחבר בין השם ב-JSON למאפיין ב-C#.
+- **`[JsonIgnore]`** אומר למפענח ה-JSON להתעלם מהמאפיין המחושב `CorrectAnswer` (הוא מחושב אצלנו בקוד מתוך `Options[CorrectIndex]`).
+
+### הקוד: `Models/QuizQuestion.cs` ו-`Models/Quiz.cs`
 
 ```csharp
 using System.Text.Json.Serialization;
 
 namespace MauiAiApp.Models;
 
-/// <summary>שאלה אמריקאית אחת. השמות ב-JsonPropertyName תואמים לסכמה (QuizSchema).</summary>
 public class QuizQuestion
 {
     [JsonPropertyName("question")]
@@ -50,27 +70,36 @@ public class Quiz
 }
 ```
 
-`JsonPropertyName` קושר כל מאפיין C# ‏(PascalCase) לשם בסכמה (camelCase).
+---
 
-## 2. הסכמה (JSON Schema)
+## 2. הסכמה (`QuizSchema` — JSON Schema)
+
+### לפני הקוד: מה זה JSON Schema ואיך קוראים אותו?
+**JSON Schema** הוא "חוזה" שמתאר למודל ה-AI את המבנה המדויק של ה-JSON שהוא חייב להחזיר:
+- `["type"] = "object"` / `"array"` / `"string"` / `"integer"` — טיפוס השדה.
+- `["properties"]` — השדות שבתוך האובייקט (`topic`, `questions`, ובתוך כל שאלה: `question`, `options`, `correctIndex`, `explanation`).
+- `["minItems"]` / `["maxItems"]` — מגביל בדיוק כמה שאלות ו-4 אפשרויות בכל שאלה.
+- `["minimum"] = 0`, `["maximum"] = 3` — מבטיח אינדקס חוקי לתשובה הנכונה.
+- `["required"]` — שדות חובה שאסור להשמיט.
+
+> שימו לב: `ChatResponseFormat.ForJsonSchema(...)` ב-`Microsoft.Extensions.AI` מקבל `JsonElement`, ולכן `QuizSchema.Create(...)` מחזיר `JsonElement`.
+
+### הקוד: `Services/QuizSchema.cs`
 
 ```csharp
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace MauiAiApp.Services;
 
-/// <summary>
-/// ה-JSON Schema של חידון. לפי התיעוד: לא משכפלים את הסכמה בתוך ה-prompt.
-/// JsonNode שומר על סדר השדות - חשוב ל-Gemini.
-/// </summary>
 public static class QuizSchema
 {
-    public static JsonNode Create(int questionCount)
+    public static JsonElement Create(int questionCount)
     {
         if (questionCount < 1 || questionCount > 10)
             throw new ArgumentOutOfRangeException(nameof(questionCount), "בין 1 ל-10 שאלות.");
 
-        return new JsonObject
+        var schemaNode = new JsonObject
         {
             ["type"] = "object",
             ["properties"] = new JsonObject
@@ -103,93 +132,89 @@ public static class QuizSchema
             },
             ["required"] = new JsonArray("topic", "questions")
         };
+
+        return JsonSerializer.SerializeToElement(schemaNode);
     }
 }
 ```
 
-לפי תיעוד ה-SDK:
-- **לא משכפלים** את הסכמה בתוך ה-prompt (זה פוגע באיכות).
-- עדיף `ResponseJsonSchema` עם `JsonNode`, כי `JsonObject` שומר על **סדר השדות** - ו-Gemini רגיש לסדר.
+---
 
-## 3. שירות JSON כללי
+## 3. שירות JSON כללי (`IAiJsonService` ו-`ChatClientJsonService`)
+
+### לפני הקוד: איך מכריחים את `IChatClient` להחזיר JSON לפי סכמה?
+משתמשים באותו `ChatOptionsFactory.Create(settings)` משלב 1, ומוסיפים שורה אחת בלבד:
+```csharp
+options.ResponseFormat = ChatResponseFormat.ForJsonSchema(schema, schemaName);
+```
+מאחורי הקלעים, המתאם של כל ספק (Gemini, OpenAI, Claude) מתרגם את זה להגדרת ה-Structured Output המובנית שלו!
+
+### הקוד: `Services/IAiJsonService.cs` ו-`Services/ChatClientJsonService.cs`
 
 ```csharp
-using System.Text.Json.Nodes;
+using System.Text.Json;
 
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// פלט מובנה: מבקשים מהמודל להחזיר JSON שמתאים לסכמה (JSON Schema).
-/// מחזיר את ה-JSON כמחרוזת; ההמרה לאובייקט נעשית במחלקה נפרדת.
+/// שירות JSON כללי: מבקש מהמודל JSON שמתאים לסכמה (עובד לכל מודל — חידון, כרטיסיות, סיכום וכו').
 /// </summary>
 public interface IAiJsonService
 {
-    Task<string> GetJsonAsync(string prompt, JsonNode schema, CancellationToken cancellationToken = default);
+    Task<string> GetJsonAsync(string prompt, JsonElement schema, string schemaName = "response", CancellationToken cancellationToken = default);
 }
 ```
 
 ```csharp
-using System.Text.Json.Nodes;
+using System.Text.Json;
 using MauiAiApp.Configuration;
+using Microsoft.Extensions.AI;
 
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// דרך עבודה 4: ResponseMimeType = application/json + ResponseJsonSchema.
-/// https://googleapis.github.io/dotnet-genai/ (Json response schema)
+/// דרך עבודה 4: פלט מובנה (Structured Output) דרך ChatResponseFormat.ForJsonSchema ב-IChatClient.
+/// עובד מול Gemini, OpenAI, Claude ו-Ollama בלי לשנות שורה!
 /// </summary>
-public class GeminiJsonService : IAiJsonService
+public class ChatClientJsonService : IAiJsonService
 {
-    private readonly IGeminiClientFactory clientFactory;
+    private readonly IChatClientFactory chatClientFactory;
     private readonly AiSettings settings;
 
-    public GeminiJsonService(IGeminiClientFactory clientFactory, AiSettings settings)
+    public ChatClientJsonService(IChatClientFactory chatClientFactory, AiSettings settings)
     {
-        this.clientFactory = clientFactory;
+        this.chatClientFactory = chatClientFactory;
         this.settings = settings;
     }
 
-    public async Task<string> GetJsonAsync(string prompt, JsonNode schema, CancellationToken cancellationToken = default)
+    public async Task<string> GetJsonAsync(
+        string prompt,
+        JsonElement schema,
+        string schemaName = "response",
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(prompt))
             throw new ArgumentException("הבקשה ריקה.", nameof(prompt));
-        ArgumentNullException.ThrowIfNull(schema);
 
-        var client = await clientFactory.GetClientAsync();
-        var config = GeminiConfigFactory.Create(settings);
-        config.ResponseMimeType = "application/json";
-        config.ResponseJsonSchema = schema;
+        var chatClient = await chatClientFactory.GetChatClientAsync();
+        var options = ChatOptionsFactory.Create(settings);
+        options.ResponseFormat = ChatResponseFormat.ForJsonSchema(schema, schemaName);
 
-        var response = await client.Models.GenerateContentAsync(
-            model: settings.Model,
-            contents: prompt,
-            config: config,
-            cancellationToken: cancellationToken);
-
+        var response = await chatClient.GetResponseAsync(prompt, options, cancellationToken);
         return response.Text ?? string.Empty;
     }
 }
 ```
 
-השירות לא יודע כלום על חידונים. הוא יודע "לבקש JSON לפי סכמה". אפשר להשתמש בו לכל דבר: כרטיסיות, מערכת שעות, ניתוח טקסט.
+---
 
-## 4. המרה ובדיקה
+## 4. `QuizParser` — פענוח ואימות (ולמה בודקים את זה ב-`xunit.v3`?)
 
-```csharp
-using System.Text.Json.Serialization;
-using MauiAiApp.Models;
+### לפני הקוד: למה מפרידים את הפענוח למחלקה עצמאית?
+1. **לא סומכים על AI בעיניים עצומות:** גם עם JSON Schema, תמיד מאמתים שהתשובה אינה ריקה, שיש שאלות, שלכל שאלה יש 4 אפשרויות, וש-`CorrectIndex` בטווח `0..3`.
+2. **קל לבדוק ביחידות (`xunit.v3`):** כי `QuizParser.Parse(rawJson)` מקבל מחרוזת רגילה — אפשר לבדוק JSON תקין, JSON שבור ואינדקס שגוי בלי אינטרנט ובלי מפתח API!
 
-namespace MauiAiApp.Services;
-
-/// <summary>
-/// System.Text.Json Source Generator: הקוד לקריאת JSON נוצר בזמן קומפילציה.
-/// עובד גם כשהאפליקציה עוברת Trimming (Android/iOS ב-Release).
-/// </summary>
-[JsonSerializable(typeof(Quiz))]
-internal partial class AiJsonContext : JsonSerializerContext
-{
-}
-```
+### הקוד: `Services/QuizParser.cs`
 
 ```csharp
 using System.Text.Json;
@@ -197,35 +222,21 @@ using MauiAiApp.Models;
 
 namespace MauiAiApp.Services;
 
-/// <summary>ממירה JSON שהגיע מהמודל ל-Quiz, ובודקת שהוא תקין. לא סומכים על ה-AI בעיניים עצומות!</summary>
 public static class QuizParser
 {
-    public static Quiz Parse(string json)
+    public static Quiz Parse(string rawJson)
     {
-        if (string.IsNullOrWhiteSpace(json))
-            throw new FormatException("המודל החזיר תשובה ריקה.");
+        if (string.IsNullOrWhiteSpace(rawJson))
+            throw new FormatException("התקבלה תשובה ריקה מהמודל.");
 
-        Quiz? quiz;
-        try
-        {
-            quiz = JsonSerializer.Deserialize(json, AiJsonContext.Default.Quiz);
-        }
-        catch (JsonException ex)
-        {
-            throw new FormatException("המודל החזיר JSON לא תקין.", ex);
-        }
-
+        Quiz? quiz = JsonSerializer.Deserialize<Quiz>(rawJson);
         if (quiz is null || quiz.Questions.Count == 0)
-            throw new FormatException("בחידון אין שאלות.");
+            throw new FormatException("החידון שהוחזר אינו מכיל שאלות.");
 
-        foreach (var question in quiz.Questions)
+        foreach (var q in quiz.Questions)
         {
-            if (string.IsNullOrWhiteSpace(question.Question))
-                throw new FormatException("נמצאה שאלה ריקה.");
-            if (question.Options.Count < 2)
-                throw new FormatException("לכל שאלה צריכות להיות לפחות 2 תשובות.");
-            if (question.CorrectIndex < 0 || question.CorrectIndex >= question.Options.Count)
-                throw new FormatException("CorrectIndex מחוץ לטווח.");
+            if (string.IsNullOrWhiteSpace(q.Question) || q.Options.Count != 4 || q.CorrectIndex < 0 || q.CorrectIndex > 3)
+                throw new FormatException("אחת השאלות בחידון אינה תקינה.");
         }
 
         return quiz;
@@ -233,224 +244,14 @@ public static class QuizParser
 }
 ```
 
-- **Source Generator** (`AiJsonContext`) - קוד ההמרה נוצר בזמן קומפילציה. באנדרואיד/iOS ב-Release יש Trimming, ו-Reflection עלול להיכשל. כך זה עובד תמיד.
-- `QuizParser` זורק `FormatException` עם הודעה בעברית לכל בעיה: JSON שבור, אין שאלות, `CorrectIndex` מחוץ לטווח.
+> **טיפ למתקדמים:** `Microsoft.Extensions.AI` כולל גם קיצור דרך בשם `chatClient.GetResponseAsync<Quiz>(prompt, options)` שמייצר סכמה אוטומטית מהמחלקה `Quiz` ומפענח ישירות ל-`response.Result`. בניית הסכמה וה-`QuizParser` בנפרד מאפשרת שליטה מלאה על `minItems`/`maxItems` ובדיקות יחידה מדויקות.
 
-## 5. שירות "עסקי": QuizService
-
+רישום ב-`AddAiServices`:
 ```csharp
-using MauiAiApp.Models;
-
-namespace MauiAiApp.Services;
-
-/// <summary>שירות "עסקי": יודע לבנות חידון. משתמש ב-IAiJsonService ולא מכיר את ה-SDK בכלל.</summary>
-public class QuizService : IQuizService
-{
-    private readonly IAiJsonService jsonService;
-
-    public QuizService(IAiJsonService jsonService)
-    {
-        this.jsonService = jsonService;
-    }
-
-    public static string BuildPrompt(string topic, int questionCount)
-    {
-        return $"צור חידון אמריקאי בעברית לתלמידי תיכון בנושא \"{topic}\" " +
-               $"עם {questionCount} שאלות. לכל שאלה 4 תשובות ורק אחת נכונה, והסבר קצר.";
-    }
-
-    public async Task<Quiz> CreateQuizAsync(string topic, int questionCount, CancellationToken cancellationToken = default)
-    {
-        if (string.IsNullOrWhiteSpace(topic))
-            throw new ArgumentException("חובה לכתוב נושא.", nameof(topic));
-
-        var schema = QuizSchema.Create(questionCount);
-        string json = await jsonService.GetJsonAsync(BuildPrompt(topic.Trim(), questionCount), schema, cancellationToken);
-        return QuizParser.Parse(json);
-    }
-}
+services.AddSingleton<IAiJsonService, ChatClientJsonService>();
 ```
 
-שתי שכבות:
-`QuizViewModel` ← `IQuizService` (חידונים) ← `IAiJsonService` (AI) ← Gemini.
-כל שכבה עושה דבר אחד, וכל שכבה נבדקת בנפרד.
-
-## 6. ViewModel ו-Page
-
-```csharp
-using System.Collections.ObjectModel;
-using System.Windows.Input;
-using MauiAiApp.Models;
-using MauiAiApp.Services;
-
-namespace MauiAiApp.ViewModels;
-
-public class QuizViewModel : BaseViewModel
-{
-    private readonly IQuizService quizService;
-
-    public QuizViewModel(IQuizService quizService)
-    {
-        this.quizService = quizService;
-        CreateCommand = new Command(async () => await CreateAsync(), CanCreate);
-    }
-
-    public ObservableCollection<QuizQuestion> Questions { get; } = new();
-
-    private string topic = string.Empty;
-    public string Topic
-    {
-        get => topic;
-        set
-        {
-            if (topic == value)
-                return;
-            topic = value;
-            OnPropertyChanged();
-            ((Command)CreateCommand).ChangeCanExecute();
-        }
-    }
-
-    private int questionCount = 3;
-    public int QuestionCount
-    {
-        get => questionCount;
-        set
-        {
-            if (questionCount == value)
-                return;
-            questionCount = value;
-            OnPropertyChanged();
-        }
-    }
-
-    public ICommand CreateCommand { get; }
-
-    private bool CanCreate()
-    {
-        return !IsLoading && !string.IsNullOrWhiteSpace(Topic);
-    }
-
-    protected override void OnIsLoadingChanged()
-    {
-        ((Command)CreateCommand).ChangeCanExecute();
-    }
-
-    public async Task CreateAsync()
-    {
-        if (!CanCreate())
-            return;
-
-        IsLoading = true;
-        ErrorMessage = string.Empty;
-        Questions.Clear();
-        try
-        {
-            Quiz quiz = await quizService.CreateQuizAsync(Topic, QuestionCount);
-            foreach (var question in quiz.Questions)
-                Questions.Add(question);
-        }
-        catch (FormatException ex)
-        {
-            ErrorMessage = $"התשובה מה-AI לא תקינה: {ex.Message}";
-        }
-        catch (Exception ex)
-        {
-            ErrorMessage = AiErrors.ToFriendlyMessage(ex);
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-    }
-}
-```
-
-```xml
-<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:MauiAiApp.ViewModels"
-             xmlns:models="clr-namespace:MauiAiApp.Models"
-             x:Class="MauiAiApp.Views.QuizPage"
-             x:DataType="vm:QuizViewModel"
-             Title="חידון">
-
-    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16" RowSpacing="10">
-        <Entry Grid.Row="0" Placeholder="נושא החידון (למשל: לולאות ב-C#)" Text="{Binding Topic}" />
-
-        <HorizontalStackLayout Grid.Row="1" Spacing="10">
-            <Label Text="{Binding QuestionCount, StringFormat='מספר שאלות: {0}'}" VerticalOptions="Center" />
-            <Stepper Minimum="1" Maximum="10" Increment="1" Value="{Binding QuestionCount}" />
-            <Button Text="צור חידון" Command="{Binding CreateCommand}" />
-        </HorizontalStackLayout>
-
-        <VerticalStackLayout Grid.Row="2">
-            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
-            <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
-        </VerticalStackLayout>
-
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Questions}">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:QuizQuestion">
-                    <Border Margin="0,6" Padding="12" StrokeShape="RoundRectangle 8">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding Question}" FontAttributes="Bold" />
-                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}">
-                                <BindableLayout.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <Label Text="{Binding ., StringFormat='• {0}'}" />
-                                    </DataTemplate>
-                                </BindableLayout.ItemTemplate>
-                            </VerticalStackLayout>
-                            <Label Text="{Binding CorrectAnswer, StringFormat='תשובה נכונה: {0}'}" TextColor="Green" />
-                            <Label Text="{Binding Explanation}" FontSize="12" />
-                        </VerticalStackLayout>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
-
-</ContentPage>
-```
-
-`BindableLayout` מציג את רשימת התשובות בתוך כל כרטיס, ו-`CorrectAnswer` הוא מאפיין מחושב ב-Model.
-
-## 7. רישום
-```csharp
-services.AddSingleton<IAiJsonService, GeminiJsonService>();   // AddAiServices
-services.AddSingleton<IQuizService, QuizService>();
-builder.Services.AddTransient<QuizViewModel>();               // MauiProgram
-builder.Services.AddTransient<QuizPage>();
-```
-
-## 8. הרצה
-נושא: "לולאות ב-C#", 3 שאלות. נסו נושא אחר ומספר שאלות אחר.
-
-## 9. בדיקות - אילו Skip למחוק
-1. `CompletedStep` ← `6`.
-2. בקובץ `Step06/QuizTests.cs` מחקו את כל ה-`Skip` של `"שלב 6 - דוגמה"` (6 בדיקות; אחת מהן `Theory` עם 4 מקרים).
-3. `dotnet test`.
-
-## משימת יישום · כרטיסיות לימוד (Flashcards)
-
-<div class="task" markdown="1">
-
-בנו פיצ'ר מלא **באותו מבנה** של החידון, ושימו לב שאת `IAiJsonService` לא צריך לשנות בכלל.
-
-1. `Models/Flashcard.cs` - ‏`Term`, `Definition` (עם `JsonPropertyName("term")`, `("definition")`), ו-`FlashcardDeck` עם `List<Flashcard> Cards` (`"cards"`).
-2. `Services/FlashcardSchema.cs` - `public static JsonNode Create(int count)`. אובייקט עם `cards` (מערך), ולכל פריט `required` = `["term", "definition"]` **בסדר הזה**.
-3. `Services/FlashcardParser.cs` - `public static List<Flashcard> Parse(string json)`. זורק `FormatException` כש: JSON לא תקין, אין כרטיסים, או `term`/`definition` ריקים. השתמשו ב-Source Generator (הוסיפו `FlashcardDeck` ל-`AiJsonContext` או צרו Context חדש).
-4. `Services/FlashcardService.cs` - מקבל `IAiJsonService`; מתודה `Task<List<Flashcard>> CreateAsync(string topic, int count)`. ה-prompt חייב להכיל את הנושא.
-5. `ViewModels/FlashcardsViewModel.cs` - מקבל `FlashcardService`; ‏`Topic`, `ObservableCollection<Flashcard> Cards`, `public async Task CreateAsync()`.
-6. `FlashcardsPage` + רישום ב-DI + לשונית.
-
-**בדיקות:** הוסיפו `6` ל-`TaskSteps`, ומחקו את ה-`Skip` בקובץ `Step06/FlashcardsTaskTests.cs` (4 בדיקות).
-
-</div>
-
-## שאלות לחשיבה
-- למה בודקים את ה-JSON גם אחרי שנתנו למודל סכמה?
-- מה היתרון בכך ש-`IAiJsonService` מחזיר מחרוזת ולא `Quiz`?
-- למה `QuizParser` זורק `FormatException` ולא מחזיר `null`?
+## שאלות בקרה לחשיבה
+1. למה עדיף לבקש מה-AI פלט JSON לפי סכמה במקום לפרסר טקסט חופשי עם `string.Split`?
+2. מדוע חשוב לאמת את ה-JSON ב-`QuizParser` גם כשהעברנו `ChatResponseFormat.ForJsonSchema`?
+3. איך אפשר להשתמש באותו `IAiJsonService` כדי לבנות מסך כרטיסיות זיכרון (Flashcards) בלי לשנות את השירות?

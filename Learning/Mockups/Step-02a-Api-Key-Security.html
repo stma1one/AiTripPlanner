@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Step-02a-Api-Key-Security — מודל חזותי (HTML Mockup)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Heebo", Arial, sans-serif;
+      background: #f4f6fb;
+      padding: 24px;
+      color: #1f2430;
+    }
+    .canvas {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d9e0f0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 24px rgba(24, 34, 66, 0.08);
+    }
+    .header {
+      border-bottom: 2px solid #eef1f8;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .header h1 {
+      font-size: 22px;
+      color: #2b0b98;
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-size: 13px;
+      color: #5a647a;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .card {
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #e2e6f0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.bad { background: #fff5f5; border-color: #f5c2c7; }
+    .card.good { background: #f3f0ff; border-color: #c5b3f8; }
+    .card.best { background: #eefbf3; border-color: #a3e4bd; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .bad .badge { background: #dc3545; color: #fff; }
+    .good .badge { background: #512bd4; color: #fff; }
+    .best .badge { background: #198754; color: #fff; }
+    .card h2 { font-size: 16px; }
+    .card p { font-size: 13px; line-height: 1.5; color: #394154; }
+    .code {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.05);
+      padding: 6px 8px;
+      border-radius: 6px;
+      direction: ltr;
+      text-align: left;
+    }
+    .footer-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #606a80;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas" data-guide-overview>
+    <header class="header" data-guide-block="header">
+      <h1>אבטחת מפתח API באפליקציית .NET MAUI</h1>
+      <p>השוואה חזותית בין 3 גישות לשמירת מפתח Gemini — מה אסור ומה מומלץ</p>
+    </header>
+    <section class="cards" data-guide-block="comparison">
+      <article class="card bad">
+        <span class="badge">אסור</span>
+        <h2>מפתח בקוד / Git</h2>
+        <p>דולף ל-GitHub ולחילוץ מתוך ה-APK/EXE תוך דקות.</p>
+        <div class="code">new Client(apiKey: "AIza...")</div>
+      </article>
+      <article class="card good">
+        <span class="badge">פרויקט כיתתי (BYOK)</span>
+        <h2>SecureStorage</h2>
+        <p>נשמר מוצפן במכשיר (Keystore / Keychain / DPAPI) ללא כניסה ל-git.</p>
+        <div class="code">SecureStorage.SetAsync(...)</div>
+      </article>
+      <article class="card best">
+        <span class="badge">ייצור (Production)</span>
+        <h2>שרת מתווך (Proxy)</h2>
+        <p>המפתח נשאר רק בשרת; האפליקציה שולחת בקשה מאומתת לשרת.</p>
+        <div class="code">App -&gt; Server -&gt; Gemini</div>
+      </article>
+    </section>
+    <footer class="footer-note">
+      מודל חזותי ב-HTML לצורכי הוראה בלבד (אינו צילום מסך מאמולטור).
+    </footer>
+  </main>
+</body>
+</html>

@@ -13,8 +13,22 @@ if [ ! -f "$SCRIPT_PATH" ]; then
     exit 1
 fi
 
-python "$SCRIPT_PATH" \
+PYTHON_CMD=""
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        PYTHON_CMD="$candidate"
+        break
+    fi
+done
+
+if [ -z "$PYTHON_CMD" ]; then
+    echo "Python 3 is required to validate the learning book." >&2
+    exit 1
+fi
+
+"$PYTHON_CMD" "$SCRIPT_PATH" \
     --html "$PROJECT_ROOT/Learning/MAUI-Learning-Book.html" \
     --pdf "$PROJECT_ROOT/Learning/MAUI-Learning-Book.pdf" \
     --report "$PROJECT_ROOT/Learning/MAUI-Learning-Book.validation.json" \
+    --project-root "$PROJECT_ROOT" \
     "${@:2}"

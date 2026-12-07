@@ -1,38 +1,59 @@
-# מדריך 5 · Streaming: תשובה שנכתבת מול העיניים
+# מדריך 5 · Streaming: תשובה שנכתבת מול העיניים מעל `IChatClient`
 
-**Branch:** `step-05-streaming` · **ממשיך מ:** `step-04-chat`
-**דרך עבודה:** `client.Models.GenerateContentStreamAsync` + `IAsyncEnumerable` + ביטול.
+**דרך עבודה:** `IChatClient.GetStreamingResponseAsync` + `IAsyncEnumerable<string>` + ביטול בעזרת `CancellationToken`.
 
-## המטרה
-בתשובה ארוכה, המשתמש מחכה כמה שניות למסך ריק. ב-Streaming השרת שולח את התשובה **בחלקים (chunks)** ברגע שהם מוכנים - כמו ב-ChatGPT.
-נלמד גם לבטל בקשה באמצע עם `CancellationToken`.
+## המטרה והזרימה
 
-## 1. IAsyncEnumerable במשפט
-`IEnumerable` = רשימה שעוברים עליה עם `foreach`. `IAsyncEnumerable` = רשימה שכל איבר שלה **מגיע בעתיד**, ועוברים עליה עם `await foreach`.
+**מה המשתמש מקבל בסוף השלב?**
+מסך Streaming (`StreamPage`) שבו התשובה נכתבת על המסך **מילה אחרי מילה בזמן אמת** (כמו ב-ChatGPT וב-Gemini) במקום לחכות כמה שניות למסך ריק — כולל כפתור **"עצור"** לביטול התשובה באמצע.
+
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. המשתמש מקליד בקשה ב-`StreamPage` ולוחץ **"שליחה"**.
+2. `StreamViewModel` יוצר `CancellationTokenSource`, מפעיל את כפתור **"עצור"**, וקורא ל-`IAiStreamingService.StreamAsync(prompt, token)`.
+3. `ChatClientStreamingService` קורא ל-`chatClient.GetStreamingResponseAsync(prompt, options, cancellationToken)` ומחזיר כל מקטע טקסט (`update.Text`) ברגע שהוא מגיע מהשרת דרך `IAsyncEnumerable<string>`.
+4. `StreamViewModel` רץ בלולאת `await foreach` ומצרף כל מקטע ל-`Answer`, כך שהמסך מתעדכן בלייב.
+5. אם המשתמש לוחץ **"עצור"** באמצע — `Cancel()` מופעל, הזרם נעצר מיד בלי קריסה, והטקסט שכבר התקבל נשמר על המסך.
+
+**מה בונים בפועל בשלב הזה?**
+- שירות זרימה (תואם לכל ספק AI!): `Services/IAiStreamingService.cs` ו-`Services/ChatClientStreamingService.cs`.
+- מסך זרימה עם כפתור עצירה: `ViewModels/StreamViewModel.cs` ו-`Views/StreamPage.xaml`.
+
+---
+
+## 1. מה זה `IAsyncEnumerable<string>`? (לפני הקוד)
+
+- `IEnumerable<string>` = רשימה שכבר קיימת בזיכרון, ועוברים עליה עם `foreach`.
+- `IAsyncEnumerable<string>` = רשימה שכל איבר שלה **מגיע מהרשת בעתיד**, ועוברים עליה עם `await foreach`:
 
 ```csharp
-await foreach (string chunk in service.StreamAsync("ספר סיפור"))
+await foreach (string chunk in service.StreamAsync("ספר סיפור קצר"))
 {
-    Answer += chunk;   // המסך מתעדכן אחרי כל חלק
+    Answer += chunk;   // המסך מתעדכן מיד אחרי כל מקטע שמגיע
 }
 ```
 
-## 2. הממשק
+---
+
+## 2. הממשק והמימוש: `IAiStreamingService` ו-`ChatClientStreamingService`
+
+### לפני הקוד: 3 מושגים חדשים שנראה כאן
+1. **`yield return text`:** במקום לאסוף את כל התשובה ולהחזיר בסוף, `yield return` "משחרר" החוצה כל מקטע טקסט **ברגע שהוא מגיע** מהשרת.
+2. **`[EnumeratorCancellation]`:** תכונה (Attribute) של C# שמחברת את ה-`CancellationToken` למתודת `async IAsyncEnumerable`, כך שאם המשתמש לוחץ "עצור" — גם בקשת הרשת נעצרת מיד.
+3. **דילוג על מקטעים ריקים:** לפעמים חבילה שמגיעה מהשרת מכילה רק מידע טכני (Metadata) ללא טקסט, ולכן בודקים `!string.IsNullOrEmpty(update.Text)` לפני `yield return`.
+
+### הקוד: `Services/IAiStreamingService.cs` ו-`Services/ChatClientStreamingService.cs`
 
 ```csharp
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// Streaming: התשובה מגיעה בחלקים (chunks) תוך כדי שהמודל כותב.
-/// IAsyncEnumerable מאפשר לעבור על החלקים עם await foreach.
+/// שירות Streaming: מחזיר את התשובה במקטעים (chunks) בזמן אמת.
 /// </summary>
 public interface IAiStreamingService
 {
     IAsyncEnumerable<string> StreamAsync(string prompt, CancellationToken cancellationToken = default);
 }
 ```
-
-## 3. המימוש
 
 ```csharp
 using System.Runtime.CompilerServices;
@@ -41,17 +62,17 @@ using MauiAiApp.Configuration;
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// דרך עבודה 3: GenerateContentStreamAsync.
-/// https://googleapis.github.io/dotnet-genai/ (Generate Content Stream)
+/// דרך עבודה 3: GetStreamingResponseAsync דרך IChatClient.
+/// עובד באופן זהה מול Gemini, OpenAI, Claude ו-Ollama.
 /// </summary>
-public class GeminiStreamingService : IAiStreamingService
+public class ChatClientStreamingService : IAiStreamingService
 {
-    private readonly IGeminiClientFactory clientFactory;
+    private readonly IChatClientFactory chatClientFactory;
     private readonly AiSettings settings;
 
-    public GeminiStreamingService(IGeminiClientFactory clientFactory, AiSettings settings)
+    public ChatClientStreamingService(IChatClientFactory chatClientFactory, AiSettings settings)
     {
-        this.clientFactory = clientFactory;
+        this.chatClientFactory = chatClientFactory;
         this.settings = settings;
     }
 
@@ -62,28 +83,29 @@ public class GeminiStreamingService : IAiStreamingService
         if (string.IsNullOrWhiteSpace(prompt))
             throw new ArgumentException("השאלה ריקה.", nameof(prompt));
 
-        var client = await clientFactory.GetClientAsync();
-        var config = GeminiConfigFactory.Create(settings);
+        var chatClient = await chatClientFactory.GetChatClientAsync();
+        var options = ChatOptionsFactory.Create(settings);
 
-        await foreach (var chunk in client.Models.GenerateContentStreamAsync(
-                           model: settings.Model,
-                           contents: prompt,
-                           config: config,
-                           cancellationToken: cancellationToken))
+        await foreach (var update in chatClient.GetStreamingResponseAsync(prompt, options, cancellationToken))
         {
-            string? text = chunk.Text;
-            if (!string.IsNullOrEmpty(text))
-                yield return text;
+            if (!string.IsNullOrEmpty(update.Text))
+                yield return update.Text;
         }
     }
 }
 ```
 
-- `async IAsyncEnumerable` + `yield return` - מתודה שמחזירה חלקים אחד-אחד.
-- `[EnumeratorCancellation]` - מחבר את ה-`CancellationToken` גם כשקוראים ל-`.WithCancellation(...)`.
-- מדלגים על chunks ריקים (יש כאלה, למשל chunk אחרון עם נתוני שימוש בלבד).
+---
 
-## 4. StreamViewModel עם עצירה
+## 3. `StreamViewModel` — תצוגה בזמן אמת וכפתור "עצור"
+
+### לפני הקוד: איך עובד מנגנון הביטול (`CancellationTokenSource`)?
+- **`CancellationTokenSource`** הוא כמו "שלט רחוק" לבקשה האסינכרונית:
+  - בלחיצה על **"שליחה"**, יוצרים `new CancellationTokenSource()` ומעבירים את `cancellation.Token` אל `StreamAsync`.
+  - בלחיצה על **"עצור"**, קוראים ל-`cancellation.Cancel()` — הלולאה נעצרת מיד וזורקת `OperationCanceledException`, שנתפס בשקט (הטקסט שכבר הגיע נשאר על המסך).
+- ל-`StopCommand` יש תנאי `CanExecute` של `() => IsLoading`, כך שכפתור **"עצור"** פעיל רק בזמן שהתשובה זורמת.
+
+### הקוד: `ViewModels/StreamViewModel.cs`
 
 ```csharp
 using System.Windows.Input;
@@ -131,7 +153,6 @@ public class StreamViewModel : BaseViewModel
     }
 
     private int chunkCount;
-    /// <summary>כמה חלקים הגיעו - כדי לראות שה-Streaming באמת עובד.</summary>
     public int ChunkCount
     {
         get => chunkCount;
@@ -145,13 +166,9 @@ public class StreamViewModel : BaseViewModel
     }
 
     public ICommand StartCommand { get; }
-
     public ICommand StopCommand { get; }
 
-    private bool CanStart()
-    {
-        return !IsLoading && !string.IsNullOrWhiteSpace(Prompt);
-    }
+    private bool CanStart() => !IsLoading && !string.IsNullOrWhiteSpace(Prompt);
 
     protected override void OnIsLoadingChanged()
     {
@@ -169,17 +186,18 @@ public class StreamViewModel : BaseViewModel
         ErrorMessage = string.Empty;
         Answer = string.Empty;
         ChunkCount = 0;
+
         try
         {
             await foreach (string chunk in streamingService.StreamAsync(Prompt, cancellation.Token))
             {
-                Answer += chunk;   // המסך מתעדכן אחרי כל חלק
+                Answer += chunk;
                 ChunkCount++;
             }
         }
         catch (OperationCanceledException)
         {
-            ErrorMessage = "הופסק על ידי המשתמש.";
+            // המשתמש לחץ "עצור" — לא שגיאה; משאירים את הטקסט שכבר התקבל
         }
         catch (Exception ex)
         {
@@ -187,9 +205,9 @@ public class StreamViewModel : BaseViewModel
         }
         finally
         {
-            IsLoading = false;
             cancellation.Dispose();
             cancellation = null;
+            IsLoading = false;
         }
     }
 
@@ -200,22 +218,9 @@ public class StreamViewModel : BaseViewModel
 }
 ```
 
-```plantuml
-@startuml
-[*] --> Idle
-Idle --> Streaming : StartAsync
-Streaming --> Streaming : chunk / Answer += chunk
-Streaming --> Idle : stream ended
-Streaming --> Idle : Stop() / OperationCanceledException
-Streaming --> Idle : error / ErrorMessage
-@enduml
-```
+---
 
-- `CancellationTokenSource` נוצר לכל הפעלה ומשוחרר ב-`finally`.
-- `Stop()` רק מבקש ביטול. הלולאה זורקת `OperationCanceledException`, ואנחנו תופסים אותה **לפני** ה-`catch` הכללי.
-- `StopCommand` פעיל רק בזמן Streaming (`() => IsLoading`).
-
-## 5. StreamPage
+## 4. `Views/StreamPage.xaml` ורישום ב-DI
 
 ```xml
 <?xml version="1.0" encoding="utf-8" ?>
@@ -224,23 +229,21 @@ Streaming --> Idle : error / ErrorMessage
              xmlns:vm="clr-namespace:MauiAiApp.ViewModels"
              x:Class="MauiAiApp.Views.StreamPage"
              x:DataType="vm:StreamViewModel"
-             Title="Streaming">
+             Title="זרימה">
 
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="12">
-            <Label Text="תשובה בזמן אמת" Style="{StaticResource SubHeadline}" />
-
-            <Editor Placeholder="למשל: כתוב סיפור קצר על רובוט שלומד לתכנת"
+            <Label Text="תשובה בזמן אמת (Streaming)" Style="{StaticResource SubHeadline}" />
+            <Editor Placeholder="למשל: כתוב סיפור קצר על תלמיד שלומד תכנות"
                     Text="{Binding Prompt}"
-                    AutoSize="TextChanges"
-                    MinimumHeightRequest="80" />
+                    MinimumHeightRequest="90" />
 
-            <HorizontalStackLayout Spacing="8">
-                <Button Text="התחלה" Command="{Binding StartCommand}" />
-                <Button Text="עצירה" Command="{Binding StopCommand}" />
+            <HorizontalStackLayout Spacing="10">
+                <Button Text="שליחה" Command="{Binding StartCommand}" />
+                <Button Text="עצור" Command="{Binding StopCommand}" />
             </HorizontalStackLayout>
 
-            <Label Text="{Binding ChunkCount, StringFormat='התקבלו {0} חלקים'}" />
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
             <Label Text="{Binding ErrorMessage}" TextColor="Red" IsVisible="{Binding HasError}" />
 
             <Border Padding="12" StrokeShape="RoundRectangle 8">
@@ -248,48 +251,20 @@ Streaming --> Idle : error / ErrorMessage
             </Border>
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>
 ```
 
-## 6. רישום
+רישום ב-`AddAiServices`:
 ```csharp
-services.AddSingleton<IAiStreamingService, GeminiStreamingService>();   // AddAiServices
-builder.Services.AddTransient<StreamViewModel>();                       // MauiProgram
+services.AddSingleton<IAiStreamingService, ChatClientStreamingService>();
+```
+וב-`MauiProgram.cs`:
+```csharp
+builder.Services.AddTransient<StreamViewModel>();
 builder.Services.AddTransient<StreamPage>();
 ```
 
-> עדכוני UI: ב-MAUI, `await` שמתחיל ב-UI thread חוזר ל-UI thread. לכן מותר לעדכן את `Answer` בתוך הלולאה בלי `MainThread`.
-
-## 7. הרצה
-בקשו "כתוב סיפור של 300 מילה על רובוט שלומד לתכנת". שימו לב למונה החלקים. לחצו "עצירה" באמצע.
-
-## 8. בדיקות - אילו Skip למחוק
-1. `CompletedStep` ← `5`.
-2. בקובץ `Step05/StreamingTests.cs` מחקו את כל ה-`Skip` של `"שלב 5 - דוגמה"` (5 בדיקות).
-3. `dotnet test`.
-
-ה-Fake (`Fakes/FakeAiStreamingService.cs`) יודע "לעצור" אחרי מספר חלקים ולחכות עד שמבטלים אותו - כך בודקים את כפתור העצירה.
-
-## משימת יישום · מונה מילים חי וניקוי
-
-<div class="task" markdown="1">
-
-הרחיבו את `StreamViewModel`:
-
-1. מאפיין `WordCount` (int, עם `OnPropertyChanged`) - מספר המילים ב-`Answer`, **מתעדכן אחרי כל chunk**.
-   רמז: `Answer.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length`
-2. פקודה `ClearCommand`:
-   - מאפסת `Answer`, `ChunkCount` ו-`WordCount`.
-   - פעילה רק כשאין Streaming **וגם** יש טקסט ב-`Answer`.
-   - זכרו לקרוא ל-`ChangeCanExecute` בזמנים הנכונים (בסוף ה-Streaming ואחרי ניקוי).
-3. ב-`StreamPage`: Label "מילים: N" וכפתור "ניקוי".
-
-**בדיקות:** הוסיפו `5` ל-`TaskSteps`, ומחקו את ה-`Skip` בקובץ `Step05/StreamingTaskTests.cs` (3 בדיקות).
-
-</div>
-
-## שאלות לחשיבה
-- למה תופסים `OperationCanceledException` בנפרד ולא נותנים ל-`catch (Exception)` לטפל בה?
-- האם Streaming מקצר את הזמן הכולל של התשובה? מה הוא כן משפר?
-- מה יקרה אם נלחץ "התחלה" פעמיים מהר? איזה קוד מונע את זה?
+## שאלות בקרה לחשיבה
+1. מה ההבדל בין `GetResponseAsync` (שלב 3) ל-`GetStreamingResponseAsync` (שלב 5) מבחינת חוויית המשתמש?
+2. למה תופסים `OperationCanceledException` בנפרד מ-`Exception` רגיל?
+3. למה `StopCommand` משתמש ב-`CanExecute` (`() => IsLoading`) ולא ב-`IsEnabled` ידני ב-XAML?

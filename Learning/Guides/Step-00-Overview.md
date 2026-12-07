@@ -1,42 +1,37 @@
 # מדריך 0 · סקירה: AI באפליקציית ‎.NET MAUI
 
-> פרויקט לדוגמה, שלב אחר שלב, לשילוב מודל שפה (Gemini) באפליקציית MAUI בעזרת Google Gen AI .NET SDK.
-> כל שלב נמצא ב-branch נפרד ומגיע עם מדריך, בדיקות, ומשימת יישום.
+> פרויקט לדוגמה, שלב אחר שלב, לשילוב מודל שפה באפליקציית ‎.NET MAUI באמצעות שכבת ההפשטה האחידה **`Microsoft.Extensions.AI` (`IChatClient`)**, עם **Google Gemini (`Google.GenAI`)** כספק ברירת המחדל — ואפשרות קלה להחליף ל-OpenAI, Claude או Ollama.
+> כל שלב מגיע עם מדריך, בדיקות ומשימת יישום.
 
 ## מה נבנה
 
-אפליקציה בשם **"יישום AI"** שמדגימה כמה **דרכי עבודה** מול AI, באותה ארכיטקטורה נקייה:
+אפליקציה בשם **"יישום AI"** שמדגימה את כל **דרכי העבודה** המרכזיות מול AI, כולן דרך אותו ממשק אחיד (`IChatClient`) ואותה ארכיטקטורה נקייה:
 
-| שלב | Branch | נושא | דרך עבודה |
-|---|---|---|---|
-| 0 | `main` | פרויקט MAUI נקי + בדיקות + כל המדריכים | - |
-| 1 | `step-01-configuration` | חבילת Google.GenAI, מחלקת הגדרות `AiSettings`, רישום ב-DI | - |
-| 2 | `step-02-api-key` | שמירת מפתח API מחוץ לקוד (SecureStorage) | - |
-| 3 | `step-03-first-request` | שאלה ← תשובה | `GenerateContentAsync` |
-| 4 | `step-04-chat` | צ'אט עם היסטוריה | `List<Content>` (multi-turn) |
-| 5 | `step-05-streaming` | תשובה בזמן אמת | `GenerateContentStreamAsync` |
-| 6 | `step-06-structured-output` | חידון כ-JSON מובנה | `ResponseJsonSchema` |
-| 7 | `step-07-ichatclient-tools` | ממשק כללי + כלים (Function Calling) | `IChatClient` של Microsoft.Extensions.AI |
+| שלב | נושא | דרך עבודה אחידה (`IChatClient`) |
+|---|---|---|
+| 0 | פרויקט MAUI נקי + בדיקות + כל המדריכים | - |
+| 1 | מהי `Microsoft.Extensions.AI`, התקנת `Google.GenAI`, מחלקת `AiSettings`, `ChatOptionsFactory` ורישום ב-DI | `IChatClient` + `ChatOptions` |
+| 2 | שמירת מפתח API מחוץ לקוד (`SecureStorage`) ומסך הגדרות | `IApiKeyService` + `ISecureStorage` |
+| 3 | בקשה ראשונה (שאלה ← תשובה) וחיבור Gemini דרך `AsIChatClient` | `IChatClient.GetResponseAsync` |
+| 4 | צ'אט עם היסטוריה (Multi-turn) | `IChatClient.GetResponseAsync(messages)` |
+| 5 | תשובה בזמן אמת (Streaming) + ביטול | `IChatClient.GetStreamingResponseAsync` |
+| 6 | חידון כ-JSON מובנה (Structured Output) | `ChatResponseFormat.ForJsonSchema` |
+| 7 | כלים (Function Calling / Tools) | `UseFunctionInvocation()` + `AITool` |
+| 8 | החלפת ספק AI (Gemini / OpenAI / Claude / Ollama) בלי לגעת ב-ViewModels | החלפת `IChatClientFactory` ב-DI |
 
 כל branch **מצטבר**: הוא מכיל את כל הקוד של השלבים הקודמים, ואת המסמכים עד אותו שלב.
 ה-branch `main` מכיל פרויקט נקי (רק Label עם הכיתוב "יישום AI") ואת **כל** המדריכים - כדי שתוכלו להתחיל מ-main ולבנות לבד, שלב אחר שלב.
 
 ## הארכיטקטורה בקצרה
 
-```plantuml
-@startuml
-skinparam componentStyle rectangle
-left to right direction
-[View (XAML)] --> [ViewModel] : Binding
-[ViewModel] --> [Service Interface] : DI (constructor)
-[Service Interface] <|.. [Gemini Service]
-[Gemini Service] --> [Google.GenAI Client]
-[Gemini Service] --> [AiSettings]
-[Google.GenAI Client] --> [IApiKeyService]
-@enduml
+```text
+View (XAML)  ── Binding ──►  ViewModel  ── DI (Interface) ──►  AI Service (IChatClient)
+                                                                  ├──► AiSettings / ChatOptionsFactory
+                                                                  └──► IChatClientFactory (Gemini / OpenAI / Claude)
+                                                                            └──► IApiKeyService (SecureStorage)
 ```
 
-כללי הזהב (מתוך ה-skill `maui-k12-baton-workflow`):
+כללי הזהב של הארכיטקטורה:
 
 - **View** - רק תצוגה ו-Binding. אין בה קוד AI.
 - **ViewModel** - מצב המסך (`IsLoading`, `ErrorMessage`, טקסטים) ופקודות (`ICommand`).
@@ -61,7 +56,6 @@ MauiAiApp.Tests/           <- פרויקט בדיקות xUnit
 Learning/Guides/           <- המדריכים (Markdown)
 Docs/                      <- המדריכים כ-PDF
 Docs/architecture/         <- ERD ו-Class Diagram (UML)
-.agents/                   <- ה-skill maui-k12-baton-workflow (מצב Code)
 ```
 
 ## עבודה עם ה-branches
@@ -125,10 +119,6 @@ dotnet test MauiAiApp.Tests
 - ‎.NET 10 SDK + workload של MAUI ‏(`dotnet workload install maui`).
 - Visual Studio 2026 / VS Code עם C# Dev Kit ו-.NET MAUI extension.
 - מפתח Gemini API מ-Google AI Studio (מדריך נפרד: "ניהול מפתח API").
-
-## ה-skill בפרויקט
-הפרויקט כולל את `maui-k12-baton-workflow` בתיקיית `.agents`, מוגדר ל-**מצב Code** (`studentCapabilityMode: false` בקובץ `.agents/MAUI-Agent-Mode.json`). במצב זה סוכן הקוד מממש יחידות שלמות (Model + ViewModel + View, Service + DI) ועדיין שומר על ארכיטקטורה, בדיקות ותיעוד.
-כדי לחזור למצב סטודנט: `Scripts/Set-Maui-Agent-Mode.ps1 true` (או `.sh`).
 
 ## מקורות
 - Google Gen AI .NET SDK: https://googleapis.github.io/dotnet-genai/

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -u
+set -euo pipefail
 
 PROJECT_ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
@@ -8,111 +8,108 @@ if [ ! -d "$PROJECT_ROOT" ]; then
     exit 2
 fi
 
-XAML_FILES=$(find "$PROJECT_ROOT" -type f -name "*.xaml" -not -path "*/bin/*" -not -path "*/obj/*")
-FILE_COUNT=$(echo "$XAML_FILES" | grep -c "\.xaml" || true)
+PYTHON_CMD=""
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        PYTHON_CMD="$candidate"
+        break
+    fi
+done
 
-if [ "$FILE_COUNT" -eq 0 ]; then
-    echo -e "\033[0;31mNo XAML files found.\033[0m"
+if [ -z "$PYTHON_CMD" ]; then
+    echo "Python 3 is required to run scoped XAML resource validation." >&2
     exit 2
 fi
 
-TMP_DEFINED=$(mktemp)
-TMP_REFERENCES=$(mktemp)
-TMP_DUPLICATES=$(mktemp)
-TMP_MISSING=$(mktemp)
-trap 'rm -f "$TMP_DEFINED" "$TMP_REFERENCES" "$TMP_DUPLICATES" "$TMP_MISSING"' EXIT
+"$PYTHON_CMD" - "$PROJECT_ROOT" << 'PYEOF'
+import os
+import re
+import sys
+from pathlib import Path
 
-while IFS= read -r file; do
-    if [ -f "$file" ]; then
-        # Extract x:Key="key_name"
-        keys=$(grep -o -E 'x:Key="[^"]+"' "$file" 2>/dev/null | sed -E 's/x:Key="([^"]+)"/\1/' || true)
-        if [ -n "$keys" ]; then
-            while IFS= read -r key; do
-                if [ -n "$key" ]; then
-                    echo "$key|$file" >> "$TMP_DEFINED"
-                fi
-            done <<< "$keys"
-        fi
+project_root = Path(sys.argv[1]).resolve()
+xaml_files = [
+    p for p in sorted(project_root.rglob("*.xaml"))
+    if "/bin/" not in p.as_posix() and "/obj/" not in p.as_posix()
+]
 
-        # Extract StaticResource and DynamicResource references
-        refs=$(grep -o -E '\{(StaticResource|DynamicResource)[[:space:]]+[^\}[:space:]]+' "$file" 2>/dev/null | \
-            sed -E 's/\{(StaticResource|DynamicResource)[[:space:]]+//' || true)
-        if [ -n "$refs" ]; then
-            while IFS= read -r ref_key; do
-                if [ -n "$ref_key" ]; then
-                    echo "$ref_key|$file" >> "$TMP_REFERENCES"
-                fi
-            done <<< "$refs"
-        fi
-    fi
-done <<< "$XAML_FILES"
+if not xaml_files:
+    print("\033[0;31mNo XAML files found.\033[0m")
+    sys.exit(2)
 
-DEFINED_KEYS=$(cut -d'|' -f1 "$TMP_DEFINED" 2>/dev/null || true)
-if [ -s "$TMP_DEFINED" ]; then
-    DEFINED_COUNT=$(echo "$DEFINED_KEYS" | grep -c -v "^$" || true)
-else
-    DEFINED_COUNT=0
-fi
-REF_COUNT=$(wc -l < "$TMP_REFERENCES" 2>/dev/null || echo 0)
+def is_global_resource_file(path: Path) -> bool:
+    posix = path.as_posix()
+    return path.name.lower() == "app.xaml" or "/Resources/" in posix or "/resources/" in posix
 
-# Check for duplicate defined keys
-if [ -s "$TMP_DEFINED" ]; then
-    sort "$TMP_DEFINED" | awk -F'|' '
+global_defined: dict[str, str] = {}
+local_defined: dict[str, dict[str, str]] = {}
+duplicates: list[tuple[str, str, str]] = []
+references: list[tuple[str, str]] = []
+
+ref_patterns = [
+    re.compile(r"\{StaticResource\s+([^\s\}]+)\}"),
+    re.compile(r"\{DynamicResource\s+([^\s\}]+)\}"),
+]
+
+for file_path in xaml_files:
+    raw = file_path.read_text(encoding="utf-8", errors="ignore")
+    cleaned = re.sub(r"<!--[\s\S]*?-->", "", raw)
+    f_str = str(file_path)
+    is_global = is_global_resource_file(file_path)
+    local_defined[f_str] = {}
+
+    for m in re.finditer(r'x:Key\s*=\s*"([^"]+)"', cleaned):
+        key = m.group(1).strip()
+        if is_global:
+            if key in global_defined:
+                duplicates.append((key, global_defined[key], f_str))
+            else:
+                global_defined[key] = f_str
+        else:
+            if key in local_defined[f_str]:
+                duplicates.append((key, f_str, f_str))
+            else:
+                local_defined[f_str][key] = f_str
+
+    for pat in ref_patterns:
+        for m in pat.finditer(cleaned):
+            references.append((m.group(1).strip(), f_str))
+
+missing = sorted(
     {
-        key = $1; file = $2;
-        if (key in seen) {
-            print key "|" seen[key] "|" file;
-        } else {
-            seen[key] = file;
-        }
-    }' > "$TMP_DUPLICATES"
-fi
+        (key, f_str)
+        for key, f_str in references
+        if key not in global_defined and key not in local_defined.get(f_str, {})
+    }
+)
 
-# Check for missing references
-if [ -s "$TMP_REFERENCES" ]; then
-    while IFS='|' read -r ref_key ref_file; do
-        if [ -n "$ref_key" ]; then
-            if ! grep -q "^$ref_key|" "$TMP_DEFINED" 2>/dev/null; then
-                echo "$ref_key|$ref_file" >> "$TMP_MISSING"
-            fi
-        fi
-    done < "$TMP_REFERENCES"
-fi
+print("\033[0;36m=================================================\033[0m")
+print("\033[0;36m .NET MAUI XAML STYLE/RESOURCE AUDIT (SCOPED)\033[0m")
+print("\033[0;36m=================================================\033[0m")
+print(f"XAML files scanned: {len(xaml_files)}")
+print(f"Global resource keys found: {len(global_defined)}")
+print(f"References found: {len(references)}")
+print("")
 
-MISSING_COUNT=$(wc -l < "$TMP_MISSING" 2>/dev/null || echo 0)
-DUPLICATE_COUNT=$(wc -l < "$TMP_DUPLICATES" 2>/dev/null || echo 0)
+if missing:
+    print("\033[0;31mMISSING OR OUT-OF-SCOPE RESOURCE REFERENCES\033[0m")
+    for key, f_str in missing:
+        print(f"\033[0;31m[{key}]\033[0m")
+        print(f"    {f_str}")
+    print("")
 
-echo -e "\033[0;36m==============================================\033[0m"
-echo -e "\033[0;36m .NET MAUI XAML STYLE/RESOURCE AUDIT\033[0m"
-echo -e "\033[0;36m==============================================\033[0m"
-echo "XAML files scanned: $FILE_COUNT"
-echo "Resource keys found: $DEFINED_COUNT"
-echo "References found: $REF_COUNT"
-echo ""
+if duplicates:
+    print("\033[0;33mDUPLICATE RESOURCE KEYS IN SAME SCOPE\033[0m")
+    for key, first, dup in duplicates:
+        print(f"\033[0;33m[{key}]\033[0m")
+        print(f"    first:     {first}")
+        print(f"    duplicate: {dup}")
+    print("")
 
-if [ "$MISSING_COUNT" -gt 0 ]; then
-    echo -e "\033[0;31mMISSING RESOURCE REFERENCES\033[0m"
-    sort -u "$TMP_MISSING" | while IFS='|' read -r m_key m_file; do
-        echo -e "\033[0;31m[$m_key]\033[0m"
-        echo "    $m_file"
-    done
-    echo ""
-fi
+if not missing and not duplicates:
+    print("\033[0;32mRESULT: PASS\033[0m")
+    sys.exit(0)
 
-if [ "$DUPLICATE_COUNT" -gt 0 ]; then
-    echo -e "\033[0;33mPOSSIBLE DUPLICATE RESOURCE KEYS\033[0m"
-    sort -u "$TMP_DUPLICATES" | while IFS='|' read -r d_key d_first d_dup; do
-        echo -e "\033[0;33m[$d_key]\033[0m"
-        echo "    first:     $d_first"
-        echo "    duplicate: $d_dup"
-    done
-    echo ""
-fi
-
-if [ "$MISSING_COUNT" -eq 0 ] && [ "$DUPLICATE_COUNT" -eq 0 ]; then
-    echo -e "\033[0;32mRESULT: PASS\033[0m"
-    exit 0
-fi
-
-echo -e "\033[0;33mRESULT: CHECK REQUIRED\033[0m"
-exit 1
+print("\033[0;33mRESULT: CHECK REQUIRED\033[0m")
+sys.exit(1)
+PYEOF

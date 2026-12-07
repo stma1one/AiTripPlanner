@@ -1,8 +1,7 @@
 ---
 name: maui-step-guide-author
-description: Create or extend source-grounded .NET MAUI learning books and guided build plans. Use whenever a student or teacher asks for a step-by-step MAUI tutorial, a learning book for a new or existing project, an explanation of an existing screen or MVVM feature, a UI replication guide, HTML visual mockups, or validated HTML/PDF learning artifacts. Use it even when the request does not explicitly say "guide" or "book".
+description: Create or extend source-grounded .NET MAUI learning books, screen guides, HTML visual mockups, and validated HTML/PDF learning artifacts. Trigger during PLANNING_COACH when planning a learning book/roadmap, or during CODE_LEARNING_REVIEWER when authoring chapter guides (`Learning/Guides/<ScreenName>-Guide.md`) and compiling the Hebrew PDF learning book.
 ---
-
 # MAUI Step Guide Author
 
 ## Purpose
@@ -11,7 +10,7 @@ Turn a real .NET MAUI project into a learning journey the student can follow, ch
 
 Teach the project that exists. Do not invent packages, services, data models, namespace names, or visual behavior merely to make a guide look complete.
 
-When the student works in Hebrew, write explanations in Hebrew while preserving English code identifiers. Otherwise, match the student's working language.
+Always write learning-book explanations and guides in **Hebrew** while preserving **English** code identifiers (C#, XAML, .NET types, properties, methods, and file paths).
 
 ## Relationship to the Baton Workflow
 
@@ -33,12 +32,12 @@ For an existing project, first record facts: solution/projects, relevant screens
 
 ## Chapter Contract
 
-Read `references/guide-template.md` whenever authoring a chapter. Keep each chapter source-grounded and give every code or UI block this compact contract:
+Read `references/guide-template.md` whenever authoring a screen chapter, and read `references/bagrut-portfolio-structure.md` when structuring or reviewing the full 8-chapter Ministry of Education Project Portfolio (תיק פרויקט — 883589). Keep each chapter source-grounded and give every code or UI block this compact contract:
 
 1. **Goal and visible result**: what changes for the user or learner.
 2. **Where it belongs**: exact file/layer and why that layer owns it.
 3. **Small block**: only the new or changed code; mark unchanged context rather than pasting whole files.
-4. **Why it works**: explain data flow, layout choice, state, command, or service boundary in student language.
+4. **Why it works**: explain data flow, layout choice, state, command, or service boundary in student language (Hebrew with English identifiers).
 5. **Evidence**: a snapshot, build/test command, expected behavior, or a narrow manual check.
 6. **Student checkpoint**: one applied prediction, explanation, or small follow-up task appropriate to the current baton stage.
 
@@ -82,6 +81,8 @@ Read the relevant bundled scripts only when generating artifacts:
 
 - `scripts/generate_book_pdf.py` compiles the Markdown book and guides.
 - `scripts/validate_learning_book.py` validates the generated HTML and PDF.
+- `scripts/generate_architecture_diagrams.py` scans the project's C#/XAML files to generate `Learning/Diagrams/Screen-Flow.mmd`, `Learning/Diagrams/Architecture-UML.mmd`, `Learning/Diagrams/Architecture-Diagram-Prompts.md`, and `Learning/Diagrams/Architecture-Preview.html`.
+- `scripts/validate_bagrut_compliance.py` validates `Learning/Bagrut-Compliance.md` and `Learning/AI-And-External-Code-Attribution.md`.
 - `scripts/requirements-learning-book.txt` lists Python dependencies.
 
 Install dependencies deliberately; do not install packages silently:
@@ -97,12 +98,17 @@ Generate the book with validation enabled (the default):
 python .\Scripts\Generate-Learning-Book-Pdf.py
 ```
 
-The generated validation report must pass before calling the book publication-ready. It checks unresolved or placeholder images, HTML overflow in tables and code blocks, empty PDF pages, text that extends beyond a page boundary, and unresolved guide placeholders. A failed report means the output needs correction and regeneration. It is an automated safety net; visually inspect a high-risk layout or a changed print stylesheet as well.
+The generated validation report must pass before calling the book publication-ready. It checks unresolved or placeholder images, HTML overflow in tables and code blocks at exact A4 printable width (`688px`), clipped or overflowing table columns (`table-column-clipped`), broken/wrapped method names or column names inside table cells (`table-identifier-wrapped`), empty PDF pages, text that extends beyond a page boundary, and unresolved guide placeholders. A failed report means the output needs correction and regeneration. It is an automated safety net; visually inspect a high-risk layout or a changed print stylesheet as well.
 
 ## Required Artifacts
 
 ```text
 Learning/MAUI-Learning-Book.md                 canonical book and roadmap
+Learning/Bagrut-Compliance.md                  5-unit rubric contents & status tracker
+Learning/AI-And-External-Code-Attribution.md   separate AI/external code log & APA bibliography
+Learning/Diagrams/Screen-Flow.mmd              generated Mermaid screen flow diagram
+Learning/Diagrams/Architecture-UML.mmd         generated Mermaid UML class diagram
+Learning/Diagrams/Architecture-Diagram-Prompts.md saved diagram prompts & Mermaid sources
 Learning/Guides/<ScreenName>-Guide.md          screen or feature chapter
 Learning/Mockups/<ScreenName>.html             optional visual teaching model
 Learning/Images/<ScreenName>-overview.png      generated overview
@@ -121,6 +127,7 @@ Before presenting a guide or book as complete, verify that:
 - the roadmap reflects the project's current state and the user's agreed end goal;
 - each code block maps to an actual source file and has a reason for its placement;
 - snapshots are present for visual blocks and clearly labelled as HTML models;
+- **the agent visually inspects the generated PNG files (at minimum `<ScreenName>-overview.png` and any wide blocks / workflow diagrams)** before embedding them in guides and compiling the PDF — do **not** rely solely on `MAUI-Learning-Book.validation.json` to catch visual overlap, RTL alignment issues, or subtle cropping;
 - Markdown references resolve and no template placeholder remains in a completed artifact;
 - the book validation report passes; and
 - the parent workflow's build, test, and learning-documentation checks have evidence.
@@ -128,3 +135,15 @@ Before presenting a guide or book as complete, verify that:
 ## Evaluation Coverage
 
 The bundled `evals/evals.json` covers a new-project build-along, an existing-project roadmap, and a UI-replication request. When revising this skill, preserve those distinct paths and add a realistic case before changing the trigger description.
+
+## Live Screenshots via MAUI DevFlow (Route A) vs. Mandatory HTML Mockups & PDF Pipeline (Route B)
+
+1. **Route A — Live Visual Pipeline (`MAUI DevFlow` — When Installed & Working)**:
+   - When `Microsoft.Maui.DevFlow.Agent` (project NuGet) and `Microsoft.Maui.Cli` (`dotnet tool install -g Microsoft.Maui.Cli --prerelease`, provisioned by `Scripts/Ensure-Maui-DevFlow.py` / `scripts/ensure_maui_devflow.py` unless opted out via `-SkipDevFlow` / `--skip-devflow` or `-SkipCli` / `--skip-cli`) are installed and actively working on the running target platform/emulator, capture **real runtime screenshots** directly into `Learning/Images/<ScreenName>-live.png` (and step crops into `Learning/Images/<ScreenName>/`) using `maui devflow MAUI screenshot`.
+   - Embed these authentic screenshots in `Learning/Guides/<ScreenName>-Guide.md` (and `Learning/MAUI-Learning-Book.md`) for the **883589 Bagrut Project Portfolio** (Chapter 3 Screen Design, Chapter 5 User Manual, and Verification Evidence), then compile the PDF via `python .\Scripts\Generate-Learning-Book-Pdf.py` and verify via `.\Scripts\Validate-Learning-Book.ps1`.
+2. **Route B — Mandatory Fallback Visual & PDF Pipeline (`HTML Mockups` + `Capture-Mockup-Blocks.py` + `Generate-Learning-Book-Pdf.py`)**:
+   - Whenever `MAUI DevFlow` is not installed, skipped, or not operational on the active target platform, completing the fallback pipeline is a **mandatory blocking requirement** before declaring `Status: COMPLETE`:
+     1. Create `Learning/Mockups/<ScreenName>.html` with `data-guide-overview` and `data-guide-block` attributes.
+     2. Run `python .\Scripts\Capture-Mockup-Blocks.py` to generate images in `Learning/Images/`.
+     3. Embed the generated images into `Learning/Guides/<ScreenName>-Guide.md`.
+     4. Run `python .\Scripts\Generate-Learning-Book-Pdf.py` and `.\Scripts\Validate-Learning-Book.ps1` (or `./Scripts/Validate-Learning-Book.sh`), ensuring `Learning/MAUI-Learning-Book.pdf` physically exists and is up to date and `Learning/MAUI-Learning-Book.validation.json` reports `"passed": true`.

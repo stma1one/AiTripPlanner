@@ -4,9 +4,16 @@
              x:Class="MauiAiApp.MainPage"
              Title="בית">
 
-    <Label Text="יישום AI"
-           Style="{StaticResource Headline}"
-           HorizontalOptions="Center"
-           VerticalOptions="Center" />
+    <VerticalStackLayout Padding="24"
+                         Spacing="12"
+                         VerticalOptions="Center"
+                         HorizontalOptions="Center">
+        <Label Text="TripPlanner AI"
+               Style="{StaticResource Headline}"
+               HorizontalTextAlignment="Center" />
+        <Label Text="מדריך טיולים חכם ב-.NET MAUI + Microsoft.Extensions.AI"
+               Style="{StaticResource SubHeadline}"
+               HorizontalTextAlignment="Center" />
+    </VerticalStackLayout>
 
 </ContentPage>

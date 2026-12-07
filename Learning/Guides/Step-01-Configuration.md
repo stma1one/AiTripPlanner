@@ -1,41 +1,103 @@
-# מדריך 1 · קונפיגורציה: Google.GenAI, AiSettings ו-Dependency Injection
+# מדריך 1 · מבוא ל-Microsoft.Extensions.AI, קונפיגורציה (`AiSettings`), וחיבור Gemini ב-DI
 
-**Branch:** `step-01-configuration` · **ממשיך מ:** `main`
+## המטרה והזרימה
 
-## המטרה
-להכין את התשתית לפני שכותבים שורת AI אחת:
-1. להתקין את ה-SDK ‏`Google.GenAI`.
-2. ליצור **מחלקה נפרדת** לכל ההגדרות של ה-AI - `AiSettings`.
-3. ליצור מחלקה שמתרגמת את ההגדרות שלנו לאובייקט של ה-SDK - `GeminiConfigFactory`.
-4. לרשום הכול ב-**Dependency Injection** דרך Extension Method אחד: `AddAiServices()`.
+**מה מקבלים בסוף השלב?**
+הבנה ברורה של ספריית **`Microsoft.Extensions.AI`** והתבנית האחידה שלה (`IChatClient`), התקנת החבילות הנדרשות (`Microsoft.Extensions.AI` + `Google.GenAI`), ותשתית הגדרות מסודרת (`AiSettings` + `ChatOptionsFactory`) רשומה ב-Dependency Injection.
 
-> זה שלב הקונפיגורציה, ולכן **אין בו משימת יישום**.
+**איך הזרימה עובדת (צעד אחר צעד)?**
+1. האפליקציה שלנו מדברת תמיד מול ממשק סטנדרטי אחד של ‎.NET — **`IChatClient`** (מתוך `Microsoft.Extensions.AI`) — ולא ישירות מול מחלקות פנימיות של ספק מסוים.
+2. הספק בפועל (אצלנו **Google Gemini** דרך `Google.GenAI`, או בהמשך OpenAI / Claude / Ollama) מתחבר לממשק הזה באמצעות מתאם אחד: **`.AsIChatClient(...)`**.
+3. בעליית האפליקציה, `MauiProgram.cs` קורא ל-`builder.Services.AddAiServices(...)` שמגדיר את `AiSettings`, בודק תקינות (`Validate()`), ורושם אותו ב-DI.
+4. בכל שלב עתידי, שירותי ה-AI יתרגמו את `AiSettings` לאובייקט האחיד **`ChatOptions`** באמצעות `ChatOptionsFactory`.
 
-## למה מחלקת הגדרות נפרדת?
-בלי מחלקה כזו, שם המודל וה-Temperature מתפזרים בכל הקוד (`"gemini-..."` בעשרה מקומות). עם `AiSettings`:
-- יש **מקור אמת אחד**. מחליפים מודל במקום אחד.
-- אפשר לבדוק תקינות (`Validate`) כבר בעליית האפליקציה.
-- אפשר להזריק את ההגדרות לכל שירות דרך הבנאי.
-- **אין בה מפתח API** - המפתח הוא סוד ולא "הגדרה" (שלב 2).
+**מה בונים בפועל בשלב הזה?**
+- מתקינים שתי חבילות NuGet: **`Microsoft.Extensions.AI`** (שכבת ההפשטה האחידה) ו-**`Google.GenAI`** (הספק של Google Gemini).
+- יוצרים את `AiSettings`, את `ChatOptionsFactory` (לתרגום ל-`ChatOptions`), ואת שיטת הרישום `AddAiServices()`.
 
-## 1. התקנת החבילה
+> זה שלב תשתית וקונפיגורציה בלבד, ולכן **אין בו משימת יישום**.
+
+## 0. מהי `Microsoft.Extensions.AI` ולמה עובדים איתה מההתחלה?
+
+בעולם ה-AI יש הרבה ספקים שונים: **Google Gemini**, **OpenAI (ChatGPT)**, **Anthropic Claude**, ומודלים מקומיים כמו **Ollama**. לכל ספק יש SDK משלו עם שמות מחלקות ומתודות שונים לגמרי.
+בלי שכבת הפשטה, אם תלמיד ירצה להחליף מ-Gemini ל-OpenAI או ל-Claude — הוא יצטרך לשכתב כמעט את כל הקוד של שירותי ה-AI.
+
+**`Microsoft.Extensions.AI`** היא הספרייה הרשמית של מיקרוסופט ל-‎.NET שפותרת בדיוק את הבעיה הזו — כמו ש-`ILogger` מאחד עבודה מול לוגים, **`IChatClient`** מאחד עבודה מול כל מודלי השפה:
+
+- **חשוב להבין:** `Microsoft.Extensions.AI` **אינה מכילה בתוכה** את ה-SDK של Gemini, OpenAI או Claude! היא מספקת את **הממשק האחיד (`IChatClient`)**, את אובייקטי ההגדרות וההודעות האחידים (`ChatOptions`, `ChatMessage`, `ChatRole`), ואת שכבת ה-Pipeline (`AsBuilder().UseFunctionInvocation()`).
+- כדי לדבר בפועל עם **Gemini**, מתקינים **גם** את `Google.GenAI` (ה-SDK הרשמי של Google), שמממש את מתודת ההרחבה `.AsIChatClient(model)` ומתחבר ישירות לתוך `Microsoft.Extensions.AI`.
+
+```text
+           ┌──────────────────────────────────────────────────────────┐
+           │     האפליקציה שלנו (Ask, Chat, Streaming, JSON, Tools)    │
+           │          מדברת רק עם הממשק האחיד: IChatClient             │
+           └────────────────────────────┬─────────────────────────────┘
+                                        │  .AsIChatClient(...)
+           ┌────────────────────────────┼─────────────────────────────┐
+           ▼                            ▼                             ▼
+     Google.GenAI              OpenAI + M.E.AI.OpenAI             Anthropic
+   (Google Gemini)               (GPT / ChatGPT)                   (Claude)
+```
+
+בזכות התבנית האחידה הזו, **כל** השלבים שנבנה בפרויקט (שאלה, צ'אט, Streaming, JSON מובנה וכלים) יעבדו מול אותו ממשק `IChatClient` — ובמדריך 8 נראה איך להחליף ספק ל-OpenAI או ל-Claude בשינוי של קובץ Factory אחד בלבד!
+
+## 1. התקנת החבילות
+
+בטרמינל בתוך תיקיית `MauiAiApp` (או דרך NuGet Package Manager):
 
 ```bash
 cd MauiAiApp
+dotnet add package Microsoft.Extensions.AI
 dotnet add package Google.GenAI
 ```
 
-בקובץ ה-csproj תופיע השורה:
+- **`Microsoft.Extensions.AI`** — מספקת את `IChatClient`, `ChatOptions`, `ChatMessage`, `ChatResponseFormat` ואת `UseFunctionInvocation()` (לכלים).
+- **`Google.GenAI`** — ה-SDK הרשמי של Google ל-Gemini ב-‎.NET, כולל התמיכה המובנית ב-`.AsIChatClient(model)`.
 
-```xml
-<PackageReference Include="Google.GenAI" Version="2.3.0" />
-```
+> שימו לב: תמיד מתקינים דרך `dotnet add package` כדי לקבל את הגרסה היציבה (Stable) העדכנית ביותר מ-NuGet.org.
 
-ה-SDK בנוי ל-`net8.0` ול-`netstandard2.0`, ולכן עובד בכל פלטפורמות MAUI.
+## 2. המחלקה `AiSettings` — כל הגדרות ה-AI במקום אחד
 
-## 2. המחלקה AiSettings
+### מבוא: מה המטרה של `AiSettings`?
+כשאפליקציה פונה למודל שפה (כמו Gemini), היא לא שולחת רק את השאלה של המשתמש — היא גם צריכה להגיד ל-API **איזה מודל להפעיל**, **איך לענות** (באיזו שפה, סגנון ותפקיד), **כמה יצירתי להיות**, ו**כמה ארוכה התשובה יכולה להיות**.
 
-צרו תיקייה `Configuration` וקובץ `AiSettings.cs`:
+המטרה של המחלקה `AiSettings` היא לרכז את **כל ההגדרות האלה במקום אחד מסודר**:
+- במקום לכתוב שם מודל או אורך תשובה ב-10 קבצים שונים, מגדירים פעם אחת ב-`AiSettings`.
+- אפשר לבדוק שההגדרות הגיוניות (`Validate()`) כבר כשהאפליקציה עולה, ולא לגלות שגיאה רק כשהמשתמש לוחץ "שלח".
+- שימו לב: `AiSettings` מכילה רק **הגדרות התנהגות** — **אין בה את מפתח ה-API!** המפתח הוא סוד אישי ונשמר בנפרד ב-`SecureStorage` (שלב 2).
+
+### ההגדרות ב-`AiSettings` (מה כל הגדרה עושה — לפני שכותבים קוד)
+
+1. **`Model` (ברירת מחדל: `"gemini-flash-latest"`) — איזה מודל של Gemini יופעל**
+   - **חשוב:** `"gemini-flash-latest"` הוא **ערך אמיתי ותקין של Google API**, **לא** שומר מקום שצריך להחליף!
+   - זהו כינוי רשמי (Alias) של Google שתמיד מצביע על גרסת ה-Flash העדכנית והמהירה (שמתאימה מאוד למסלול החינמי ולאפליקציות מובייל).
+   - בפרויקט אמיתי שמעלים לחנות, מקובל לקבע גרסה מפורשת כמו `"gemini-2.5-flash"` כדי שהתנהגות האפליקציה לא תשתנה בהפתעה כשיוצאת גרסה חדשה. רשימת המודלים המלאה: https://ai.google.dev/gemini-api/docs/models
+
+2. **`SystemInstruction` — הוראת המערכת ("האישיות והתפקיד" של העוזר)** *(הגדרה מרכזית!)*
+   - זו ההגדרה המשפיעה ביותר על איכות האפליקציה שלכם.
+   - `SystemInstruction` נשלחת ל-Gemini **בנוסף** לשאלה של המשתמש, ומגדירה למודל מראש: **מי הוא, באיזו שפה לענות, באיזה סגנון, ומה הגבולות שלו**.
+   - דוגמה: אם `SystemInstruction` הוא `"את/ה עוזר/ת לימודי/ת לתלמידי תיכון. ענה/י בעברית, בקצרה ובבהירות."`, והמשתמש שואל `"מה זה רקורסיה?"`, המודל יענה בעברית פשוטה ומתאימה לתיכון — בלי שהמשתמש יצטרך לבקש זאת בכל שאלה מחדש.
+   - ההפרדה בין `SystemInstruction` (כללי המשחק של המפתח) לבין ה-`Prompt` (הטקסט של המשתמש) היא עיקרון יסוד בפיתוח אפליקציות AI.
+
+3. **`Temperature` (ברירת מחדל: `0.7`, טווח מותר: `0` עד `2`) — רמת היצירתיות**
+   - קובעת עד כמה המודל "מהמר" על מילים מפתיעות או נשאר צמוד לתשובה הצפויה ביותר:
+     - **`0.0` – `0.2`:** תשובות מדויקות, עקביות וחוזרות על עצמן (מצוין לסיכומים עובדתיים, קוד או פלט JSON).
+     - **`0.7` (ברירת המחדל שלנו):** איזון טוב בין דיוק לניסוח טבעי ונעים להוראה וצ'אט.
+     - **`1.2` – `2.0`:** יצירתיות גבוהה מאוד (מתאים לסיפורים או סיעור מוחות, אבל עלול להמציא דברים או לסטות מהנושא).
+
+4. **`MaxOutputTokens` (ברירת מחדל: `1024`) — אורך התשובה המקסימלי**
+   - מודלי שפה לא סופרים מילים אלא **טוקנים (Tokens)** — יחידות טקסט (באנגלית טוקן הוא בערך ¾ מילה; בעברית מילה אחת מתפרקת לרוב ל-2–3 טוקנים).
+   - הגבלת `MaxOutputTokens` מונעת תשובות אינסופיות, מקצרת את זמן ההמתנה למשתמש, ושומרת על המכסה/עלות של ה-API.
+
+5. **`MaxHistoryMessages` (ברירת מחדל: `20`) — אורך הזיכרון בצ'אט (לשלב 4)**
+   - בצ'אט שולחים בכל פעם את היסטוריית השיחה. ההגדרה הזו מגבילה כמה הודעות אחרונות נשלח כדי שהבקשה לא תתנפח בלי סוף.
+
+6. **`Validate()` ו-`IsValid` — בדיקת תקינות**
+   - מתודה שבודקת שלא הכנסנו ערך לא חוקי (למשל `Model` ריק או `Temperature = 5`), ומחזירה הודעת שגיאה ברורה בעברית אם משהו לא תקין.
+
+### הקוד: `Configuration/AiSettings.cs`
+
+עכשיו, אחרי שכל הגדרה ברורה, צרו תיקייה `Configuration` וקובץ `AiSettings.cs`:
 
 ```csharp
 namespace MauiAiApp.Configuration;
@@ -46,10 +108,10 @@ namespace MauiAiApp.Configuration;
 /// </summary>
 public class AiSettings
 {
-    /// <summary>מודל ברירת המחדל. "latest" הוא כינוי שתמיד מצביע על מודל Flash עדכני.</summary>
+    /// <summary>מודל ברירת המחדל. "gemini-flash-latest" הוא כינוי אמיתי של Google למודל Flash עדכני.</summary>
     public const string DefaultModel = "gemini-flash-latest";
 
-    /// <summary>שם המודל ב-Gemini API (למשל gemini-flash-latest או gemini-4-hydrogen).</summary>
+    /// <summary>שם המודל ב-Gemini API (למשל gemini-flash-latest או gemini-2.5-flash).</summary>
     public string Model { get; set; } = DefaultModel;
 
     /// <summary>יצירתיות התשובה: 0 = עקבי וצפוי, 2 = יצירתי מאוד.</summary>
@@ -58,7 +120,7 @@ public class AiSettings
     /// <summary>אורך תשובה מקסימלי (בטוקנים).</summary>
     public int MaxOutputTokens { get; set; } = 1024;
 
-    /// <summary>הוראת מערכת: "האישיות" של העוזר. נשלחת עם כל בקשה.</summary>
+    /// <summary>הוראת מערכת: "האישיות" והכללים של העוזר. נשלחת עם כל בקשה.</summary>
     public string SystemInstruction { get; set; } =
         "את/ה עוזר/ת לימודי/ת לתלמידי תיכון. ענה/י בעברית, בקצרה ובבהירות.";
 
@@ -86,60 +148,62 @@ public class AiSettings
 }
 ```
 
-### מה כל הגדרה עושה
+## 3. `ChatOptionsFactory` — תרגום ההגדרות ל-`ChatOptions` האחיד של `Microsoft.Extensions.AI`
 
-| הגדרה | משמעות | ערך התחלתי |
-|---|---|---|
-| `Model` | איזה מודל של Gemini | `gemini-flash-latest` |
-| `Temperature` | 0 = צפוי ועקבי, 2 = יצירתי מאוד | `0.7` |
-| `MaxOutputTokens` | אורך תשובה מקסימלי | `1024` |
-| `SystemInstruction` | "אישיות" העוזר, נשלחת עם כל בקשה | עוזר לימודי בעברית |
-| `MaxHistoryMessages` | כמה הודעות אחרונות לשלוח בצ'אט (שלב 4) | `20` |
+### רגע לפני הקוד: מה זה `ChatOptions`?
 
-> על שם המודל: `gemini-flash-latest` הוא כינוי שתמיד מצביע על מודל Flash עדכני. בפרויקט אמיתי עדיף לקבע מודל יציב (למשל `gemini-4-hydrogen`). רשימת המודלים: https://ai.google.dev/gemini-api/docs/models
+המחלקה `AiSettings` היא מחלקת ההגדרות **שלנו**.
+בזכות `Microsoft.Extensions.AI`, אנחנו **לא** צריכים לבנות מבנים מורכבים וספציפיים ל-Gemini (כמו `GenerateContentConfig`, `Content` ו-`Parts`) — הספרייה נותנת לנו אובייקט הגדרות אחיד ופשוט בשם **`ChatOptions`** שעובד זהה מול Gemini, OpenAI, Claude ו-Ollama:
 
-## 3. GeminiConfigFactory - גשר בין ההגדרות שלנו ל-SDK
+```text
+ChatOptions                    <-- אובייקט ההגדרות האחיד של Microsoft.Extensions.AI
+  ├── Instructions             <-- הוראת המערכת (SystemInstruction כמחרוזת רגילה!)
+  ├── Temperature              <-- רמת יצירתיות (float)
+  ├── MaxOutputTokens          <-- אורך תשובה מקסימלי (int)
+  ├── ResponseFormat           <-- פורמט תשובה (למשל JSON Schema בשלב 6)
+  └── Tools                    <-- רשימת כלים/פונקציות (בשלב 7)
+```
 
-ה-SDK מקבל את ההגדרות באובייקט `GenerateContentConfig`. במקום לבנות אותו בכל שירות מחדש, בונים אותו במקום אחד:
+> שימו לב כמה זה נקי: `Instructions` הוא פשוט `string` רגיל, ו-`Google.GenAI` מתרגם אותו מאחורי הקלעים לפורמט הפנימי של Gemini!
+
+**למה שמים את הבנייה הזו במחלקה נפרדת (`ChatOptionsFactory`)?**
+כי בכל השלבים הבאים (שאלה, צ'אט, Streaming, JSON וכלים) נצטרך ליצור `ChatOptions` מתוך `AiSettings`. במקום לשכפל את הקוד בכל שירות, כותבים אותו במקום אחד: `ChatOptionsFactory.Create(settings)`.
+
+### הקוד: `Configuration/ChatOptionsFactory.cs`
 
 ```csharp
-using Google.GenAI.Types;
+using Microsoft.Extensions.AI;
 
 namespace MauiAiApp.Configuration;
 
 /// <summary>
-/// מתרגמת את AiSettings (המחלקה שלנו) ל-GenerateContentConfig (המחלקה של ה-SDK).
-/// כך שאר הקוד לא צריך להכיר את פרטי ה-SDK.
+/// מתרגמת את AiSettings (ההגדרות שלנו) ל-ChatOptions (האובייקט האחיד של Microsoft.Extensions.AI).
+/// עובד באופן זהה מול Gemini, OpenAI, Claude ו-Ollama.
 /// </summary>
-public static class GeminiConfigFactory
+public static class ChatOptionsFactory
 {
-    public static GenerateContentConfig Create(AiSettings settings, string? systemInstructionOverride = null)
+    public static ChatOptions Create(AiSettings settings, string? systemInstructionOverride = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
+        // אם התקבלה הוראת מערכת מקומית (למשל לדמות מסוימת בצ'אט) היא גוברת על ברירת המחדל
         string instruction = systemInstructionOverride ?? settings.SystemInstruction;
 
-        var config = new GenerateContentConfig
+        var options = new ChatOptions
         {
-            Temperature = settings.Temperature,
+            Temperature = (float)settings.Temperature,
             MaxOutputTokens = settings.MaxOutputTokens
         };
 
         if (!string.IsNullOrWhiteSpace(instruction))
-        {
-            config.SystemInstruction = new Content
-            {
-                Parts = new List<Part> { new Part { Text = instruction } }
-            };
-        }
+            options.Instructions = instruction;
 
-        return config;
+        return options;
     }
 }
 ```
 
-שימו לב: `SystemInstruction` הוא לא מחרוזת אלא `Content` עם רשימת `Part` - כך ה-SDK מייצג כל תוכן (טקסט, תמונה...).
-הפרמטר `systemInstructionOverride` יאפשר בהמשך לשירות מסוים (למשל צ'אט עם "דמות") להחליף את ההוראה.
+> הפרמטר האופציונלי `systemInstructionOverride` מאפשר בהמשך למסך מסוים (למשל צ'אט עם "דמות" או מתרגם) לתת למודל הוראת מערכת שונה באופן זמני, בלי לשנות את `AiSettings` של כל האפליקציה.
 
 ## 4. רישום ב-Dependency Injection
 
@@ -223,4 +287,5 @@ builder.Services.AddAiServices(settings =>
 ## שאלות לחשיבה
 - למה המפתח **לא** נמצא ב-`AiSettings`?
 - מה היה קורה אם `AiSettings` היה רשום כ-Transient?
-- למה כדאי ש-`GeminiConfigFactory` תהיה המקום היחיד שמכיר את `GenerateContentConfig`?
+- למה `Microsoft.Extensions.AI` לא מחליפה את הצורך להתקין את `Google.GenAI`, ומה התפקיד של כל אחת משתי החבילות?
+- מה היתרון של `ChatOptionsFactory` (שבונה `ChatOptions`) על פני בניית אובייקטי הגדרות ספציפיים ל-Gemini?

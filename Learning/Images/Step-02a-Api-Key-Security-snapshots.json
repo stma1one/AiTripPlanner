@@ -1,0 +1,19 @@
+{
+  "screen": "Step-02a-Api-Key-Security",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\Step-02a-Api-Key-Security.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-02a-Api-Key-Security-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-02a-Api-Key-Security-block1-header.png"
+    },
+    {
+      "name": "comparison",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-02a-Api-Key-Security-block2-comparison.png"
+    }
+  ],
+  "viewport": {
+    "width": 585,
+    "height": 950
+  }
+}

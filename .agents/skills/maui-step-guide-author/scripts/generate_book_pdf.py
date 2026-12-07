@@ -2,8 +2,8 @@
 """
 generate_book_pdf.py
 --------------------
-A reusable, project-adaptable script for compiling MAUI Learning Books and UI Guides 
-into a professional, publication-ready PDF book with full RTL support, embedded high-res 
+A reusable, project-adaptable script for compiling MAUI Learning Books and UI Guides
+into a professional, publication-ready PDF book with full RTL support, embedded high-res
 images, syntax highlighting, and clean code formatting without horizontal scrollbars.
 
 Usage:
@@ -13,7 +13,9 @@ Usage:
 import os
 import sys
 import re
+import html
 import base64
+import datetime
 import argparse
 import subprocess
 import importlib.util
@@ -28,7 +30,17 @@ if sys.platform == "win32":
         pass
 
 def find_chrome_executable() -> str:
-    """Finds Google Chrome or Microsoft Edge executable across platforms."""
+    """Finds Playwright Chromium first, then Google Chrome or Microsoft Edge executable across platforms."""
+    if importlib.util.find_spec("playwright") is not None:
+        try:
+            from playwright.sync_api import sync_playwright
+            with sync_playwright() as pw:
+                pw_exec = pw.chromium.executable_path
+                if pw_exec and os.path.exists(pw_exec):
+                    return pw_exec
+        except Exception:
+            pass
+
     candidates = [
         # Windows Chrome
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -49,13 +61,16 @@ def find_chrome_executable() -> str:
     for path in candidates:
         if os.path.exists(path):
             return path
-    raise FileNotFoundError("Could not find Google Chrome or Microsoft Edge executable for PDF rendering.")
+    raise FileNotFoundError(
+        "Could not find Playwright Chromium, Google Chrome, or Microsoft Edge for PDF rendering. "
+        "Run: python -m playwright install chromium"
+    )
 
 def find_project_root(explicit_root: str = None) -> Path:
     """Finds project root containing .csproj, .sln, or Learning folder."""
     if explicit_root:
         return Path(explicit_root).resolve()
-    
+
     current = Path.cwd()
     for p in [current, *current.parents]:
         if list(p.glob("*.csproj")) or list(p.glob("*.sln")) or (p / "Learning").exists():
@@ -63,15 +78,129 @@ def find_project_root(explicit_root: str = None) -> Path:
     return current
 
 def detect_project_info(project_root: Path):
-    """Detects MAUI project name, .csproj files, and framework version."""
-    csprojs = list(project_root.glob("*/*.csproj")) + list(project_root.glob("*.csproj"))
-    # Filter out test projects
-    app_projects = [p for p in csprojs if not p.stem.endswith(".Tests") and not p.stem.endswith("Test")]
-    
+    """Detects MAUI project name, real architecture layers, .NET/C# version, and installed packages."""
+    excluded_dirs = {".git", ".vs", ".idea", "bin", "obj", "node_modules", "Scripts", ".agents", ".claude", "Learning"}
+
+    def is_excluded(path: Path) -> bool:
+        try:
+            parts = path.relative_to(project_root).parts
+        except ValueError:
+            parts = path.parts
+        return any(part in excluded_dirs for part in parts)
+
+    csprojs = [p for p in sorted(project_root.rglob("*.csproj")) if not is_excluded(p)]
+    app_projects = [p for p in csprojs if not p.stem.lower().endswith(".tests") and not p.stem.lower().endswith("test")]
+    test_projects = [p for p in csprojs if p not in app_projects]
+
     app_name = app_projects[0].stem if app_projects else project_root.name
+
+    app_csproj_text = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in app_projects)
+    test_csproj_text = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in test_projects)
+    all_csproj_text = app_csproj_text + "\n" + test_csproj_text
+
+    # 1. Detect .NET & matching C# version from TargetFramework(s)
+    net_version = None
+    csharp_version = None
+    tfm_match = re.search(r"<TargetFrameworks?\b[^>]*>([^<]+)</TargetFrameworks?>", all_csproj_text, re.IGNORECASE)
+    if tfm_match:
+        tfms_raw = tfm_match.group(1)
+        ver_match = re.search(r"\bnet(11|10|9|8)\.0\b", tfms_raw, re.IGNORECASE)
+        if ver_match:
+            major = ver_match.group(1)
+            net_version = f".NET {major}"
+            csharp_map = {"11": "C# 15", "10": "C# 14", "9": "C# 13", "8": "C# 12"}
+            csharp_version = csharp_map.get(major, "C#")
+
+    # 2. Scan real source files for architecture layers & XAML/Graphics usage
+    source_files = [
+        p for p in project_root.rglob("*")
+        if p.is_file() and p.suffix.lower() in {".cs", ".xaml"} and not is_excluded(p)
+    ]
+    has_xaml = any(p.suffix.lower() == ".xaml" for p in source_files)
+    has_viewmodels = any(
+        "viewmodels" in [part.lower() for part in p.relative_to(project_root).parts[:-1]]
+        or p.stem.lower().endswith("viewmodel")
+        for p in source_files
+    )
+    has_services = any(
+        "services" in [part.lower() for part in p.relative_to(project_root).parts[:-1]]
+        or p.stem.lower().endswith("service")
+        for p in source_files
+    )
+    has_repositories = any(
+        "repositories" in [part.lower() for part in p.relative_to(project_root).parts[:-1]]
+        or "repository" in p.stem.lower()
+        for p in source_files
+    )
+    has_controls = any(
+        "controls" in [part.lower() for part in p.relative_to(project_root).parts[:-1]]
+        for p in source_files
+    )
+    has_graphics = False
+    for sf in source_files:
+        try:
+            txt = sf.read_text(encoding="utf-8", errors="ignore")
+            if "GraphicsView" in txt or "IDrawable" in txt:
+                has_graphics = True
+                break
+        except OSError:
+            continue
+
+    # 3. Build architecture description strictly from detected layers
+    arch_parts: list[str] = []
+    if has_viewmodels:
+        arch_parts.append("MVVM")
+    if has_services:
+        arch_parts.append("Service Layer")
+    if has_repositories:
+        arch_parts.append("Repository Pattern")
+    if has_controls or has_graphics:
+        arch_parts.append("2D Graphics & Custom Controls" if (has_controls and has_graphics) else ("2D Graphics" if has_graphics else "Custom Controls"))
+    architecture = ", ".join(arch_parts) if arch_parts else ".NET MAUI"
+
+    # 4. Build technologies list strictly from detected packages & framework
+    tech_parts: list[str] = []
+    if csharp_version:
+        tech_parts.append(csharp_version)
+    else:
+        tech_parts.append("C#")
+    if net_version:
+        tech_parts.append(net_version)
+    tech_parts.append(".NET MAUI")
+    if has_xaml:
+        tech_parts.append("XAML")
+
+    pkg_checks = [
+        (r'Include\s*=\s*"sqlite-net-pcl"', "SQLite-net-pcl"),
+        (r'Include\s*=\s*"SQLiteNetExtensions(?:\.Async)?"', "SQLiteNetExtensions"),
+        (r'Include\s*=\s*"Google\.GenAI"', "Google Gemini AI (Google.GenAI)"),
+        (r'Include\s*=\s*"Microsoft\.Maui\.Controls\.Maps"', "MAUI Maps"),
+        (r'Include\s*=\s*"CommunityToolkit\.Maui"', "CommunityToolkit.Maui"),
+        (r'Include\s*=\s*"[^"]*Firebase[^"]*"|Include\s*=\s*"Google\.Cloud\.Firestore"', "Firebase"),
+    ]
+    for pattern, label in pkg_checks:
+        if re.search(pattern, app_csproj_text, re.IGNORECASE) and label not in tech_parts:
+            tech_parts.append(label)
+
+    if has_graphics:
+        tech_parts.append("Microsoft.Maui.Graphics")
+
+    if test_projects:
+        if re.search(r'Include\s*=\s*"xunit\.v3"', test_csproj_text, re.IGNORECASE):
+            tech_parts.append("xUnit v3")
+        elif re.search(r'Include\s*=\s*"xunit"', test_csproj_text, re.IGNORECASE):
+            tech_parts.append("xUnit")
+
+    technologies = ", ".join(tech_parts)
+    school_year = str(datetime.datetime.now().year)
+
     return {
         "app_name": app_name,
-        "root": project_root
+        "app_label": f"{app_name} (.NET MAUI)",
+        "architecture": architecture,
+        "technologies": technologies,
+        "school_year": school_year,
+        "root": project_root,
     }
 
 def highlight_code(code, name, attrs):
@@ -110,7 +239,7 @@ def embed_images(html_text: str, base_dir: Path, learning_dir: Path, missing_ima
         src = match.group(1)
         if src.startswith("http://") or src.startswith("https://") or src.startswith("data:"):
             return match.group(0)
-        
+
         clean_src = src.replace("../", "").replace("./", "")
         candidates = [
             base_dir / clean_src,
@@ -118,7 +247,7 @@ def embed_images(html_text: str, base_dir: Path, learning_dir: Path, missing_ima
             learning_dir / "Images" / Path(clean_src).name,
             base_dir / "Images" / Path(clean_src).name
         ]
-        
+
         found_path = None
         for cand in candidates:
             if cand.exists():
@@ -151,13 +280,17 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
     formatter = HtmlFormatter(style="default")
     pygments_css = formatter.get_style_defs('.highlight')
 
-    app_name = project_info.get("app_name", "MAUI Application")
+    app_name = html.escape(str(project_info.get("app_name", "MAUI Application")))
+    app_label = html.escape(str(project_info.get("app_label", f"{project_info.get('app_name', 'MAUI Application')} (.NET MAUI)")))
+    architecture = html.escape(str(project_info.get("architecture", ".NET MAUI")))
+    technologies = html.escape(str(project_info.get("technologies", "C#, .NET MAUI")))
+    school_year = html.escape(str(project_info.get("school_year", datetime.datetime.now().year)))
 
     return f"""<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>ספר לימוד והדרכה מעשית — {app_name}</title>
+  <title>ספר הלמידה וההנדסה המלא - {app_name}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap');
 
@@ -179,7 +312,7 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       size: A4;
       margin: 16mm 14mm 18mm 14mm;
       @bottom-left {{
-        content: "ספר הלמידה — .NET MAUI K-12";
+        content: "ספר למידה והנדסה — .NET MAUI K-12";
         font-family: 'Assistant', sans-serif;
         font-size: 8.5pt;
         color: #64748b;
@@ -429,23 +562,35 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       unicode-bidi: normal;
     }}
 
-    /* Tables */
+    /* Tables — Print-Safe, No Clipped Columns, No Mid-Identifier Line Breaks */
     table {{
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       margin: 14px 0;
       font-size: 8.5pt;
+      table-layout: auto;
+      break-inside: auto;
+      page-break-inside: auto;
+    }}
+
+    thead {{
+      display: table-header-group;
+    }}
+
+    tr {{
       break-inside: avoid;
       page-break-inside: avoid;
     }}
 
     th, td {{
-      padding: 6px 7px;
+      padding: 5px 6px;
       border: 1px solid var(--border);
       text-align: right;
       vertical-align: middle;
       word-break: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: normal;
+      hyphens: none;
     }}
 
     th {{
@@ -453,18 +598,23 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       font-weight: 700;
       color: #0f172a;
       font-size: 8.5pt;
-      white-space: nowrap;
+      white-space: normal;
     }}
 
     tr:nth-child(even) {{
       background: #f8fafc;
     }}
 
-    table code {{
+    table code,
+    th.identifier-cell,
+    td.identifier-cell {{
       font-size: 7.5pt;
-      padding: 1px 3px;
-      word-break: break-word;
-      white-space: normal;
+      padding: 1px 4px;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      direction: ltr;
+      unicode-bidi: isolate;
     }}
 
     /* Callouts / Alerts */
@@ -550,15 +700,15 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
 
   <!-- Cover Page -->
   <div class="cover-page">
-    <div class="cover-badge">ספר לימוד והדרכה מעשית</div>
+    <div class="cover-badge">תיעוד הנדסי ומדריך למידה מלא</div>
     <div class="cover-title">MAUI Learning Book</div>
-    <div class="cover-subtitle">המדריך המעשי לפיתוח אפליקציות מובייל ודסקטופ ב-.NET MAUI</div>
+    <div class="cover-subtitle">ספר הלמידה, הארכיטקטורה והפיתוח המודרך ב-.NET MAUI</div>
     <div class="cover-divider"></div>
     <div class="cover-meta">
-      <p><strong>פרויקט מלווה:</strong> {app_name} (.NET MAUI & SQLite)</p>
-      <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer & Repository Pattern</p>
-      <p><strong>טכנולוגיות:</strong> C# 12, .NET 10, XAML, SQLite-net-pcl, xUnit</p>
-      <p><strong>שנת מהדורה:</strong> 2026</p>
+      <p><strong>פרויקט יישום:</strong> {app_label}</p>
+      <p><strong>ארכיטקטורה:</strong> {architecture}</p>
+      <p><strong>טכנולוגיות:</strong> {technologies}</p>
+      <p><strong>שנת לימודים:</strong> {school_year}</p>
     </div>
   </div>
 
@@ -567,6 +717,59 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
     {html_body}
   </div>
 
+  <script>
+    (function setupA4TableAutoFit() {{
+      const A4_PRINT_WIDTH = 688; // A4 (210mm) - 2 * 14mm margin = 182mm (~688px at 96 DPI)
+      const identPattern = /^[A-Za-z_][A-Za-z0-9_.*<>()\\[\\],-]*$/;
+
+      function fitTablesForA4Print() {{
+        for (const table of document.querySelectorAll('table')) {{
+          table.style.zoom = '';
+          table.style.fontSize = '';
+
+          for (const cell of table.querySelectorAll('th, td')) {{
+            cell.style.padding = '';
+            const raw = (cell.textContent || '').trim();
+            if (raw && !/\\s/.test(raw) && identPattern.test(raw) && cell.children.length === 0) {{
+              cell.classList.add('identifier-cell');
+            }}
+          }}
+          for (const codeEl of table.querySelectorAll('code')) {{
+            codeEl.style.fontSize = '';
+            codeEl.style.padding = '';
+          }}
+
+          const parentWidth = table.parentElement ? table.parentElement.clientWidth : A4_PRINT_WIDTH;
+          const maxWidth = Math.min(parentWidth || A4_PRINT_WIDTH, A4_PRINT_WIDTH);
+          let measuredWidth = Math.max(table.scrollWidth, Math.ceil(table.getBoundingClientRect().width));
+
+          if (measuredWidth > maxWidth) {{
+            table.style.fontSize = '7.5pt';
+            for (const cell of table.querySelectorAll('th, td')) {{
+              cell.style.padding = '4px 4px';
+            }}
+            for (const codeEl of table.querySelectorAll('code')) {{
+              codeEl.style.fontSize = '6.8pt';
+              codeEl.style.padding = '1px 3px';
+            }}
+            measuredWidth = Math.max(table.scrollWidth, Math.ceil(table.getBoundingClientRect().width));
+          }}
+
+          if (measuredWidth > maxWidth) {{
+            const scale = Math.max(0.45, (maxWidth - 6) / measuredWidth);
+            table.style.zoom = scale.toFixed(3);
+          }}
+        }}
+      }}
+
+      fitTablesForA4Print();
+      if (document.fonts && document.fonts.ready) {{
+        document.fonts.ready.then(fitTablesForA4Print);
+      }}
+      window.addEventListener('load', fitTablesForA4Print);
+      window.addEventListener('beforeprint', fitTablesForA4Print);
+    }})();
+  </script>
 </body>
 </html>"""
 
@@ -592,6 +795,9 @@ def main():
     parser = argparse.ArgumentParser(description="Generate MAUI Learning Book PDF.")
     parser.add_argument("--project-root", help="Path to MAUI repository root", default=None)
     parser.add_argument("--app-name", help="App name override", default=None)
+    parser.add_argument("--architecture", help="Optional cover architecture override", default=None)
+    parser.add_argument("--technologies", help="Optional cover technologies override", default=None)
+    parser.add_argument("--school-year", help="Optional cover school year override", default=None)
     parser.add_argument("--output-pdf", help="Destination PDF path", default=None)
     parser.add_argument("--skip-validation", action="store_true", help="Generate artifacts without running the HTML/PDF quality gate.")
     parser.add_argument("--validation-report", help="JSON validation report destination", default=None)
@@ -611,19 +817,32 @@ def main():
     project_info = detect_project_info(project_root)
     if args.app_name:
         project_info["app_name"] = args.app_name
+        project_info["app_label"] = f"{args.app_name} (.NET MAUI)"
+    if args.architecture:
+        project_info["architecture"] = args.architecture
+    if args.technologies:
+        project_info["technologies"] = args.technologies
+    if args.school_year:
+        project_info["school_year"] = args.school_year
 
     book_md = learning_dir / "MAUI-Learning-Book.md"
     guides_dir = learning_dir / "Guides"
 
     print(f"Project root: {project_root}")
     print(f"App name: {project_info['app_name']}")
-    
+
     # Read core book
     if book_md.exists():
         with open(book_md, "r", encoding="utf-8") as f:
             combined_md = f.read()
     else:
-        combined_md = f"# יומן למידה — {project_info['app_name']}\n\n"
+        combined_md = f"# ספר הלמידה – {project_info['app_name']}\n\n"
+
+    # Auto-include visual Architecture & UML Diagrams chapter if Learning/Diagrams/Architecture-Diagram-Prompts.md exists
+    diagrams_md = learning_dir / "Diagrams/Architecture-Diagram-Prompts.md"
+    if diagrams_md.is_file() and "Screen-Flow.png" not in combined_md and "Architecture-UML.png" not in combined_md:
+        diag_text = diagrams_md.read_text(encoding="utf-8", errors="ignore")
+        combined_md += "\n\n---\n\n" + diag_text
 
     # Auto-discover all guides in Learning/Guides/ (excluding README index)
     if guides_dir.exists():
@@ -632,11 +851,11 @@ def main():
             print(f"Discovered guide: {guide_path.name}")
             with open(guide_path, "r", encoding="utf-8") as f:
                 guide_content = f.read()
-            
+
             guide_title = guide_path.stem
             # Clean title for heading
             clean_title = guide_title.replace("-Guide", "").replace("_", " ")
-            combined_md += f"\n\n---\n\n# פרק הרחבה — מדריך פיתוח מפורט: {clean_title} (שיטת הבלוקים המודולרית)\n\n"
+            combined_md += f"\n\n---\n\n# פרק למידה מעשי – מסך: {clean_title} (פירוק לבלוקים והסבר מלא)\n\n"
             # Strip initial H1 to preserve hierarchy
             guide_body = re.sub(r'^#\s+.*?\n', '', guide_content, count=1)
             combined_md += guide_body
@@ -656,7 +875,11 @@ def main():
         f.write(full_html)
     print(f"Wrote HTML to: {output_html}")
 
-    chrome_bin = find_chrome_executable()
+    try:
+        chrome_bin = find_chrome_executable()
+    except FileNotFoundError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 2
     print(f"Using browser executable: {chrome_bin}")
     print(f"Generating PDF via headless print...")
 
@@ -712,6 +935,7 @@ def main():
             return validation.returncode
 
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
