@@ -19,12 +19,7 @@
 
 ## הארכיטקטורה בקצרה
 
-```text
-View (XAML)  ── Binding (x:DataType) ──►  ViewModel (Vanilla C# MVVM)  ── DI ──►  AI Service (IChatClient)
-                                                                                     ├──► AiSettings / ChatOptionsFactory
-                                                                                     └──► IChatClientFactory (Gemini / OpenAI / Claude)
-                                                                                               └──► IApiKeyService (SecureStorage)
-```
+![ארכיטקטורת השכבות של TripPlanner AI](../Images/TripPlanner-Architecture-overview.png)
 
 ### כללי הזהב של הארכיטקטורה
 - **View:** תצוגה ו-Binding בלבד (`x:DataType`, RTL עברית). אין קוד AI במסכים.

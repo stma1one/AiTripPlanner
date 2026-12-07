@@ -219,9 +219,26 @@ def validate_html(html_path: Path) -> list[dict[str, object]]:
                     return lineTops.length;
                 }
 
+                const maxPrintableImageHeightPx = 880; // ~233mm A4 printable height at 96 DPI
                 for (const image of document.querySelectorAll('img')) {
                     if (!image.complete || image.naturalWidth === 0 || image.naturalHeight === 0) {
                         issues.push({ kind: 'image-not-rendered', message: image.getAttribute('src') || '(missing src)' });
+                        continue;
+                    }
+                    const imgRect = image.getBoundingClientRect();
+                    const imgStyle = getComputedStyle(image);
+                    const imgLabel = image.getAttribute('alt') || image.getAttribute('src') || '(unnamed image)';
+                    if (imgRect.height > maxPrintableImageHeightPx) {
+                        issues.push({
+                            kind: 'image-exceeds-page-height',
+                            message: `Image/Diagram '${imgLabel}' height (${Math.round(imgRect.height)}px) exceeds single A4 printable page (${maxPrintableImageHeightPx}px) and will split across pages.`,
+                        });
+                    }
+                    if (imgStyle.breakInside !== 'avoid' && imgStyle.pageBreakInside !== 'avoid') {
+                        issues.push({
+                            kind: 'image-missing-break-avoid',
+                            message: `Image/Diagram '${imgLabel}' does not set break-inside: avoid and may split across pages.`,
+                        });
                     }
                 }
                 for (const element of document.querySelectorAll('table, pre, .code-block, .embedded-img')) {
