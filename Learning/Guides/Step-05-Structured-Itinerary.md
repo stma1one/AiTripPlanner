@@ -8,6 +8,8 @@
 **מה המשתמש מקבל בסוף השלב?**
 מסך **"מסלול יומי" (`ItineraryPage`)**: המשתמש מקליד יעד (למשל *"רומא"*, *"טוקיו"* או *"אתונה"*), ו-`TripPlanner AI` מחזיר **לוח זמנים מובנה של 4 פעילויות** (שעה, מקום, תיאור ועלות משוערת בדולרים) שמוצג ככרטיסיות מסודרות ב-`CollectionView`.
 
+![צילום מסך חי של ItineraryPage בסוף השלב](../Images/ItineraryPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש מזין יעד ולוחץ **"צור מסלול"**.
 2. `ItineraryViewModel` בונה סכמת JSON (`ItinerarySchema.Create(4)`) וקורא ל-`IAiJsonService.GetJsonAsync(prompt, schema, "trip_itinerary")`.
