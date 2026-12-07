@@ -385,9 +385,9 @@ public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 2. **מה אם תראו באינטרנט או בתיעוד `AddSingleton<ISecureStorage>(_ => SecureStorage.Default)`?**
    התו `_` (קו תחתון) נקרא ב-C# **Discard** ("משתנה לפח"). כשרושמים פונקציית Lambda ב-DI (`sp => ...`), ה-DI Container מעביר לה פרמטר מסוג `IServiceProvider`, וכאשר אנחנו לא צריכים להשתמש בו כלל — כותבים `_` כדי להגיד לקומפיילר ולקורא: *"הפרמטר הזה מגיע, אבל בכוונה אני מתעלם ממנו"*. במקרה שלנו אפשר פשוט להעביר את `SecureStorage.Default` ישירות בלי Lambda ובלי `_`!
 
-### עדכון `AppShell.xaml` (הוספת לשונית הגדרות)
+### עדכון `AppShell.xaml` (מבנה ה-Flyout וצירוף מסך ההגדרות)
 
-ב-`AppShell.xaml` מוסיפים את מרחב השמות `xmlns:views="clr-namespace:MauiAiApp.Views"`, ומעבירים את הניווט ל-`TabBar` עם לשונית **"בית"** ולשונית **"הגדרות"** (`SettingsPage`):
+כדי לבנות כבר מהתחלה לקראת התצורה הסופית של האפליקציה (תפריט צד `Flyout` עם כותרת ממותגת וטאבים פנימיים שיתווספו בהדרגה בשלבים הבאים), מגדירים ב-`AppShell.xaml` את `FlyoutBehavior="Flyout"`, את `<Shell.FlyoutHeader>`, את קבוצת **"תכנון טיול"** (`MainPage`) ואת פריט הניווט **"הגדרות"** (`SettingsPage`):
 
 ```xml
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -398,16 +398,41 @@ public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
     xmlns:local="clr-namespace:MauiAiApp"
     xmlns:views="clr-namespace:MauiAiApp.Views"
     FlowDirection="RightToLeft"
+    FlyoutBehavior="Flyout"
     Title="TripPlanner AI">
 
-    <TabBar>
-        <ShellContent Title="בית" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
-        <ShellContent Title="הגדרות" ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
-    </TabBar>
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,28,20,16"
+                             Spacing="4"
+                             BackgroundColor="{StaticResource Primary}">
+            <Label Text="TripPlanner AI"
+                   TextColor="White"
+                   FontSize="22"
+                   FontAttributes="Bold" />
+            <Label Text="מדריך טיולים חכם (.NET MAUI)"
+                   TextColor="{StaticResource Secondary}"
+                   FontSize="13" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="תכנון טיול" FlyoutDisplayOptions="AsSingleItem">
+        <Tab Title="בית">
+            <ShellContent Title="בית"
+                          ContentTemplate="{DataTemplate local:MainPage}"
+                          Route="MainPage" />
+        </Tab>
+    </FlyoutItem>
+
+    <FlyoutItem Title="הגדרות" FlyoutDisplayOptions="AsSingleItem">
+        <ShellContent Title="הגדרות מפתח API"
+                      ContentTemplate="{DataTemplate views:SettingsPage}"
+                      Route="SettingsPage" />
+    </FlyoutItem>
 
 </Shell>
 ```
 
+בשלבים הבאים פשוט נוסיף עוד `<Tab>` פנימיים (כמו `AskTripPage` ו-`TripChatPage`) ועוד `<FlyoutItem>` ("כלים חכמים") בלי לשנות את שלד ה-`AppShell`.
 מכיוון שהמסך וה-ViewModel רשומים ב-`RegisterViews` וב-`RegisterViewModels`, ה-Shell יוצר את `SettingsPage` דרך ה-DI ומזריק לו אוטומטית את `SettingsViewModel`.
 
 ## 7. הרצה
