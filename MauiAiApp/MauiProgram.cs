@@ -36,6 +36,8 @@ public static class MauiProgram
 		builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.GetCurrentLocalTime));
 		builder.Services.AddSingleton<IAiChatService, ChatClientChatService>();
 		builder.Services.AddSingleton<IAiJsonService, ChatClientJsonService>();
+		builder.Services.AddSingleton<IAiMediaService, ChatClientMediaService>();
+		builder.Services.AddSingleton<IMediaPickerService, MauiMediaPickerService>();
 		builder.Services.AddTransient<SettingsViewModel>();
 		builder.Services.AddTransient<SettingsPage>();
 		builder.Services.AddTransient<AskTripViewModel>();
@@ -44,6 +46,8 @@ public static class MauiProgram
 		builder.Services.AddTransient<TripChatPage>();
 		builder.Services.AddTransient<ItineraryViewModel>();
 		builder.Services.AddTransient<ItineraryPage>();
+		builder.Services.AddTransient<LandmarkScannerViewModel>();
+		builder.Services.AddTransient<LandmarkScannerPage>();
 
 #if DEBUG
 		builder.Logging.AddDebug();

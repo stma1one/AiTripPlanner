@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MauiAiApp.ViewModels"
+             x:Class="MauiAiApp.Views.LandmarkScannerPage"
+             x:DataType="vm:LandmarkScannerViewModel"
+             Title="זיהוי מדיה">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label Text="ניתוח תמונה, שמע או וידאו (Multimodal)"
+                   Style="{StaticResource SubHeadline}" />
+
+            <HorizontalStackLayout Spacing="10">
+                <Button AutomationId="PickPhotoButton"
+                        Text="בחר תמונה"
+                        Command="{Binding PickPhotoCommand}" />
+                <Button AutomationId="PickAudioVideoButton"
+                        Text="בחר קול / וידאו"
+                        Command="{Binding PickAudioVideoCommand}" />
+            </HorizontalStackLayout>
+
+            <Label AutomationId="SelectedMediaLabel"
+                   Text="{Binding SelectedMediaLabel}"
+                   FontAttributes="Bold" />
+
+            <Editor AutomationId="MediaPromptEditor"
+                    Placeholder="מה תרצו לשאול על הקובץ?"
+                    Text="{Binding Prompt}"
+                    MinimumHeightRequest="80" />
+
+            <Button AutomationId="AnalyzeMediaButton"
+                    Text="נתח עם AI"
+                    Command="{Binding AnalyzeCommand}" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}"
+                               IsVisible="{Binding IsLoading}" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="Red"
+                   IsVisible="{Binding HasError}" />
+
+            <Border Padding="14" StrokeShape="RoundRectangle 10">
+                <Label AutomationId="MediaAnalysisResultLabel"
+                       Text="{Binding AnalysisResult}" />
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

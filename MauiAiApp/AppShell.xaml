@@ -13,6 +13,7 @@
         <ShellContent Title="שאל מדריך" ContentTemplate="{DataTemplate views:AskTripPage}" Route="AskTripPage" />
         <ShellContent Title="צ'אט וכלים" ContentTemplate="{DataTemplate views:TripChatPage}" Route="TripChatPage" />
         <ShellContent Title="מסלול יומי" ContentTemplate="{DataTemplate views:ItineraryPage}" Route="ItineraryPage" />
+        <ShellContent Title="זיהוי מדיה" ContentTemplate="{DataTemplate views:LandmarkScannerPage}" Route="LandmarkScannerPage" />
         <ShellContent Title="הגדרות" ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
     </TabBar>
 
