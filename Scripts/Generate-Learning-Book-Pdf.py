@@ -674,10 +674,13 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       color: #991b1b;
     }}
 
-    /* Images */
+    /* Images & Diagrams (UML, ERD, Screenshots) — never split across pages */
     .embedded-img {{
       max-width: 100%;
+      max-height: 220mm;
+      width: auto;
       height: auto;
+      object-fit: contain;
       display: block;
       margin: 14px auto;
       border-radius: 8px;
