@@ -1453,9 +1453,9 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <p><strong>איך הזרימה עובדת (צעד אחר צעד)?</strong></p>
 <ol>
 <li><strong>שמירת המפתח:</strong> המשתמש פותח את <code>SettingsPage</code>, מדביק את מפתח ה-API ולוחץ <strong>&quot;שמור&quot;</strong>.</li>
-<li><code>SettingsViewModel</code> מפעיל את <code>SaveCommand</code> וקורא ל-<code>IApiKeyService.SaveAsync(apiKey)</code>.</li>
+<li><code>SettingsViewModel</code> מפעיל את <code>SaveCommand</code> וקורא ל-<code>IApiKeyService.SaveKeyAsync(apiKey)</code>.</li>
 <li><code>ApiKeyService</code> שומר את המפתח מוצפן במכשיר דרך <code>ISecureStorage</code> (Android Keystore / Keychain / DPAPI).</li>
-<li><strong>קריאת המפתח (בשלבים הבאים):</strong> כששירות AI צריך מפתח, הוא קורא ל-<code>ApiKeyService.GetAsync()</code>. השירות מחזיר קודם כל את המפתח ששמור ב-<code>SecureStorage</code>, ורק אם לא נשמר שם כלום — בודק כגיבוי אופציונלי את משתנה הסביבה <code>GEMINI_API_KEY</code> (לנוחות פיתוח במחשב).</li>
+<li><strong>קריאת המפתח (בשלבים הבאים):</strong> כששירות AI צריך מפתח, הוא קורא ל-<code>ApiKeyService.GetKeyAsync()</code>. השירות מחזיר קודם כל את המפתח ששמור ב-<code>SecureStorage</code>, ורק אם לא נשמר שם כלום — בודק כגיבוי אופציונלי את משתנה הסביבה <code>GEMINI_API_KEY</code> (לנוחות פיתוח במחשב).</li>
 </ol>
 <p><strong>מה בונים בפועל בשלב הזה?</strong></p>
 <ul>
@@ -1473,9 +1473,9 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="c1">/// &lt;/summary&gt;</span>
 <span class="k">public</span><span class="w"> </span><span class="k">interface</span><span class="w"> </span><span class="n">IApiKeyService</span>
 <span class="p">{</span>
-<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetAsync</span><span class="p">();</span>
-<span class="w">    </span><span class="n">Task</span><span class="w"> </span><span class="nf">SaveAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">apiKey</span><span class="p">);</span>
-<span class="w">    </span><span class="k">void</span><span class="w"> </span><span class="nf">Clear</span><span class="p">();</span>
+<span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetKeyAsync</span><span class="p">();</span>
+<span class="w">    </span><span class="n">Task</span><span class="w"> </span><span class="nf">SaveKeyAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">apiKey</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Task</span><span class="w"> </span><span class="nf">ClearKeyAsync</span><span class="p">();</span>
 <span class="w">    </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">HasKeyAsync</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div></code></pre>
@@ -1484,7 +1484,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <ol>
 <li><strong>למה מקבלים <code>ISecureStorage</code> בבנאי (ולא קוראים ישירות ל-<code>SecureStorage.Default</code>)?</strong>
 כי <code>SecureStorage.Default</code> תלוי במערכת ההפעלה (Keystore באנדרואיד / DPAPI ב-Windows). כשמקבלים אותו דרך הממשק <code>ISecureStorage</code>, אפשר להחליף אותו בבדיקות יחידה ב-<code>InMemorySecureStorage</code> פשוט שרץ בזיכרון.</li>
-<li><strong>סדר העדיפויות בקריאת המפתח (<code>GetAsync</code>):</strong>
+<li><strong>סדר העדיפויות בקריאת המפתח (<code>GetKeyAsync</code>):</strong>
 קודם בודקים אם המשתמש שמר מפתח ב-<code>SecureStorage</code>. <strong>רק אם ריק</strong>, בודקים כגיבוי את משתנה הסביבה <code>GEMINI_API_KEY</code>.</li>
 <li><strong>למה יש <code>Func&lt;string, string?&gt; ReadEnvironmentVariable</code>?</strong>
 זהו &quot;תפר&quot; (Seam) לבדיקות: ברירת המחדל שלו היא <code>Environment.GetEnvironmentVariable</code>, אבל בבדיקות יחידה אפשר להחליף אותו בפונקציית דמה כדי לא לקרוא משתני סביבה אמיתיים מהמחשב של התלמיד.</li>
@@ -1514,7 +1514,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">    </span><span class="c1">/// &lt;summary&gt;מאפשר לבדיקות להחליף את קריאת משתני הסביבה.&lt;/summary&gt;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Func</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ReadEnvironmentVariable</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Environment</span><span class="p">.</span><span class="n">GetEnvironmentVariable</span><span class="p">;</span>
 
-<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetAsync</span><span class="p">()</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetKeyAsync</span><span class="p">()</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">GetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">);</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">stored</span><span class="p">))</span>
@@ -1524,7 +1524,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">fromEnvironment</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">fromEnvironment</span><span class="p">.</span><span class="n">Trim</span><span class="p">();</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">SaveAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">SaveKeyAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">apiKey</span><span class="p">))</span>
 <span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">ArgumentException</span><span class="p">(</span><span class="s">&quot;המפתח ריק.&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">nameof</span><span class="p">(</span><span class="n">apiKey</span><span class="p">));</span>
@@ -1532,14 +1532,15 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">SetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">,</span><span class="w"> </span><span class="n">apiKey</span><span class="p">.</span><span class="n">Trim</span><span class="p">());</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">Clear</span><span class="p">()</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">ClearKeyAsync</span><span class="p">()</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">Remove</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Task</span><span class="p">.</span><span class="n">CompletedTask</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">bool</span><span class="o">&gt;</span><span class="w"> </span><span class="n">HasKeyAsync</span><span class="p">()</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nf">GetAsync</span><span class="p">()</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="nf">GetKeyAsync</span><span class="p">()</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div></code></pre>
@@ -1695,7 +1696,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">        </span><span class="n">ErrorMessage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
 <span class="w">        </span><span class="k">try</span>
 <span class="w">        </span><span class="p">{</span>
-<span class="w">            </span><span class="k">await</span><span class="w"> </span><span class="n">apiKeyService</span><span class="p">.</span><span class="n">SaveAsync</span><span class="p">(</span><span class="n">ApiKeyInput</span><span class="p">);</span>
+<span class="w">            </span><span class="k">await</span><span class="w"> </span><span class="n">apiKeyService</span><span class="p">.</span><span class="n">SaveKeyAsync</span><span class="p">(</span><span class="n">ApiKeyInput</span><span class="p">);</span>
 <span class="w">            </span><span class="n">ApiKeyInput</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span><span class="w">          </span><span class="c1">// לא משאירים את המפתח על המסך</span>
 <span class="w">            </span><span class="n">StatusMessage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;המפתח נשמר בהצלחה ✔&quot;</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
@@ -1911,7 +1912,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="n">IChatClient</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetChatClientAsync</span><span class="p">()</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">apiKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">apiKeyService</span><span class="p">.</span><span class="n">GetAsync</span><span class="p">();</span>
+<span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">apiKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">apiKeyService</span><span class="p">.</span><span class="n">GetKeyAsync</span><span class="p">();</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">apiKey</span><span class="p">))</span>
 <span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">MissingApiKeyException</span><span class="p">();</span>
 
