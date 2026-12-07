@@ -75,8 +75,8 @@ builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.Calcu
 builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.GetCurrentLocalTime));
 ```
 
-### תצוגת המסך (`TripChatPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך TripChatPage](../Images/TripChatPage-overview.png)
+### תצוגת המסך (`TripChatPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של TripChatPage מאמולטור Android](../Images/TripChatPage-live.png)
 
 ## שאלות בקרה
 1. למה שולחים את כל `Messages` בכל קריאה לצ'אט (מוגבל ב-`MaxHistoryMessages`)?

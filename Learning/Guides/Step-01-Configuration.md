@@ -172,8 +172,12 @@ ChatOptions                    <-- אובייקט ההגדרות האחיד של
 
 > שימו לב כמה זה נקי: `Instructions` הוא פשוט `string` רגיל, ו-`Google.GenAI` מתרגם אותו מאחורי הקלעים לפורמט הפנימי של Gemini!
 
-**למה שמים את הבנייה הזו במחלקה נפרדת (`ChatOptionsFactory`)?**
-כי בכל השלבים הבאים (שאלה, צ'אט, Streaming, JSON וכלים) נצטרך ליצור `ChatOptions` מתוך `AiSettings`. במקום לשכפל את הקוד בכל שירות, כותבים אותו במקום אחד: `ChatOptionsFactory.Create(settings)`.
+**למה `ChatOptionsFactory` היא מחלקה סטטית (`static class`) עם פעולה סטטית (`Create`)?**
+1. **למה השם `ChatOptionsFactory` ולא `ChatOptions`?** כי `ChatOptions` כבר קיימת בתוך `Microsoft.Extensions.AI` — השם `Factory` ("מפעל") מונע התנגשות שמות ומדגיש שהתפקיד שלה הוא **ליצור** אובייקטי `ChatOptions`.
+2. **למה `static` ולא מחלקה רגילה עם תכונת `ChatOptions` אחת?**
+   - למחלקה אין שום שדות או מצב משלה — היא פונקציית תרגום טהורה (בדומה ל-`Math.Round`).
+   - חשוב יותר: `ChatOptions` הוא אובייקט שמשתנה לפי המסך (במסך המסלול היומי מוסיפים לו `ResponseFormat` ל-JSON, ובמסך הצ'אט מוסיפים לו `Tools`). לכן `Create(...)` חייבת להחזיר **`new ChatOptions()` חדש בכל בקשה** כדי שמסך אחד לא "יזהם" את הבקשות של מסך אחר.
+3. **ולמה לא לשים את המתודה ישירות בתוך `AiSettings`?** כדי לשמור על עקרון האחריות היחידה (SRP): `AiSettings` נשארת מחלקת הגדרות טהורה ללא אף `using` חיצוני, וכל התרגום ל-`Microsoft.Extensions.AI` מרוכז ב-`ChatOptionsFactory`.
 
 ### הקוד: `Configuration/ChatOptionsFactory.cs`
 
@@ -271,6 +275,14 @@ private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
     return builder;
 }
 ```
+
+### למה רושמים ב-DI את `AiSettings` ולא `ChatOptions` ישירות?
+- **`AiSettings` (Singleton אחד לכל האפליקציה)** הוא **מקור האמת האחד** לברירות המחדל של האפליקציה (`Model`, `Temperature`, `MaxOutputTokens`, `SystemInstruction`, `MaxHistoryMessages`). הוא מוזרק לכל השירותים ואף אחד לא משנה אותו.
+- **בכל שירות (`Service`)**, בכל בקשה ל-AI, יוצרים אובייקט **`ChatOptions` חדש ומתאים לבקשה הספציפית** באמצעות `ChatOptionsFactory.Create(settings)`:
+  - בשירות שאלה / Streaming — עותק רגיל מ-`AiSettings`.
+  - בשירות צ'אט וכלים — עותק מ-`AiSettings` + רשימת ה-`Tools`.
+  - בשירות מסלול יומי (JSON) — עותק מ-`AiSettings` + `ResponseFormat = ForJsonSchema(...)`.
+- **במילים פשוטות:** `AiSettings` הוא כמו **טופס מקור** שלא כותבים עליו אף פעם, ו-`ChatOptionsFactory.Create(settings)` הוא **מכונת הצילום** שמוציאה עותק נקי לכל שירות — כך שכל שירות מוסיף על העותק שלו את ההגדרות הספציפיות שלו בלי לקלקל שירותים אחרים.
 
 ### אורך חיים (Lifetime) — למה `AddSingleton`? והאם צריך נעילה / סמפור?
 

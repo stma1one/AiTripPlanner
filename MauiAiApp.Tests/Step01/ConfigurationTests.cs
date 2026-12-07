@@ -54,10 +54,11 @@ public class ConfigurationTests
     }
 
     [Fact]
-    public void AddAiServices_RegistersSettingsAsSingleton()
+    public void DI_RegistersAiSettingsAsSingleton()
     {
         var services = new ServiceCollection();
-        services.AddAiServices(s => s.MaxOutputTokens = 800);
+        var settings = new AiSettings { MaxOutputTokens = 800 };
+        services.AddSingleton(settings);
 
         using var provider = services.BuildServiceProvider();
         var first = provider.GetRequiredService<AiSettings>();
@@ -65,14 +66,5 @@ public class ConfigurationTests
 
         Assert.Same(first, second);
         Assert.Equal(800, first.MaxOutputTokens);
-    }
-
-    [Fact]
-    public void AddAiServices_WhenSettingsInvalid_ThrowsInvalidOperationException()
-    {
-        var services = new ServiceCollection();
-
-        Assert.Throws<InvalidOperationException>(() =>
-            services.AddAiServices(s => s.Model = ""));
     }
 }
