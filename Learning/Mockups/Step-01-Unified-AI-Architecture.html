@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>ארכיטקטורת Microsoft.Extensions.AI — IChatClient</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Heebo", Arial, sans-serif;
+      background: #f4f6fb;
+      padding: 20px;
+      color: #1e2433;
+    }
+    .diagram {
+      width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d9e0f0;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 10px 26px rgba(24, 34, 66, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .title {
+      text-align: center;
+    }
+    .title h1 { font-size: 20px; color: #2b0b98; margin-bottom: 4px; }
+    .title p { font-size: 13px; color: #5a647a; }
+    .app-box {
+      background: linear-gradient(135deg, #512bd4 0%, #3b1fa8 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+    .app-box h2 { font-size: 16px; margin-bottom: 8px; }
+    .chips {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .connector {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .arrow-label {
+      background: #eef0ff;
+      color: #2b0b98;
+      border: 1px solid #c9cffc;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      direction: ltr;
+    }
+    .arrow-down {
+      font-size: 20px;
+      color: #512bd4;
+      line-height: 1;
+    }
+    .layer-box {
+      background: #f5f3ff;
+      border: 2px solid #512bd4;
+      border-radius: 14px;
+      padding: 14px 18px;
+      text-align: center;
+    }
+    .layer-box h3 { font-size: 16px; color: #2b0b98; direction: ltr; margin-bottom: 4px; }
+    .layer-box p { font-size: 13px; color: #434c63; }
+    .providers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .provider {
+      border-radius: 12px;
+      padding: 12px 10px;
+      border: 1px solid #dfe4f0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .provider.default { background: #eefbf3; border: 2px solid #198754; }
+    .provider.alt { background: #fafbfe; }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      align-self: center;
+    }
+    .default .tag { background: #198754; color: #fff; }
+    .alt .tag { background: #e2e8f0; color: #334155; }
+    .provider h4 { font-size: 14px; color: #1e2433; }
+    .pkg {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #2b0b98;
+      background: rgba(81, 43, 212, 0.08);
+      padding: 3px 6px;
+      border-radius: 6px;
+      direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <main class="diagram" data-guide-overview>
+    <header class="title" data-guide-block="header">
+      <h1>התבנית האחידה של Microsoft.Extensions.AI</h1>
+      <p>האפליקציה מדברת רק עם ממשק אחד (IChatClient) — וכל ספק AI מתחבר אליו כמתאם</p>
+    </header>
+
+    <section class="app-box" data-guide-block="app-layer">
+      <h2>אפליקציית TripPlanner AI (.NET MAUI)</h2>
+      <div class="chips">
+        <span class="chip">שאל מדריך (Ask)</span>
+        <span class="chip">זרימה (Streaming)</span>
+        <span class="chip">צ'אט + כלים (Tools)</span>
+        <span class="chip">מסלול יומי (JSON)</span>
+        <span class="chip">זיהוי מדיה (תמונה/קול/וידאו)</span>
+      </div>
+    </section>
+
+    <div class="connector">
+      <div class="arrow-down">▼</div>
+      <div class="arrow-label">IChatClient · ChatOptions · ChatMessage · DataContent</div>
+      <div class="arrow-down">▼</div>
+    </div>
+
+    <section class="layer-box" data-guide-block="abstraction">
+      <h3>Microsoft.Extensions.AI (שכבת ההפשטה האחידה)</h3>
+      <p>ממשק סטנדרטי של .NET + צינור Middleware (כמו <code>UseFunctionInvocation()</code>) — ללא תלות בספק</p>
+    </section>
+
+    <div class="connector">
+      <div class="arrow-label">.AsIChatClient(model)</div>
+      <div class="arrow-down">▼</div>
+    </div>
+
+    <section class="providers" data-guide-block="providers">
+      <article class="provider default">
+        <span class="tag">ברירת מחדל בקורס</span>
+        <h4>Google Gemini</h4>
+        <div class="pkg">Google.GenAI</div>
+      </article>
+      <article class="provider alt">
+        <span class="tag">אופציונלי</span>
+        <h4>OpenAI (GPT)</h4>
+        <div class="pkg">OpenAI + M.E.AI.OpenAI</div>
+      </article>
+      <article class="provider alt">
+        <span class="tag">אופציונלי</span>
+        <h4>Anthropic Claude</h4>
+        <div class="pkg">Anthropic</div>
+      </article>
+      <article class="provider alt">
+        <span class="tag">מקומי / חינם</span>
+        <h4>Ollama</h4>
+        <div class="pkg">OllamaSharp</div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

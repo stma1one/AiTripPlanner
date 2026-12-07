@@ -34,77 +34,207 @@
   <main data-guide-overview>
     <section class="card" data-guide-block="screen-flow">
       <h2>1. תרשים זרימת מסכים (Screen Flow Diagram)</h2>
-      <div class="diagram-visual" dir="ltr"><div class="chips-row"><strong>Screens (1):</strong> <span class="screen-chip">MainPage</span></div><div class="flow-grid"><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">MainPage</span></div></div></div>
+      <div class="diagram-visual" dir="ltr"><div class="chips-row"><strong>Screens (6):</strong> <span class="screen-chip">AskTripPage</span><span class="screen-chip">ItineraryPage</span><span class="screen-chip">LandmarkScannerPage</span><span class="screen-chip">MainPage</span><span class="screen-chip">SettingsPage</span><span class="screen-chip">TripChatPage</span></div><div class="flow-grid"><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">MainPage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">AskTripPage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">TripChatPage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">ItineraryPage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">LandmarkScannerPage</span></div><div class="flow-edge"><span class="flow-node">AppShell</span><span class="flow-arrow"><span class="flow-label">Shell Tab / Flyout</span>&#8594;</span><span class="flow-node flow-target">SettingsPage</span></div></div></div>
       <pre>flowchart TD
   AppShell([&quot;AppShell (נקודת פתיחה וניווט)&quot;])
   AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| MainPage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| AskTripPage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| TripChatPage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| ItineraryPage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| LandmarkScannerPage
+  AppShell --&gt;|&quot;Shell Tab / Flyout&quot;| SettingsPage
 </pre>
     </section>
     <section class="card" data-guide-block="uml-diagram">
       <h2>2. תרשים מחלקות (UML Class Diagram)</h2>
-      <div class="diagram-visual" dir="ltr"><div class="uml-grid"><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AppShell</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">MainPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiChatService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Reply</strong></div><div class="uml-member">+ Exception? <strong>ExceptionToThrow</strong></div><div class="uml-member">+ List~List~ChatMessage~~ <strong>Calls</strong></div><div class="uml-member">+ string? <strong>LastSystemInstruction</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>SendAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiJsonService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Json</strong></div><div class="uml-member">+ string? <strong>LastPrompt</strong></div><div class="uml-member">+ JsonNode? <strong>LastSchema</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetJsonAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiStreamingService</div></div><div class="uml-section"><div class="uml-member">+ List~string~ <strong>Chunks</strong></div><div class="uml-member">+ int? <strong>PauseAfter</strong></div><div class="uml-member">+ Exception? <strong>ExceptionToThrow</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>StreamAsync()</strong> : IAsyncEnumerable~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiTextService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Reply</strong></div><div class="uml-member">+ Exception? <strong>ExceptionToThrow</strong></div><div class="uml-member">+ List~string~ <strong>Prompts</strong></div><div class="uml-member">+ Action? <strong>DuringCall</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeApiKeyService</div></div><div class="uml-section"><div class="uml-member">+ string? <strong>Key</strong></div><div class="uml-member">+ int <strong>SaveCalls</strong></div><div class="uml-member">+ bool <strong>ThrowOnSave</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetAsync()</strong> : Task~string?~</div><div class="uml-member">+ <strong>SaveAsync()</strong> : Task</div><div class="uml-member">+ <strong>Clear()</strong> : void</div><div class="uml-member">+ <strong>HasKeyAsync()</strong> : Task~bool~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeChatClient</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Reply</strong></div><div class="uml-member">+ List~ChatMessage~ <strong>LastMessages</strong></div><div class="uml-member">+ ChatOptions? <strong>LastOptions</strong></div><div class="uml-member">+ FakeChatClient <strong>Client</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetResponseAsync()</strong> : Task~ChatResponse~</div><div class="uml-member">+ <strong>GetStreamingResponseAsync()</strong> : IAsyncEnumerable~ChatResponseUpdate~</div><div class="uml-member">+ <strong>GetService()</strong> : object?</div><div class="uml-member">+ <strong>Dispose()</strong> : void</div><div class="uml-member">+ <strong>GetChatClientAsync()</strong> : Task~IChatClient~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeChatClientFactory</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Reply</strong></div><div class="uml-member">+ List~ChatMessage~ <strong>LastMessages</strong></div><div class="uml-member">+ ChatOptions? <strong>LastOptions</strong></div><div class="uml-member">+ FakeChatClient <strong>Client</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetResponseAsync()</strong> : Task~ChatResponse~</div><div class="uml-member">+ <strong>GetStreamingResponseAsync()</strong> : IAsyncEnumerable~ChatResponseUpdate~</div><div class="uml-member">+ <strong>GetService()</strong> : object?</div><div class="uml-member">+ <strong>Dispose()</strong> : void</div><div class="uml-member">+ <strong>GetChatClientAsync()</strong> : Task~IChatClient~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">InMemorySecureStorage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetAsync()</strong> : Task~string?~</div><div class="uml-member">+ <strong>SetAsync()</strong> : Task</div><div class="uml-member">+ <strong>Remove()</strong> : bool</div><div class="uml-member">+ <strong>RemoveAll()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">SmokeTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>App_assembly_can_be_loaded_by_the_test_project()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ConfigurationTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Default_settings_are_valid()</strong> : void</div><div class="uml-member">+ <strong>Temperature_out_of_range_is_invalid()</strong> : void</div><div class="uml-member">+ <strong>Empty_model_is_invalid()</strong> : void</div><div class="uml-member">+ <strong>ConfigFactory_copies_settings_into_sdk_config()</strong> : void</div><div class="uml-member">+ <strong>ConfigFactory_can_override_system_instruction()</strong> : void</div><div class="uml-member">+ <strong>AddAiServices_registers_settings_as_singleton()</strong> : void</div><div class="uml-member">+ <strong>AddAiServices_rejects_invalid_settings()</strong> : void</div><div class="uml-member">+ <strong>Default_settings_are_valid()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ConfigurationTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Default_settings_are_valid()</strong> : void</div><div class="uml-member">+ <strong>Temperature_out_of_range_is_invalid()</strong> : void</div><div class="uml-member">+ <strong>Empty_model_is_invalid()</strong> : void</div><div class="uml-member">+ <strong>ConfigFactory_copies_settings_into_sdk_config()</strong> : void</div><div class="uml-member">+ <strong>ConfigFactory_can_override_system_instruction()</strong> : void</div><div class="uml-member">+ <strong>AddAiServices_registers_settings_as_singleton()</strong> : void</div><div class="uml-member">+ <strong>AddAiServices_rejects_invalid_settings()</strong> : void</div><div class="uml-member">+ <strong>Default_settings_are_valid()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ApiKeyTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>KeyMasker_shows_only_first_and_last_four_characters()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_hides_short_keys_completely()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_reports_missing_key()</strong> : void</div><div class="uml-member">+ <strong>LoadAsync_shows_masked_key()</strong> : Task</div><div class="uml-member">+ <strong>ClearKeyAsync_removes_key_and_updates_screen()</strong> : Task</div><div class="uml-member">+ <strong>ClearKeyCommand_exists()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_shows_only_first_and_last_four_characters()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_hides_short_keys_completely()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ApiKeyTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>KeyMasker_shows_only_first_and_last_four_characters()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_hides_short_keys_completely()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_reports_missing_key()</strong> : void</div><div class="uml-member">+ <strong>LoadAsync_shows_masked_key()</strong> : Task</div><div class="uml-member">+ <strong>ClearKeyAsync_removes_key_and_updates_screen()</strong> : Task</div><div class="uml-member">+ <strong>ClearKeyCommand_exists()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_shows_only_first_and_last_four_characters()</strong> : void</div><div class="uml-member">+ <strong>KeyMasker_hides_short_keys_completely()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ApiKeyTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>SaveAsync_stores_trimmed_key_in_secure_storage()</strong> : Task</div><div class="uml-member">+ <strong>SaveAsync_rejects_empty_key()</strong> : Task</div><div class="uml-member">+ <strong>GetAsync_prefers_secure_storage_over_environment()</strong> : Task</div><div class="uml-member">+ <strong>GetAsync_falls_back_to_environment_variable()</strong> : Task</div><div class="uml-member">+ <strong>Clear_removes_key()</strong> : Task</div><div class="uml-member">+ <strong>SettingsViewModel_saves_key_and_clears_the_entry()</strong> : Task</div><div class="uml-member">+ <strong>SettingsViewModel_cannot_save_empty_key()</strong> : void</div><div class="uml-member">+ <strong>SettingsViewModel_shows_error_when_saving_fails()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ApiKeyTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>SaveAsync_stores_trimmed_key_in_secure_storage()</strong> : Task</div><div class="uml-member">+ <strong>SaveAsync_rejects_empty_key()</strong> : Task</div><div class="uml-member">+ <strong>GetAsync_prefers_secure_storage_over_environment()</strong> : Task</div><div class="uml-member">+ <strong>GetAsync_falls_back_to_environment_variable()</strong> : Task</div><div class="uml-member">+ <strong>Clear_removes_key()</strong> : Task</div><div class="uml-member">+ <strong>SettingsViewModel_saves_key_and_clears_the_entry()</strong> : Task</div><div class="uml-member">+ <strong>SettingsViewModel_cannot_save_empty_key()</strong> : void</div><div class="uml-member">+ <strong>SettingsViewModel_shows_error_when_saving_fails()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync_puts_the_answer_on_screen()</strong> : Task</div><div class="uml-member">+ <strong>IsLoading_is_true_only_while_waiting()</strong> : Task</div><div class="uml-member">+ <strong>Cannot_ask_empty_question()</strong> : void</div><div class="uml-member">+ <strong>Missing_key_shows_friendly_error()</strong> : Task</div><div class="uml-member">+ <strong>ClientFactory_throws_when_there_is_no_key()</strong> : Task</div><div class="uml-member">+ <strong>ClientFactory_reuses_client_for_same_key()</strong> : Task</div><div class="uml-member">+ <strong>AskAsync_puts_the_answer_on_screen()</strong> : void</div><div class="uml-member">+ <strong>IsLoading_is_true_only_while_waiting()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync_puts_the_answer_on_screen()</strong> : Task</div><div class="uml-member">+ <strong>IsLoading_is_true_only_while_waiting()</strong> : Task</div><div class="uml-member">+ <strong>Cannot_ask_empty_question()</strong> : void</div><div class="uml-member">+ <strong>Missing_key_shows_friendly_error()</strong> : Task</div><div class="uml-member">+ <strong>ClientFactory_throws_when_there_is_no_key()</strong> : Task</div><div class="uml-member">+ <strong>ClientFactory_reuses_client_for_same_key()</strong> : Task</div><div class="uml-member">+ <strong>AskAsync_puts_the_answer_on_screen()</strong> : void</div><div class="uml-member">+ <strong>IsLoading_is_true_only_while_waiting()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">TranslatorTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Default_target_language_is_English()</strong> : void</div><div class="uml-member">+ <strong>TranslateAsync_sends_text_and_language_in_the_prompt()</strong> : Task</div><div class="uml-member">+ <strong>Empty_text_is_not_sent()</strong> : Task</div><div class="uml-member">+ <strong>Errors_are_shown_with_AiErrors()</strong> : Task</div><div class="uml-member">+ <strong>Default_target_language_is_English()</strong> : void</div><div class="uml-member">+ <strong>TranslateAsync_sends_text_and_language_in_the_prompt()</strong> : void</div><div class="uml-member">+ <strong>Empty_text_is_not_sent()</strong> : void</div><div class="uml-member">+ <strong>Errors_are_shown_with_AiErrors()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">TranslatorTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Default_target_language_is_English()</strong> : void</div><div class="uml-member">+ <strong>TranslateAsync_sends_text_and_language_in_the_prompt()</strong> : Task</div><div class="uml-member">+ <strong>Empty_text_is_not_sent()</strong> : Task</div><div class="uml-member">+ <strong>Errors_are_shown_with_AiErrors()</strong> : Task</div><div class="uml-member">+ <strong>Default_target_language_is_English()</strong> : void</div><div class="uml-member">+ <strong>TranslateAsync_sends_text_and_language_in_the_prompt()</strong> : void</div><div class="uml-member">+ <strong>Empty_text_is_not_sent()</strong> : void</div><div class="uml-member">+ <strong>Errors_are_shown_with_AiErrors()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ChatTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Mapper_uses_gemini_roles()</strong> : void</div><div class="uml-member">+ <strong>Mapper_keeps_only_the_last_messages()</strong> : void</div><div class="uml-member">+ <strong>Mapper_skips_empty_messages()</strong> : void</div><div class="uml-member">+ <strong>SendAsync_adds_user_and_model_messages()</strong> : Task</div><div class="uml-member">+ <strong>Whole_history_is_sent_every_time()</strong> : Task</div><div class="uml-member">+ <strong>Error_keeps_user_message_and_shows_error()</strong> : Task</div><div class="uml-member">+ <strong>Clear_empties_the_conversation()</strong> : Task</div><div class="uml-member">+ <strong>Mapper_uses_gemini_roles()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ChatTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Mapper_uses_gemini_roles()</strong> : void</div><div class="uml-member">+ <strong>Mapper_keeps_only_the_last_messages()</strong> : void</div><div class="uml-member">+ <strong>Mapper_skips_empty_messages()</strong> : void</div><div class="uml-member">+ <strong>SendAsync_adds_user_and_model_messages()</strong> : Task</div><div class="uml-member">+ <strong>Whole_history_is_sent_every_time()</strong> : Task</div><div class="uml-member">+ <strong>Error_keeps_user_message_and_shows_error()</strong> : Task</div><div class="uml-member">+ <strong>Clear_empties_the_conversation()</strong> : Task</div><div class="uml-member">+ <strong>Mapper_uses_gemini_roles()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">PersonaTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Catalog_has_at_least_three_personas_with_unique_names()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_starts_with_first_persona_selected()</strong> : void</div><div class="uml-member">+ <strong>Selected_persona_instruction_is_sent()</strong> : Task</div><div class="uml-member">+ <strong>Changing_persona_clears_the_conversation()</strong> : Task</div><div class="uml-member">+ <strong>Catalog_has_at_least_three_personas_with_unique_names()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_starts_with_first_persona_selected()</strong> : void</div><div class="uml-member">+ <strong>Selected_persona_instruction_is_sent()</strong> : void</div><div class="uml-member">+ <strong>Changing_persona_clears_the_conversation()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">PersonaTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Catalog_has_at_least_three_personas_with_unique_names()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_starts_with_first_persona_selected()</strong> : void</div><div class="uml-member">+ <strong>Selected_persona_instruction_is_sent()</strong> : Task</div><div class="uml-member">+ <strong>Changing_persona_clears_the_conversation()</strong> : Task</div><div class="uml-member">+ <strong>Catalog_has_at_least_three_personas_with_unique_names()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_starts_with_first_persona_selected()</strong> : void</div><div class="uml-member">+ <strong>Selected_persona_instruction_is_sent()</strong> : void</div><div class="uml-member">+ <strong>Changing_persona_clears_the_conversation()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">StreamingTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>WordCount_counts_words_in_answer()</strong> : Task</div><div class="uml-member">+ <strong>WordCount_raises_PropertyChanged_while_streaming()</strong> : Task</div><div class="uml-member">+ <strong>ClearCommand_resets_the_screen()</strong> : Task</div><div class="uml-member">+ <strong>WordCount_counts_words_in_answer()</strong> : void</div><div class="uml-member">+ <strong>WordCount_raises_PropertyChanged_while_streaming()</strong> : void</div><div class="uml-member">+ <strong>ClearCommand_resets_the_screen()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">StreamingTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>WordCount_counts_words_in_answer()</strong> : Task</div><div class="uml-member">+ <strong>WordCount_raises_PropertyChanged_while_streaming()</strong> : Task</div><div class="uml-member">+ <strong>ClearCommand_resets_the_screen()</strong> : Task</div><div class="uml-member">+ <strong>WordCount_counts_words_in_answer()</strong> : void</div><div class="uml-member">+ <strong>WordCount_raises_PropertyChanged_while_streaming()</strong> : void</div><div class="uml-member">+ <strong>ClearCommand_resets_the_screen()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">StreamingTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Chunks_are_joined_into_the_answer()</strong> : Task</div><div class="uml-member">+ <strong>Answer_changes_after_every_chunk()</strong> : Task</div><div class="uml-member">+ <strong>Stop_cancels_the_stream()</strong> : Task</div><div class="uml-member">+ <strong>Stop_is_disabled_when_not_streaming()</strong> : void</div><div class="uml-member">+ <strong>Errors_are_shown()</strong> : Task</div><div class="uml-member">+ <strong>Chunks_are_joined_into_the_answer()</strong> : void</div><div class="uml-member">+ <strong>Answer_changes_after_every_chunk()</strong> : void</div><div class="uml-member">+ <strong>Stop_cancels_the_stream()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">StreamingTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Chunks_are_joined_into_the_answer()</strong> : Task</div><div class="uml-member">+ <strong>Answer_changes_after_every_chunk()</strong> : Task</div><div class="uml-member">+ <strong>Stop_cancels_the_stream()</strong> : Task</div><div class="uml-member">+ <strong>Stop_is_disabled_when_not_streaming()</strong> : void</div><div class="uml-member">+ <strong>Errors_are_shown()</strong> : Task</div><div class="uml-member">+ <strong>Chunks_are_joined_into_the_answer()</strong> : void</div><div class="uml-member">+ <strong>Answer_changes_after_every_chunk()</strong> : void</div><div class="uml-member">+ <strong>Stop_cancels_the_stream()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FlashcardsTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Parser_reads_cards()</strong> : void</div><div class="uml-member">+ <strong>Parser_rejects_bad_json()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_term_and_definition()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_creates_cards_from_topic()</strong> : Task</div><div class="uml-member">+ <strong>Parser_reads_cards()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_term_and_definition()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_creates_cards_from_topic()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FlashcardsTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Parser_reads_cards()</strong> : void</div><div class="uml-member">+ <strong>Parser_rejects_bad_json()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_term_and_definition()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_creates_cards_from_topic()</strong> : Task</div><div class="uml-member">+ <strong>Parser_reads_cards()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_term_and_definition()</strong> : void</div><div class="uml-member">+ <strong>ViewModel_creates_cards_from_topic()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">QuizTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Parser_reads_valid_json()</strong> : void</div><div class="uml-member">+ <strong>Parser_rejects_bad_answers()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_all_fields()</strong> : void</div><div class="uml-member">+ <strong>QuizService_sends_topic_and_schema()</strong> : Task</div><div class="uml-member">+ <strong>ViewModel_fills_questions()</strong> : Task</div><div class="uml-member">+ <strong>ViewModel_shows_error_for_invalid_json()</strong> : Task</div><div class="uml-member">+ <strong>Parser_reads_valid_json()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_all_fields()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">QuizTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Parser_reads_valid_json()</strong> : void</div><div class="uml-member">+ <strong>Parser_rejects_bad_answers()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_all_fields()</strong> : void</div><div class="uml-member">+ <strong>QuizService_sends_topic_and_schema()</strong> : Task</div><div class="uml-member">+ <strong>ViewModel_fills_questions()</strong> : Task</div><div class="uml-member">+ <strong>ViewModel_shows_error_for_invalid_json()</strong> : Task</div><div class="uml-member">+ <strong>Parser_reads_valid_json()</strong> : void</div><div class="uml-member">+ <strong>Schema_requires_all_fields()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ChatClientTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync_returns_the_chat_client_answer()</strong> : Task</div><div class="uml-member">+ <strong>Options_come_from_settings()</strong> : void</div><div class="uml-member">+ <strong>Chat_history_is_mapped_to_user_and_assistant()</strong> : Task</div><div class="uml-member">+ <strong>Streaming_returns_updates()</strong> : Task</div><div class="uml-member">+ <strong>Tools_are_passed_to_the_model()</strong> : void</div><div class="uml-member">+ <strong>Lesson_times_tool_calculates_times()</strong> : void</div><div class="uml-member">+ <strong>Provider_setting_chooses_the_implementation()</strong> : void</div><div class="uml-member">+ <strong>One_instance_serves_all_three_interfaces()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ChatClientTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync_returns_the_chat_client_answer()</strong> : Task</div><div class="uml-member">+ <strong>Options_come_from_settings()</strong> : void</div><div class="uml-member">+ <strong>Chat_history_is_mapped_to_user_and_assistant()</strong> : Task</div><div class="uml-member">+ <strong>Streaming_returns_updates()</strong> : Task</div><div class="uml-member">+ <strong>Tools_are_passed_to_the_model()</strong> : void</div><div class="uml-member">+ <strong>Lesson_times_tool_calculates_times()</strong> : void</div><div class="uml-member">+ <strong>Provider_setting_chooses_the_implementation()</strong> : void</div><div class="uml-member">+ <strong>One_instance_serves_all_three_interfaces()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ToolTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>CalculateAverage_returns_average()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_rejects_invalid_grades()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_has_a_description_for_the_model()</strong> : void</div><div class="uml-member">+ <strong>Tool_is_registered_in_DI()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_returns_average()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_rejects_invalid_grades()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_has_a_description_for_the_model()</strong> : void</div><div class="uml-member">+ <strong>Tool_is_registered_in_DI()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ToolTaskTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>CalculateAverage_returns_average()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_rejects_invalid_grades()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_has_a_description_for_the_model()</strong> : void</div><div class="uml-member">+ <strong>Tool_is_registered_in_DI()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_returns_average()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_rejects_invalid_grades()</strong> : void</div><div class="uml-member">+ <strong>CalculateAverage_has_a_description_for_the_model()</strong> : void</div><div class="uml-member">+ <strong>Tool_is_registered_in_DI()</strong> : void</div></div></div></div><div class="uml-relations"><strong>Relationships &amp; DI Wiring:</strong> <span class="rel-badge">AppShell &#9651;&#8212; inherits/implements <strong>Shell</strong></span><span class="rel-badge">MainPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">FakeAiChatService &#9651;&#8212; inherits/implements <strong>IAiChatService</strong></span><span class="rel-badge">FakeAiJsonService &#9651;&#8212; inherits/implements <strong>IAiJsonService</strong></span><span class="rel-badge">FakeAiStreamingService &#9651;&#8212; inherits/implements <strong>IAiStreamingService</strong></span><span class="rel-badge">FakeAiTextService &#9651;&#8212; inherits/implements <strong>IAiTextService</strong></span><span class="rel-badge">FakeApiKeyService &#9651;&#8212; inherits/implements <strong>IApiKeyService</strong></span><span class="rel-badge">FakeChatClient &#9651;&#8212; inherits/implements <strong>IChatClient</strong></span><span class="rel-badge">FakeChatClientFactory &#9651;&#8212; inherits/implements <strong>IChatClientFactory</strong></span><span class="rel-badge">InMemorySecureStorage &#9651;&#8212; inherits/implements <strong>ISecureStorage</strong></span></div></div>
+      <div class="diagram-visual" dir="ltr"><div class="uml-grid"><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AppShell</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AiServiceCollectionExtensions</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AddAiServices()</strong> : IServiceCollection</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AiSettings</div></div><div class="uml-section"><div class="uml-member">+ AiProvider <strong>Provider</strong></div><div class="uml-member">+ string <strong>Model</strong></div><div class="uml-member">+ double <strong>Temperature</strong></div><div class="uml-member">+ int <strong>MaxOutputTokens</strong></div><div class="uml-member">+ string <strong>SystemInstruction</strong></div><div class="uml-member">+ int <strong>MaxHistoryMessages</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>Validate()</strong> : string?</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ChatOptionsFactory</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Create()</strong> : ChatOptions</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AiErrors</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ToFriendlyMessage()</strong> : string</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ChatClientMessageMapper</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ToChatMessages()</strong> : List~AiChatMessage~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ItineraryParser</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Parse()</strong> : TripItinerary</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ItinerarySchema</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>Create()</strong> : JsonElement</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">MissingApiKeyException</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">MainPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Models</span><div class="uml-title">ChatMessage</div></div><div class="uml-section"><div class="uml-member">+ MessageRole <strong>Role</strong></div><div class="uml-member">+ DateTime <strong>Timestamp</strong></div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Models</span><div class="uml-title">ItineraryActivity</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Time</strong></div><div class="uml-member">+ string <strong>Place</strong></div><div class="uml-member">+ string <strong>Description</strong></div><div class="uml-member">+ double <strong>EstimatedCostUsd</strong></div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Models</span><div class="uml-title">MediaAttachment</div></div><div class="uml-section"><div class="uml-member">+ string <strong>FileName</strong></div><div class="uml-member">+ string <strong>MimeType</strong></div><div class="uml-member">+ byte[] <strong>Bytes</strong></div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Models</span><div class="uml-title">TripItinerary</div></div><div class="uml-section"><div class="uml-member">+ string <strong>Destination</strong></div><div class="uml-member">+ List~ItineraryActivity~ <strong>Activities</strong></div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">ApiKeyService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetAsync()</strong> : Task~string?~</div><div class="uml-member">+ <strong>SaveAsync()</strong> : Task</div><div class="uml-member">+ <strong>Clear()</strong> : void</div><div class="uml-member">+ <strong>HasKeyAsync()</strong> : Task~bool~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">ChatClientChatService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>SendAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">ChatClientJsonService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetJsonAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">ChatClientMediaService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AnalyzeMediaAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">ChatClientTextService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync()</strong> : Task~string~</div><div class="uml-member">+ <strong>StreamAsync()</strong> : IAsyncEnumerable~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">GeminiChatClientFactory</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetChatClientAsync()</strong> : Task~IChatClient~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IAiChatService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IAiJsonService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IAiMediaService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IAiTextService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IApiKeyService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IChatClientFactory</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">&lt;&lt;interface&gt;&gt; IMediaPickerService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">MauiMediaPickerService</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>PickPhotoAsync()</strong> : Task~MediaAttachment?~</div><div class="uml-member">+ <strong>PickAudioOrVideoAsync()</strong> : Task~MediaAttachment?~</div><div class="uml-member">+ <strong>GuessMimeType()</strong> : string</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Services</span><div class="uml-title">TravelTools</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ConvertToShekels()</strong> : string</div><div class="uml-member">+ <strong>CalculateTripBudget()</strong> : double</div><div class="uml-member">+ <strong>GetCurrentLocalTime()</strong> : string</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">AskTripViewModel</div></div><div class="uml-section"><div class="uml-member">+ ICommand <strong>AskCommand</strong></div><div class="uml-member">+ ICommand <strong>StreamCommand</strong></div><div class="uml-member">+ ICommand <strong>StopCommand</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync()</strong> : Task</div><div class="uml-member">+ <strong>StreamAsync()</strong> : Task</div><div class="uml-member">+ <strong>Stop()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">BaseViewModel</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">ItineraryViewModel</div></div><div class="uml-section"><div class="uml-member">+ ObservableCollection~ItineraryActivity~ <strong>Activities</strong></div><div class="uml-member">+ ICommand <strong>GenerateCommand</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GenerateAsync()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">LandmarkScannerViewModel</div></div><div class="uml-section"><div class="uml-member">+ ICommand <strong>PickPhotoCommand</strong></div><div class="uml-member">+ ICommand <strong>PickAudioVideoCommand</strong></div><div class="uml-member">+ ICommand <strong>AnalyzeCommand</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>PickPhotoAsync()</strong> : Task</div><div class="uml-member">+ <strong>PickAudioOrVideoAsync()</strong> : Task</div><div class="uml-member">+ <strong>AnalyzeAsync()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">SettingsViewModel</div></div><div class="uml-section"><div class="uml-member">+ ICommand <strong>SaveCommand</strong></div><div class="uml-member">+ ICommand <strong>ClearCommand</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>LoadAsync()</strong> : Task</div><div class="uml-member">+ <strong>SaveAsync()</strong> : Task</div><div class="uml-member">+ <strong>ClearKey()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">ViewModels</span><div class="uml-title">TripChatViewModel</div></div><div class="uml-section"><div class="uml-member">+ ObservableCollection~ChatMessage~ <strong>Messages</strong></div><div class="uml-member">+ ICommand <strong>SendCommand</strong></div><div class="uml-member">+ ICommand <strong>ClearCommand</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>SendAsync()</strong> : Task</div><div class="uml-member">+ <strong>Clear()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">AskTripPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">ItineraryPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">LandmarkScannerPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">SettingsPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Views</span><div class="uml-title">TripChatPage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-empty">(no public methods)</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiChatService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>NextReply</strong></div><div class="uml-member">+ List~IReadOnlyList~ChatMessage~~ <strong>SentHistories</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>SendAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiJsonService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>NextJson</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetJsonAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiMediaService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>NextAnalysis</strong></div><div class="uml-member">+ MediaAttachment? <strong>LastMedia</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>AnalyzeMediaAsync()</strong> : Task~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeAiTextService</div></div><div class="uml-section"><div class="uml-member">+ string <strong>NextResponse</strong></div><div class="uml-member">+ List~string~ <strong>StreamChunks</strong></div><div class="uml-member">+ Exception? <strong>ExceptionToThrow</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>AskAsync()</strong> : Task~string~</div><div class="uml-member">+ <strong>StreamAsync()</strong> : IAsyncEnumerable~string~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeApiKeyService</div></div><div class="uml-section"><div class="uml-member">+ string? <strong>Key</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>GetAsync()</strong> : Task~string?~</div><div class="uml-member">+ <strong>SaveAsync()</strong> : Task</div><div class="uml-member">+ <strong>Clear()</strong> : void</div><div class="uml-member">+ <strong>HasKeyAsync()</strong> : Task~bool~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">FakeMediaPickerService</div></div><div class="uml-section"><div class="uml-member">+ MediaAttachment? <strong>PhotoToReturn</strong></div><div class="uml-member">+ MediaAttachment? <strong>AudioVideoToReturn</strong></div></div><div class="uml-section"><div class="uml-member">+ <strong>PickPhotoAsync()</strong> : Task~MediaAttachment?~</div><div class="uml-member">+ <strong>PickAudioOrVideoAsync()</strong> : Task~MediaAttachment?~</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">InMemorySecureStorage</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetAsync()</strong> : Task~string?~</div><div class="uml-member">+ <strong>SetAsync()</strong> : Task</div><div class="uml-member">+ <strong>Remove()</strong> : bool</div><div class="uml-member">+ <strong>RemoveAll()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">SmokeTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>App_assembly_can_be_loaded_by_the_test_project()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ConfigurationTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>DefaultSettings_WhenCreated_AreValid()</strong> : void</div><div class="uml-member">+ <strong>Validate_WhenTemperatureOutOfRange_ReturnsError()</strong> : void</div><div class="uml-member">+ <strong>ChatOptionsFactory_CopiesSettingsIntoChatOptions()</strong> : void</div><div class="uml-member">+ <strong>ChatOptionsFactory_WhenOverrideProvided_OverridesSystemInstruction()</strong> : void</div><div class="uml-member">+ <strong>AddAiServices_RegistersSettingsAsSingleton()</strong> : void</div><div class="uml-member">+ <strong>AddAiServices_WhenSettingsInvalid_ThrowsInvalidOperationException()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ApiKeyTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>SaveAndGetAsync_TrimsAndReturnsStoredKey()</strong> : Task</div><div class="uml-member">+ <strong>GetAsync_WhenStorageEmpty_FallsBackToEnvironmentVariable()</strong> : Task</div><div class="uml-member">+ <strong>SaveAsync_WhenKeyEmpty_ThrowsArgumentException()</strong> : Task</div><div class="uml-member">+ <strong>SettingsViewModel_WhenInputEmpty_CannotExecuteSave()</strong> : void</div><div class="uml-member">+ <strong>SettingsViewModel_SaveAsync_SavesKeyAndClearsInput()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">AskTripTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GeminiChatClientFactory_WhenNoApiKey_ThrowsMissingApiKeyException()</strong> : Task</div><div class="uml-member">+ <strong>AskTripViewModel_WhenPromptEmpty_CannotSubmit()</strong> : void</div><div class="uml-member">+ <strong>AskAsync_WhenServiceSucceeds_SetsAnswerAndClearsLoading()</strong> : Task</div><div class="uml-member">+ <strong>StreamAsync_JoinsChunksAndCountsThem()</strong> : Task</div><div class="uml-member">+ <strong>AskAsync_WhenMissingKeyThrown_ShowsFriendlyHebrewError()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">TripChatAndToolsTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ChatClientMessageMapper_MapsRolesAndRespectsMaxMessages()</strong> : void</div><div class="uml-member">+ <strong>TravelTools_ConvertToShekels_CalculatesExpectedIls()</strong> : void</div><div class="uml-member">+ <strong>TravelTools_CalculateTripBudget_ComputesTotal()</strong> : void</div><div class="uml-member">+ <strong>TripChatViewModel_SendAsync_AddsUserAndModelMessages()</strong> : Task</div><div class="uml-member">+ <strong>TripChatViewModel_Clear_EmptiesMessages()</strong> : void</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ItineraryTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>ItineraryParser_WithValidJson_ReturnsStructuredActivities()</strong> : void</div><div class="uml-member">+ <strong>ItineraryParser_WithInvalidJson_ThrowsFormatException()</strong> : void</div><div class="uml-member">+ <strong>ItineraryViewModel_GenerateAsync_PopulatesActivities()</strong> : Task</div><div class="uml-member">+ <strong>ItineraryViewModel_WhenJsonBroken_ShowsFriendlyError()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">MediaAnalyzerTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GuessMimeType_MapsCommonExtensionsCorrectly()</strong> : void</div><div class="uml-member">+ <strong>LandmarkScannerViewModel_WithoutMedia_CannotAnalyze()</strong> : void</div><div class="uml-member">+ <strong>LandmarkScannerViewModel_PickAndAnalyze_ReturnsAnalysisResult()</strong> : Task</div></div></div><div class="uml-class-box"><div class="uml-header"><span class="uml-layer">Other</span><div class="uml-title">ProviderSwitchingTests</div></div><div class="uml-section"><div class="uml-empty">(no public properties)</div></div><div class="uml-section"><div class="uml-member">+ <strong>GetChatClientAsync()</strong> : Task~IChatClient~</div><div class="uml-member">+ <strong>AiSettings_DefaultProvider_IsGemini()</strong> : void</div><div class="uml-member">+ <strong>DI_AllowsSwappingChatClientFactory_WithoutChangingServices()</strong> : void</div></div></div></div><div class="uml-relations"><strong>Relationships &amp; DI Wiring:</strong> <span class="rel-badge">AppShell &#9651;&#8212; inherits/implements <strong>Shell</strong></span><span class="rel-badge">MissingApiKeyException &#9651;&#8212; inherits/implements <strong>Exception</strong></span><span class="rel-badge">MainPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">ChatMessage &#9651;&#8212; inherits/implements <strong>INotifyPropertyChanged</strong></span><span class="rel-badge">ChatMessage &#8230;&gt; injects (DI) <strong>MessageRole</strong></span><span class="rel-badge">ChatMessage &#8230;&gt; injects (DI) <strong>string</strong></span><span class="rel-badge">MediaAttachment &#8230;&gt; injects (DI) <strong>string</strong></span><span class="rel-badge">MediaAttachment &#8230;&gt; injects (DI) <strong>byte[]</strong></span><span class="rel-badge">ApiKeyService &#9651;&#8212; inherits/implements <strong>IApiKeyService</strong></span><span class="rel-badge">ApiKeyService &#8230;&gt; injects (DI) <strong>ISecureStorage</strong></span><span class="rel-badge">ChatClientChatService &#9651;&#8212; inherits/implements <strong>IAiChatService</strong></span><span class="rel-badge">ChatClientChatService &#8230;&gt; injects (DI) <strong>IChatClientFactory</strong></span><span class="rel-badge">ChatClientChatService &#8230;&gt; injects (DI) <strong>AiSettings</strong></span><span class="rel-badge">ChatClientChatService &#8230;&gt; injects (DI) <strong>IEnumerable&lt;AITool&gt;</strong></span><span class="rel-badge">ChatClientJsonService &#9651;&#8212; inherits/implements <strong>IAiJsonService</strong></span><span class="rel-badge">ChatClientJsonService &#8230;&gt; injects (DI) <strong>IChatClientFactory</strong></span><span class="rel-badge">ChatClientJsonService &#8230;&gt; injects (DI) <strong>AiSettings</strong></span><span class="rel-badge">ChatClientMediaService &#9651;&#8212; inherits/implements <strong>IAiMediaService</strong></span><span class="rel-badge">ChatClientMediaService &#8230;&gt; injects (DI) <strong>IChatClientFactory</strong></span><span class="rel-badge">ChatClientMediaService &#8230;&gt; injects (DI) <strong>AiSettings</strong></span><span class="rel-badge">ChatClientTextService &#9651;&#8212; inherits/implements <strong>IAiTextService</strong></span><span class="rel-badge">ChatClientTextService &#8230;&gt; injects (DI) <strong>IChatClientFactory</strong></span><span class="rel-badge">ChatClientTextService &#8230;&gt; injects (DI) <strong>AiSettings</strong></span><span class="rel-badge">GeminiChatClientFactory &#9651;&#8212; inherits/implements <strong>IChatClientFactory</strong></span><span class="rel-badge">GeminiChatClientFactory &#8230;&gt; injects (DI) <strong>IApiKeyService</strong></span><span class="rel-badge">GeminiChatClientFactory &#8230;&gt; injects (DI) <strong>AiSettings</strong></span><span class="rel-badge">MauiMediaPickerService &#9651;&#8212; inherits/implements <strong>IMediaPickerService</strong></span><span class="rel-badge">AskTripViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">AskTripViewModel &#8230;&gt; injects (DI) <strong>IAiTextService</strong></span><span class="rel-badge">BaseViewModel &#9651;&#8212; inherits/implements <strong>INotifyPropertyChanged</strong></span><span class="rel-badge">ItineraryViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">ItineraryViewModel &#8230;&gt; injects (DI) <strong>IAiJsonService</strong></span><span class="rel-badge">LandmarkScannerViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">LandmarkScannerViewModel &#8230;&gt; injects (DI) <strong>IAiMediaService</strong></span><span class="rel-badge">LandmarkScannerViewModel &#8230;&gt; injects (DI) <strong>IMediaPickerService</strong></span><span class="rel-badge">SettingsViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">SettingsViewModel &#8230;&gt; injects (DI) <strong>IApiKeyService</strong></span><span class="rel-badge">TripChatViewModel &#9651;&#8212; inherits/implements <strong>BaseViewModel</strong></span><span class="rel-badge">TripChatViewModel &#8230;&gt; injects (DI) <strong>IAiChatService</strong></span><span class="rel-badge">AskTripPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">AskTripPage &#8230;&gt; injects (DI) <strong>AskTripViewModel</strong></span><span class="rel-badge">ItineraryPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">ItineraryPage &#8230;&gt; injects (DI) <strong>ItineraryViewModel</strong></span><span class="rel-badge">LandmarkScannerPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">LandmarkScannerPage &#8230;&gt; injects (DI) <strong>LandmarkScannerViewModel</strong></span><span class="rel-badge">SettingsPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">SettingsPage &#8230;&gt; injects (DI) <strong>SettingsViewModel</strong></span><span class="rel-badge">TripChatPage &#9651;&#8212; inherits/implements <strong>ContentPage</strong></span><span class="rel-badge">TripChatPage &#8230;&gt; injects (DI) <strong>TripChatViewModel</strong></span><span class="rel-badge">FakeAiChatService &#9651;&#8212; inherits/implements <strong>IAiChatService</strong></span><span class="rel-badge">FakeAiJsonService &#9651;&#8212; inherits/implements <strong>IAiJsonService</strong></span><span class="rel-badge">FakeAiMediaService &#9651;&#8212; inherits/implements <strong>IAiMediaService</strong></span><span class="rel-badge">FakeAiTextService &#9651;&#8212; inherits/implements <strong>IAiTextService</strong></span><span class="rel-badge">FakeApiKeyService &#9651;&#8212; inherits/implements <strong>IApiKeyService</strong></span><span class="rel-badge">FakeMediaPickerService &#9651;&#8212; inherits/implements <strong>IMediaPickerService</strong></span><span class="rel-badge">InMemorySecureStorage &#9651;&#8212; inherits/implements <strong>ISecureStorage</strong></span></div></div>
       <pre>classDiagram
   direction TB
   class AppShell {
   }
+  class AiServiceCollectionExtensions {
+    +AddAiServices() IServiceCollection
+  }
+  class AiSettings {
+    +AiProvider Provider
+    +string Model
+    +double Temperature
+    +int MaxOutputTokens
+    +string SystemInstruction
+    +int MaxHistoryMessages
+    +Validate() string?
+  }
+  class ChatOptionsFactory {
+    +Create() ChatOptions
+  }
+  class AiErrors {
+    +ToFriendlyMessage() string
+  }
+  class ChatClientMessageMapper {
+    +ToChatMessages() List~AiChatMessage~
+  }
+  class ItineraryParser {
+    +Parse() TripItinerary
+  }
+  class ItinerarySchema {
+    +Create() JsonElement
+  }
+  class MissingApiKeyException {
+  }
   class MainPage {
   }
-  class FakeAiChatService {
-    +string Reply
-    +Exception? ExceptionToThrow
-    +List~List~ChatMessage~~ Calls
-    +string? LastSystemInstruction
-    +SendAsync() Task~string~
+  class ChatMessage {
+    +MessageRole Role
+    +DateTime Timestamp
   }
-  class FakeAiJsonService {
-    +string Json
-    +string? LastPrompt
-    +JsonNode? LastSchema
-    +GetJsonAsync() Task~string~
+  class ItineraryActivity {
+    +string Time
+    +string Place
+    +string Description
+    +double EstimatedCostUsd
   }
-  class FakeAiStreamingService {
-    +List~string~ Chunks
-    +int? PauseAfter
-    +Exception? ExceptionToThrow
-    +StreamAsync() IAsyncEnumerable~string~
+  class MediaAttachment {
+    +string FileName
+    +string MimeType
+    +byte[] Bytes
   }
-  class FakeAiTextService {
-    +string Reply
-    +Exception? ExceptionToThrow
-    +List~string~ Prompts
-    +Action? DuringCall
-    +AskAsync() Task~string~
+  class TripItinerary {
+    +string Destination
+    +List~ItineraryActivity~ Activities
   }
-  class FakeApiKeyService {
-    +string? Key
-    +int SaveCalls
-    +bool ThrowOnSave
+  class ApiKeyService {
     +GetAsync() Task~string?~
     +SaveAsync() Task
     +Clear() void
     +HasKeyAsync() Task~bool~
   }
-  class FakeChatClient {
-    +string Reply
-    +List~ChatMessage~ LastMessages
-    +ChatOptions? LastOptions
-    +FakeChatClient Client
-    +GetResponseAsync() Task~ChatResponse~
-    +GetStreamingResponseAsync() IAsyncEnumerable~ChatResponseUpdate~
-    +GetService() object?
-    +Dispose() void
+  class ChatClientChatService {
+    +SendAsync() Task~string~
+  }
+  class ChatClientJsonService {
+    +GetJsonAsync() Task~string~
+  }
+  class ChatClientMediaService {
+    +AnalyzeMediaAsync() Task~string~
+  }
+  class ChatClientTextService {
+    +AskAsync() Task~string~
+    +StreamAsync() IAsyncEnumerable~string~
+  }
+  class GeminiChatClientFactory {
     +GetChatClientAsync() Task~IChatClient~
   }
-  class FakeChatClientFactory {
-    +string Reply
-    +List~ChatMessage~ LastMessages
-    +ChatOptions? LastOptions
-    +FakeChatClient Client
-    +GetResponseAsync() Task~ChatResponse~
-    +GetStreamingResponseAsync() IAsyncEnumerable~ChatResponseUpdate~
-    +GetService() object?
-    +Dispose() void
-    +GetChatClientAsync() Task~IChatClient~
+  class IAiChatService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IAiJsonService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IAiMediaService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IAiTextService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IApiKeyService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IChatClientFactory {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class IMediaPickerService {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class MauiMediaPickerService {
+    +PickPhotoAsync() Task~MediaAttachment?~
+    +PickAudioOrVideoAsync() Task~MediaAttachment?~
+    +GuessMimeType() string
+  }
+  class TravelTools {
+    +ConvertToShekels() string
+    +CalculateTripBudget() double
+    +GetCurrentLocalTime() string
+  }
+  class AskTripViewModel {
+    +ICommand AskCommand
+    +ICommand StreamCommand
+    +ICommand StopCommand
+    +AskAsync() Task
+    +StreamAsync() Task
+    +Stop() void
+  }
+  class BaseViewModel {
+  }
+  class ItineraryViewModel {
+    +ObservableCollection~ItineraryActivity~ Activities
+    +ICommand GenerateCommand
+    +GenerateAsync() Task
+  }
+  class LandmarkScannerViewModel {
+    +ICommand PickPhotoCommand
+    +ICommand PickAudioVideoCommand
+    +ICommand AnalyzeCommand
+    +PickPhotoAsync() Task
+    +PickAudioOrVideoAsync() Task
+    +AnalyzeAsync() Task
+  }
+  class SettingsViewModel {
+    +ICommand SaveCommand
+    +ICommand ClearCommand
+    +LoadAsync() Task
+    +SaveAsync() Task
+    +ClearKey() void
+  }
+  class TripChatViewModel {
+    +ObservableCollection~ChatMessage~ Messages
+    +ICommand SendCommand
+    +ICommand ClearCommand
+    +SendAsync() Task
+    +Clear() void
+  }
+  class AskTripPage {
+  }
+  class ItineraryPage {
+  }
+  class LandmarkScannerPage {
+  }
+  class SettingsPage {
+  }
+  class TripChatPage {
+  }
+  class FakeAiChatService {
+    +string NextReply
+    +List~IReadOnlyList~ChatMessage~~ SentHistories
+    +SendAsync() Task~string~
+  }
+  class FakeAiJsonService {
+    +string NextJson
+    +GetJsonAsync() Task~string~
+  }
+  class FakeAiMediaService {
+    +string NextAnalysis
+    +MediaAttachment? LastMedia
+    +AnalyzeMediaAsync() Task~string~
+  }
+  class FakeAiTextService {
+    +string NextResponse
+    +List~string~ StreamChunks
+    +Exception? ExceptionToThrow
+    +AskAsync() Task~string~
+    +StreamAsync() IAsyncEnumerable~string~
+  }
+  class FakeApiKeyService {
+    +string? Key
+    +GetAsync() Task~string?~
+    +SaveAsync() Task
+    +Clear() void
+    +HasKeyAsync() Task~bool~
+  }
+  class FakeMediaPickerService {
+    +MediaAttachment? PhotoToReturn
+    +MediaAttachment? AudioVideoToReturn
+    +PickPhotoAsync() Task~MediaAttachment?~
+    +PickAudioOrVideoAsync() Task~MediaAttachment?~
   }
   class InMemorySecureStorage {
     +GetAsync() Task~string?~
@@ -116,260 +246,97 @@
     +App_assembly_can_be_loaded_by_the_test_project() void
   }
   class ConfigurationTests {
-    +Default_settings_are_valid() void
-    +Temperature_out_of_range_is_invalid() void
-    +Empty_model_is_invalid() void
-    +ConfigFactory_copies_settings_into_sdk_config() void
-    +ConfigFactory_can_override_system_instruction() void
-    +AddAiServices_registers_settings_as_singleton() void
-    +AddAiServices_rejects_invalid_settings() void
-    +Default_settings_are_valid() void
-  }
-  class ConfigurationTests {
-    +Default_settings_are_valid() void
-    +Temperature_out_of_range_is_invalid() void
-    +Empty_model_is_invalid() void
-    +ConfigFactory_copies_settings_into_sdk_config() void
-    +ConfigFactory_can_override_system_instruction() void
-    +AddAiServices_registers_settings_as_singleton() void
-    +AddAiServices_rejects_invalid_settings() void
-    +Default_settings_are_valid() void
-  }
-  class ApiKeyTaskTests {
-    +KeyMasker_shows_only_first_and_last_four_characters() void
-    +KeyMasker_hides_short_keys_completely() void
-    +KeyMasker_reports_missing_key() void
-    +LoadAsync_shows_masked_key() Task
-    +ClearKeyAsync_removes_key_and_updates_screen() Task
-    +ClearKeyCommand_exists() void
-    +KeyMasker_shows_only_first_and_last_four_characters() void
-    +KeyMasker_hides_short_keys_completely() void
-  }
-  class ApiKeyTaskTests {
-    +KeyMasker_shows_only_first_and_last_four_characters() void
-    +KeyMasker_hides_short_keys_completely() void
-    +KeyMasker_reports_missing_key() void
-    +LoadAsync_shows_masked_key() Task
-    +ClearKeyAsync_removes_key_and_updates_screen() Task
-    +ClearKeyCommand_exists() void
-    +KeyMasker_shows_only_first_and_last_four_characters() void
-    +KeyMasker_hides_short_keys_completely() void
+    +DefaultSettings_WhenCreated_AreValid() void
+    +Validate_WhenTemperatureOutOfRange_ReturnsError() void
+    +ChatOptionsFactory_CopiesSettingsIntoChatOptions() void
+    +ChatOptionsFactory_WhenOverrideProvided_OverridesSystemInstruction() void
+    +AddAiServices_RegistersSettingsAsSingleton() void
+    +AddAiServices_WhenSettingsInvalid_ThrowsInvalidOperationException() void
   }
   class ApiKeyTests {
-    +SaveAsync_stores_trimmed_key_in_secure_storage() Task
-    +SaveAsync_rejects_empty_key() Task
-    +GetAsync_prefers_secure_storage_over_environment() Task
-    +GetAsync_falls_back_to_environment_variable() Task
-    +Clear_removes_key() Task
-    +SettingsViewModel_saves_key_and_clears_the_entry() Task
-    +SettingsViewModel_cannot_save_empty_key() void
-    +SettingsViewModel_shows_error_when_saving_fails() Task
+    +SaveAndGetAsync_TrimsAndReturnsStoredKey() Task
+    +GetAsync_WhenStorageEmpty_FallsBackToEnvironmentVariable() Task
+    +SaveAsync_WhenKeyEmpty_ThrowsArgumentException() Task
+    +SettingsViewModel_WhenInputEmpty_CannotExecuteSave() void
+    +SettingsViewModel_SaveAsync_SavesKeyAndClearsInput() Task
   }
-  class ApiKeyTests {
-    +SaveAsync_stores_trimmed_key_in_secure_storage() Task
-    +SaveAsync_rejects_empty_key() Task
-    +GetAsync_prefers_secure_storage_over_environment() Task
-    +GetAsync_falls_back_to_environment_variable() Task
-    +Clear_removes_key() Task
-    +SettingsViewModel_saves_key_and_clears_the_entry() Task
-    +SettingsViewModel_cannot_save_empty_key() void
-    +SettingsViewModel_shows_error_when_saving_fails() Task
+  class AskTripTests {
+    +GeminiChatClientFactory_WhenNoApiKey_ThrowsMissingApiKeyException() Task
+    +AskTripViewModel_WhenPromptEmpty_CannotSubmit() void
+    +AskAsync_WhenServiceSucceeds_SetsAnswerAndClearsLoading() Task
+    +StreamAsync_JoinsChunksAndCountsThem() Task
+    +AskAsync_WhenMissingKeyThrown_ShowsFriendlyHebrewError() Task
   }
-  class AskTests {
-    +AskAsync_puts_the_answer_on_screen() Task
-    +IsLoading_is_true_only_while_waiting() Task
-    +Cannot_ask_empty_question() void
-    +Missing_key_shows_friendly_error() Task
-    +ClientFactory_throws_when_there_is_no_key() Task
-    +ClientFactory_reuses_client_for_same_key() Task
-    +AskAsync_puts_the_answer_on_screen() void
-    +IsLoading_is_true_only_while_waiting() void
+  class TripChatAndToolsTests {
+    +ChatClientMessageMapper_MapsRolesAndRespectsMaxMessages() void
+    +TravelTools_ConvertToShekels_CalculatesExpectedIls() void
+    +TravelTools_CalculateTripBudget_ComputesTotal() void
+    +TripChatViewModel_SendAsync_AddsUserAndModelMessages() Task
+    +TripChatViewModel_Clear_EmptiesMessages() void
   }
-  class AskTests {
-    +AskAsync_puts_the_answer_on_screen() Task
-    +IsLoading_is_true_only_while_waiting() Task
-    +Cannot_ask_empty_question() void
-    +Missing_key_shows_friendly_error() Task
-    +ClientFactory_throws_when_there_is_no_key() Task
-    +ClientFactory_reuses_client_for_same_key() Task
-    +AskAsync_puts_the_answer_on_screen() void
-    +IsLoading_is_true_only_while_waiting() void
+  class ItineraryTests {
+    +ItineraryParser_WithValidJson_ReturnsStructuredActivities() void
+    +ItineraryParser_WithInvalidJson_ThrowsFormatException() void
+    +ItineraryViewModel_GenerateAsync_PopulatesActivities() Task
+    +ItineraryViewModel_WhenJsonBroken_ShowsFriendlyError() Task
   }
-  class TranslatorTaskTests {
-    +Default_target_language_is_English() void
-    +TranslateAsync_sends_text_and_language_in_the_prompt() Task
-    +Empty_text_is_not_sent() Task
-    +Errors_are_shown_with_AiErrors() Task
-    +Default_target_language_is_English() void
-    +TranslateAsync_sends_text_and_language_in_the_prompt() void
-    +Empty_text_is_not_sent() void
-    +Errors_are_shown_with_AiErrors() void
+  class MediaAnalyzerTests {
+    +GuessMimeType_MapsCommonExtensionsCorrectly() void
+    +LandmarkScannerViewModel_WithoutMedia_CannotAnalyze() void
+    +LandmarkScannerViewModel_PickAndAnalyze_ReturnsAnalysisResult() Task
   }
-  class TranslatorTaskTests {
-    +Default_target_language_is_English() void
-    +TranslateAsync_sends_text_and_language_in_the_prompt() Task
-    +Empty_text_is_not_sent() Task
-    +Errors_are_shown_with_AiErrors() Task
-    +Default_target_language_is_English() void
-    +TranslateAsync_sends_text_and_language_in_the_prompt() void
-    +Empty_text_is_not_sent() void
-    +Errors_are_shown_with_AiErrors() void
-  }
-  class ChatTests {
-    +Mapper_uses_gemini_roles() void
-    +Mapper_keeps_only_the_last_messages() void
-    +Mapper_skips_empty_messages() void
-    +SendAsync_adds_user_and_model_messages() Task
-    +Whole_history_is_sent_every_time() Task
-    +Error_keeps_user_message_and_shows_error() Task
-    +Clear_empties_the_conversation() Task
-    +Mapper_uses_gemini_roles() void
-  }
-  class ChatTests {
-    +Mapper_uses_gemini_roles() void
-    +Mapper_keeps_only_the_last_messages() void
-    +Mapper_skips_empty_messages() void
-    +SendAsync_adds_user_and_model_messages() Task
-    +Whole_history_is_sent_every_time() Task
-    +Error_keeps_user_message_and_shows_error() Task
-    +Clear_empties_the_conversation() Task
-    +Mapper_uses_gemini_roles() void
-  }
-  class PersonaTaskTests {
-    +Catalog_has_at_least_three_personas_with_unique_names() void
-    +ViewModel_starts_with_first_persona_selected() void
-    +Selected_persona_instruction_is_sent() Task
-    +Changing_persona_clears_the_conversation() Task
-    +Catalog_has_at_least_three_personas_with_unique_names() void
-    +ViewModel_starts_with_first_persona_selected() void
-    +Selected_persona_instruction_is_sent() void
-    +Changing_persona_clears_the_conversation() void
-  }
-  class PersonaTaskTests {
-    +Catalog_has_at_least_three_personas_with_unique_names() void
-    +ViewModel_starts_with_first_persona_selected() void
-    +Selected_persona_instruction_is_sent() Task
-    +Changing_persona_clears_the_conversation() Task
-    +Catalog_has_at_least_three_personas_with_unique_names() void
-    +ViewModel_starts_with_first_persona_selected() void
-    +Selected_persona_instruction_is_sent() void
-    +Changing_persona_clears_the_conversation() void
-  }
-  class StreamingTaskTests {
-    +WordCount_counts_words_in_answer() Task
-    +WordCount_raises_PropertyChanged_while_streaming() Task
-    +ClearCommand_resets_the_screen() Task
-    +WordCount_counts_words_in_answer() void
-    +WordCount_raises_PropertyChanged_while_streaming() void
-    +ClearCommand_resets_the_screen() void
-  }
-  class StreamingTaskTests {
-    +WordCount_counts_words_in_answer() Task
-    +WordCount_raises_PropertyChanged_while_streaming() Task
-    +ClearCommand_resets_the_screen() Task
-    +WordCount_counts_words_in_answer() void
-    +WordCount_raises_PropertyChanged_while_streaming() void
-    +ClearCommand_resets_the_screen() void
-  }
-  class StreamingTests {
-    +Chunks_are_joined_into_the_answer() Task
-    +Answer_changes_after_every_chunk() Task
-    +Stop_cancels_the_stream() Task
-    +Stop_is_disabled_when_not_streaming() void
-    +Errors_are_shown() Task
-    +Chunks_are_joined_into_the_answer() void
-    +Answer_changes_after_every_chunk() void
-    +Stop_cancels_the_stream() void
-  }
-  class StreamingTests {
-    +Chunks_are_joined_into_the_answer() Task
-    +Answer_changes_after_every_chunk() Task
-    +Stop_cancels_the_stream() Task
-    +Stop_is_disabled_when_not_streaming() void
-    +Errors_are_shown() Task
-    +Chunks_are_joined_into_the_answer() void
-    +Answer_changes_after_every_chunk() void
-    +Stop_cancels_the_stream() void
-  }
-  class FlashcardsTaskTests {
-    +Parser_reads_cards() void
-    +Parser_rejects_bad_json() void
-    +Schema_requires_term_and_definition() void
-    +ViewModel_creates_cards_from_topic() Task
-    +Parser_reads_cards() void
-    +Schema_requires_term_and_definition() void
-    +ViewModel_creates_cards_from_topic() void
-  }
-  class FlashcardsTaskTests {
-    +Parser_reads_cards() void
-    +Parser_rejects_bad_json() void
-    +Schema_requires_term_and_definition() void
-    +ViewModel_creates_cards_from_topic() Task
-    +Parser_reads_cards() void
-    +Schema_requires_term_and_definition() void
-    +ViewModel_creates_cards_from_topic() void
-  }
-  class QuizTests {
-    +Parser_reads_valid_json() void
-    +Parser_rejects_bad_answers() void
-    +Schema_requires_all_fields() void
-    +QuizService_sends_topic_and_schema() Task
-    +ViewModel_fills_questions() Task
-    +ViewModel_shows_error_for_invalid_json() Task
-    +Parser_reads_valid_json() void
-    +Schema_requires_all_fields() void
-  }
-  class QuizTests {
-    +Parser_reads_valid_json() void
-    +Parser_rejects_bad_answers() void
-    +Schema_requires_all_fields() void
-    +QuizService_sends_topic_and_schema() Task
-    +ViewModel_fills_questions() Task
-    +ViewModel_shows_error_for_invalid_json() Task
-    +Parser_reads_valid_json() void
-    +Schema_requires_all_fields() void
-  }
-  class ChatClientTests {
-    +AskAsync_returns_the_chat_client_answer() Task
-    +Options_come_from_settings() void
-    +Chat_history_is_mapped_to_user_and_assistant() Task
-    +Streaming_returns_updates() Task
-    +Tools_are_passed_to_the_model() void
-    +Lesson_times_tool_calculates_times() void
-    +Provider_setting_chooses_the_implementation() void
-    +One_instance_serves_all_three_interfaces() void
-  }
-  class ChatClientTests {
-    +AskAsync_returns_the_chat_client_answer() Task
-    +Options_come_from_settings() void
-    +Chat_history_is_mapped_to_user_and_assistant() Task
-    +Streaming_returns_updates() Task
-    +Tools_are_passed_to_the_model() void
-    +Lesson_times_tool_calculates_times() void
-    +Provider_setting_chooses_the_implementation() void
-    +One_instance_serves_all_three_interfaces() void
-  }
-  class ToolTaskTests {
-    +CalculateAverage_returns_average() void
-    +CalculateAverage_rejects_invalid_grades() void
-    +CalculateAverage_has_a_description_for_the_model() void
-    +Tool_is_registered_in_DI() void
-    +CalculateAverage_returns_average() void
-    +CalculateAverage_rejects_invalid_grades() void
-    +CalculateAverage_has_a_description_for_the_model() void
-    +Tool_is_registered_in_DI() void
-  }
-  class ToolTaskTests {
-    +CalculateAverage_returns_average() void
-    +CalculateAverage_rejects_invalid_grades() void
-    +CalculateAverage_has_a_description_for_the_model() void
-    +Tool_is_registered_in_DI() void
-    +CalculateAverage_returns_average() void
-    +CalculateAverage_rejects_invalid_grades() void
-    +CalculateAverage_has_a_description_for_the_model() void
-    +Tool_is_registered_in_DI() void
+  class ProviderSwitchingTests {
+    +GetChatClientAsync() Task~IChatClient~
+    +AiSettings_DefaultProvider_IsGemini() void
+    +DI_AllowsSwappingChatClientFactory_WithoutChangingServices() void
   }
   ContentPage &lt;|-- MainPage
+  INotifyPropertyChanged &lt;|-- ChatMessage
+  IApiKeyService &lt;|-- ApiKeyService
+  IAiChatService &lt;|-- ChatClientChatService
+  ChatClientChatService ..&gt; IChatClientFactory : DI
+  ChatClientChatService ..&gt; AiSettings : DI
+  IAiJsonService &lt;|-- ChatClientJsonService
+  ChatClientJsonService ..&gt; IChatClientFactory : DI
+  ChatClientJsonService ..&gt; AiSettings : DI
+  IAiMediaService &lt;|-- ChatClientMediaService
+  ChatClientMediaService ..&gt; IChatClientFactory : DI
+  ChatClientMediaService ..&gt; AiSettings : DI
+  IAiTextService &lt;|-- ChatClientTextService
+  ChatClientTextService ..&gt; IChatClientFactory : DI
+  ChatClientTextService ..&gt; AiSettings : DI
+  IChatClientFactory &lt;|-- GeminiChatClientFactory
+  GeminiChatClientFactory ..&gt; IApiKeyService : DI
+  GeminiChatClientFactory ..&gt; AiSettings : DI
+  IMediaPickerService &lt;|-- MauiMediaPickerService
+  BaseViewModel &lt;|-- AskTripViewModel
+  AskTripViewModel ..&gt; IAiTextService : DI
+  INotifyPropertyChanged &lt;|-- BaseViewModel
+  BaseViewModel &lt;|-- ItineraryViewModel
+  ItineraryViewModel ..&gt; IAiJsonService : DI
+  BaseViewModel &lt;|-- LandmarkScannerViewModel
+  LandmarkScannerViewModel ..&gt; IAiMediaService : DI
+  LandmarkScannerViewModel ..&gt; IMediaPickerService : DI
+  BaseViewModel &lt;|-- SettingsViewModel
+  SettingsViewModel ..&gt; IApiKeyService : DI
+  BaseViewModel &lt;|-- TripChatViewModel
+  TripChatViewModel ..&gt; IAiChatService : DI
+  ContentPage &lt;|-- AskTripPage
+  AskTripPage ..&gt; AskTripViewModel : DI
+  ContentPage &lt;|-- ItineraryPage
+  ItineraryPage ..&gt; ItineraryViewModel : DI
+  ContentPage &lt;|-- LandmarkScannerPage
+  LandmarkScannerPage ..&gt; LandmarkScannerViewModel : DI
+  ContentPage &lt;|-- SettingsPage
+  SettingsPage ..&gt; SettingsViewModel : DI
+  ContentPage &lt;|-- TripChatPage
+  TripChatPage ..&gt; TripChatViewModel : DI
+  IAiChatService &lt;|-- FakeAiChatService
+  IAiJsonService &lt;|-- FakeAiJsonService
+  IAiMediaService &lt;|-- FakeAiMediaService
+  IAiTextService &lt;|-- FakeAiTextService
+  IApiKeyService &lt;|-- FakeApiKeyService
+  IMediaPickerService &lt;|-- FakeMediaPickerService
 </pre>
     </section>
   </main>
