@@ -1,0 +1,31 @@
+{
+  "screen": "TripPlanner-Architecture",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\TripPlanner-Architecture.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\TripPlanner-Architecture-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\TripPlanner-Architecture-block1-header.png"
+    },
+    {
+      "name": "views",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\TripPlanner-Architecture-block2-views.png"
+    },
+    {
+      "name": "viewmodels",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\TripPlanner-Architecture-block3-viewmodels.png"
+    },
+    {
+      "name": "services",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\TripPlanner-Architecture-block4-services.png"
+    },
+    {
+      "name": "infra",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\TripPlanner-Architecture-block5-infra.png"
+    }
+  ],
+  "viewport": {
+    "width": 784,
+    "height": 950
+  }
+}
