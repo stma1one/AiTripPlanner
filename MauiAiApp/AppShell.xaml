@@ -5,11 +5,30 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:MauiAiApp"
     FlowDirection="RightToLeft"
+    FlyoutBehavior="Flyout"
     Title="TripPlanner AI">
 
-    <ShellContent
-        Title="בית"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,28,20,16"
+                             Spacing="4"
+                             BackgroundColor="{StaticResource Primary}">
+            <Label Text="TripPlanner AI"
+                   TextColor="White"
+                   FontSize="22"
+                   FontAttributes="Bold" />
+            <Label Text="מדריך טיולים חכם (.NET MAUI)"
+                   TextColor="{StaticResource Secondary}"
+                   FontSize="13" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+
+    <FlyoutItem Title="תכנון טיול" FlyoutDisplayOptions="AsSingleItem">
+        <Tab Title="בית">
+            <ShellContent Title="בית"
+                          ContentTemplate="{DataTemplate local:MainPage}"
+                          Route="MainPage" />
+        </Tab>
+    </FlyoutItem>
 
 </Shell>
