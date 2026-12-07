@@ -8,6 +8,8 @@
 **מה המשתמש מקבל בסוף השלב?**
 מסך **"זיהוי מדיה" (`LandmarkScannerPage`)**: המשתמש בוחר **תמונה** (של אתר תיירות, שלט רחוב או תפריט), **קובץ שמע** (הקלטת מדריך) או **וידאו קצר** — וה-AI מזהה ומסביר את התוכן בעברית!
 
+![צילום מסך חי של LandmarkScannerPage בסוף השלב](../Images/LandmarkScannerPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש לוחץ **"בחר תמונה"** או **"בחר קול / וידאו"**.
 2. `MauiMediaPickerService` (מאחורי הממשק `IMediaPickerService`) פותח את `FilePicker.Default.PickAsync`, קורא את הבתים של הקובץ ומזהה את ה-`MimeType` (`image/jpeg`, `image/png`, `audio/mpeg`, `video/mp4`).
@@ -44,8 +46,8 @@ var response = await chatClient.GetResponseAsync(new[] { message }, options, can
 return response.Text ?? string.Empty;
 ```
 
-### תצוגת המסך (`LandmarkScannerPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך LandmarkScannerPage](../Images/LandmarkScannerPage-overview.png)
+### תצוגת המסך (`LandmarkScannerPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של LandmarkScannerPage מאמולטור Android](../Images/LandmarkScannerPage-live.png)
 
 ## שאלות בקרה
 1. למה עטפנו את `FilePicker.Default` בתוך `IMediaPickerService` במקום לקרוא לו ישירות מ-`LandmarkScannerViewModel`?

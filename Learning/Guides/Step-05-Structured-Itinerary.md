@@ -8,6 +8,8 @@
 **מה המשתמש מקבל בסוף השלב?**
 מסך **"מסלול יומי" (`ItineraryPage`)**: המשתמש מקליד יעד (למשל *"רומא"*, *"טוקיו"* או *"אתונה"*), ו-`TripPlanner AI` מחזיר **לוח זמנים מובנה של 4 פעילויות** (שעה, מקום, תיאור ועלות משוערת בדולרים) שמוצג ככרטיסיות מסודרות ב-`CollectionView`.
 
+![צילום מסך חי של ItineraryPage בסוף השלב](../Images/ItineraryPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש מזין יעד ולוחץ **"צור מסלול"**.
 2. `ItineraryViewModel` בונה סכמת JSON (`ItinerarySchema.Create(4)`) וקורא ל-`IAiJsonService.GetJsonAsync(prompt, schema, "trip_itinerary")`.
@@ -39,8 +41,8 @@ var response = await chatClient.GetResponseAsync(prompt, options, cancellationTo
 return response.Text ?? string.Empty;
 ```
 
-### תצוגת המסך (`ItineraryPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך ItineraryPage](../Images/ItineraryPage-overview.png)
+### תצוגת המסך (`ItineraryPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של ItineraryPage מאמולטור Android](../Images/ItineraryPage-live.png)
 
 ## שאלות בקרה
 1. למה עדיף לעבוד עם `ChatResponseFormat.ForJsonSchema` במקום לפרסר טקסט חופשי עם `string.Split`?

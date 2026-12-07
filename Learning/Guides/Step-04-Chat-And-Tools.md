@@ -8,6 +8,8 @@
 **מה המשתמש מקבל בסוף השלב?**
 מסך **"צ'אט וכלים" (`TripChatPage`)** שבו אפשר לנהל שיחה רציפה עם מדריך הטיולים, וגם לשאול שאלות חישוביות (למשל *"כמה זה 150 EUR בשקלים?"* או *"חשב תקציב ל-5 ימים ל-2 מטיילים ב-400 ש"ח ליום"*) — והמודל מפעיל פונקציות C# אמיתיות שלנו במקום לנחש!
 
+![צילום מסך חי של TripChatPage בסוף השלב](../Images/TripChatPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש שולח הודעה ב-`TripChatPage`; `TripChatViewModel` מוסיף אותה ל-`ObservableCollection<ChatMessage>`.
 2. `ChatClientChatService` ממיר את ההיסטוריה ל-`Microsoft.Extensions.AI.ChatMessage` (`ChatRole.User` / `ChatRole.Assistant`) דרך `ChatClientMessageMapper`, ומצרף ל-`ChatOptions.Tools` את רשימת הכלים מ-`TravelTools`.
@@ -75,8 +77,8 @@ builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.Calcu
 builder.Services.AddSingleton<AITool>(AIFunctionFactory.Create(travelTools.GetCurrentLocalTime));
 ```
 
-### תצוגת המסך (`TripChatPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך TripChatPage](../Images/TripChatPage-overview.png)
+### תצוגת המסך (`TripChatPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של TripChatPage מאמולטור Android](../Images/TripChatPage-live.png)
 
 ## שאלות בקרה
 1. למה שולחים את כל `Messages` בכל קריאה לצ'אט (מוגבל ב-`MaxHistoryMessages`)?

@@ -7,6 +7,27 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+  <!--
+    ================================================================
+    הפעלת בדיקות לפי שלבים (TripPlanner AI)
+    ================================================================
+    CompletedStep = מספר השלב האחרון שמימשתם בקוד (0 = main נקי).
+    ככל שמתקדמים בשלבים, מעדכנים את CompletedStep (למשל 1, 2, 3... עד 7),
+    וכל בדיקות אותו שלב עוברות אוטומטית מ-Skip לבדיקות פעילות!
+    ================================================================
+  -->
+  <PropertyGroup>
+    <CompletedStep>2</CompletedStep>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 1"><DefineConstants>$(DefineConstants);STEP01</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 2"><DefineConstants>$(DefineConstants);STEP02</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 3"><DefineConstants>$(DefineConstants);STEP03</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 4"><DefineConstants>$(DefineConstants);STEP04</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 5"><DefineConstants>$(DefineConstants);STEP05</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 6"><DefineConstants>$(DefineConstants);STEP06</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition="$(CompletedStep) &gt;= 7"><DefineConstants>$(DefineConstants);STEP07</DefineConstants></PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="10.1.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />

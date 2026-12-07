@@ -34,10 +34,11 @@
 | :--- | :--- | :--- | :--- |
 | 0 | `main` | סקירה כללית וארכיטקטורה | [פתיחת מדריך 0](Step-00-Overview.pdf) |
 | 1 | `step-01-configuration` | מבוא ל-`Microsoft.Extensions.AI`, `Google.GenAI`, `AiSettings` ו-`ChatOptionsFactory` | [פתיחת מדריך 1](Step-01-Configuration.pdf) |
-| 2 | `step-02-api-key` | שמירת מפתח API ב-`SecureStorage` + `SettingsPage` | [פתיחת מדריך 2](Step-02-Api-Key-SecureStorage.pdf) |
-| 2א | - | אבטחת מפתחות API (מדריך משלים) | [פתיחת מדריך 2א](Step-02a-Api-Key-Security-Guide.pdf) |
+| 2א | - | אבטחת מפתחות API (קריאה מקדימה לשלב 2) | [פתיחת מדריך 2א](Step-02a-Api-Key-Security-Guide.pdf) |
+| 2ב | `step-02-api-key` | שמירת מפתח API ב-`SecureStorage` + `SettingsPage` | [פתיחת מדריך 2ב](Step-02b-Api-Key-SecureStorage.pdf) |
 | 3 | `step-03-ask-and-streaming` | חיבור Gemini (`IChatClientFactory`) + `AskTripPage` (Ask + Streaming) | [פתיחת מדריך 3](Step-03-Ask-And-Streaming.pdf) |
 | 4 | `step-04-chat-and-tools` | `TripChatPage` (צ'אט רב-תורי + `TravelTools`) | [פתיחת מדריך 4](Step-04-Chat-And-Tools.pdf) |
 | 5 | `step-05-structured-itinerary` | `ItineraryPage` (JSON מובנה למסלול יומי) | [פתיחת מדריך 5](Step-05-Structured-Itinerary.pdf) |
 | 6 | `step-06-multimodal-media` | `LandmarkScannerPage` (ניתוח תמונה/קול/וידאו דרך `DataContent`) | [פתיחת מדריך 6](Step-06-Multimodal-Media.pdf) |
 | 7 | `step-07-switching-providers` | החלפת ספק AI: Gemini, OpenAI, Claude ו-Ollama | [פתיחת מדריך 7](Step-07-Switching-Providers.pdf) |
+| כללי | - | הקמת פרויקט בדיקות (`xUnit v3`) לפרויקט `.NET MAUI` (VS 2026 + Rider) | [מדריך הקמת בדיקות](Guide-MAUI-xUnit3-Setup.pdf) |

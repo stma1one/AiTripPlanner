@@ -1,4 +1,6 @@
 <Solution>
   <Project Path="MauiAiApp.Tests/MauiAiApp.Tests.csproj" />
-  <Project Path="MauiAiApp/MauiAiApp.csproj" />
+  <Project Path="MauiAiApp/MauiAiApp.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
 </Solution>

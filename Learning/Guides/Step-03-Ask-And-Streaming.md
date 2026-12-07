@@ -10,6 +10,8 @@
 - **שאל (רגיל):** מחכה לתשובה מלאה אחת (`GetResponseAsync`).
 - **שאל בזרימה (Streaming):** התשובה נכתבת מילה אחרי מילה בזמן אמת (`GetStreamingResponseAsync`), עם כפתור **"עצור"** (`CancellationTokenSource`).
 
+![צילום מסך חי של AskTripPage בסוף השלב](../Images/AskTripPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש מקליד שאלה ב-`AskTripPage` ולוחץ **"שאל"** או **"שאל בזרימה"**.
 2. `AskTripViewModel` בודק `CanSubmit()`, מדליק `IsLoading = true` וקורא ל-`IAiTextService.AskAsync` או `StreamAsync`.
@@ -54,7 +56,7 @@ public class GeminiChatClientFactory : IChatClientFactory
 
     public async Task<IChatClient> GetChatClientAsync()
     {
-        string? apiKey = await apiKeyService.GetAsync();
+        string? apiKey = await apiKeyService.GetKeyAsync();
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new MissingApiKeyException();
 
@@ -130,8 +132,8 @@ public class ChatClientTextService : IAiTextService
 }
 ```
 
-### תצוגת המסך (`AskTripPage`) — מודל חזותי (HTML, אינו צילום אמולטור)
-![מודל חזותי של מסך AskTripPage](../Images/AskTripPage-overview.png)
+### תצוגת המסך (`AskTripPage`) — צילום מסך חי מאמולטור Android
+![צילום מסך חי של AskTripPage מאמולטור Android](../Images/AskTripPage-live.png)
 
 ## שאלות בקרה
 1. למה `GeminiChatClientFactory` היא המחלקה היחידה שמייבאת את `Google.GenAI`?

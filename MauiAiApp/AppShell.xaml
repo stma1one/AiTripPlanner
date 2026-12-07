@@ -3,13 +3,39 @@
     x:Class="MauiAiApp.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:MauiAiApp"
+    xmlns:local="clr-namespace:MauiAiApp.Views"
+    Title="TripPlanner AI"
     FlowDirection="RightToLeft"
-    Title="TripPlanner AI">
-
-    <ShellContent
-        Title="בית"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+    FlyoutBehavior="Flyout">
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout
+            Padding="20,28,20,16"
+            BackgroundColor="{StaticResource Primary}"
+            Spacing="4">
+            <Label
+                FontAttributes="Bold"
+                FontSize="22"
+                Text="TripPlanner AI"
+                TextColor="White" />
+            <Label
+                FontSize="13"
+                Text="חכם טיולים מדריך (.NET MAUI)"
+                TextColor="{StaticResource Secondary}" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+    <FlyoutItem Title="טיול תכנון" FlyoutDisplayOptions="AsSingleItem">
+        <Tab Title="בית">
+            <ShellContent
+                Title="בית"
+                ContentTemplate="{DataTemplate local:MainPage}"
+                Route="MainPage" />
+        </Tab>
+    </FlyoutItem>
+    <FlyoutItem Title="הגדרות" FlyoutDisplayOptions="AsSingleItem">
+        <ShellContent
+            Title="מפתח הגדרות API"
+            ContentTemplate="{DataTemplate local:SettingsPage}"
+            Route="SettingsPage" />
+    </FlyoutItem>
 
 </Shell>
