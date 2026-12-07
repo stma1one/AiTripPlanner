@@ -8,6 +8,8 @@
 **מה המשתמש מקבל בסוף השלב?**
 מסך **"זיהוי מדיה" (`LandmarkScannerPage`)**: המשתמש בוחר **תמונה** (של אתר תיירות, שלט רחוב או תפריט), **קובץ שמע** (הקלטת מדריך) או **וידאו קצר** — וה-AI מזהה ומסביר את התוכן בעברית!
 
+![צילום מסך חי של LandmarkScannerPage בסוף השלב](../Images/LandmarkScannerPage-live.png)
+
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. המשתמש לוחץ **"בחר תמונה"** או **"בחר קול / וידאו"**.
 2. `MauiMediaPickerService` (מאחורי הממשק `IMediaPickerService`) פותח את `FilePicker.Default.PickAsync`, קורא את הבתים של הקובץ ומזהה את ה-`MimeType` (`image/jpeg`, `image/png`, `audio/mpeg`, `video/mp4`).
