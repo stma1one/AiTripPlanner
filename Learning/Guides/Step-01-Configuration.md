@@ -22,7 +22,7 @@
 בעולם ה-AI יש הרבה ספקים שונים: **Google Gemini**, **OpenAI (ChatGPT)**, **Anthropic Claude**, ומודלים מקומיים כמו **Ollama**. לכל ספק יש SDK משלו עם שמות מחלקות ומתודות שונים לגמרי.
 בלי שכבת הפשטה, אם תלמיד ירצה להחליף מ-Gemini ל-OpenAI או ל-Claude — הוא יצטרך לשכתב כמעט את כל הקוד של שירותי ה-AI.
 
-**`Microsoft.Extensions.AI`** היא הספרייה הרשמית של מיקרוסופט ל-‎.NET שפותרת בדיוק את הבעיה הזו — כמו ש-`ILogger` מאחד עבודה מול לוגים, **`IChatClient`** מאחד עבודה מול כל מודלי השפה:
+**[`Microsoft.Extensions.AI`](https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai)** היא הספרייה הרשמית של מיקרוסופט ל-‎.NET שפותרת בדיוק את הבעיה הזו — כמו ש-`ILogger` מאחד עבודה מול לוגים, **`IChatClient`** מאחד עבודה מול כל מודלי השפה:
 
 - **חשוב להבין:** `Microsoft.Extensions.AI` **אינה מכילה בתוכה** את ה-SDK של Gemini, OpenAI או Claude! היא מספקת את **הממשק האחיד (`IChatClient`)**, את אובייקטי ההגדרות וההודעות האחידים (`ChatOptions`, `ChatMessage`, `ChatRole`), ואת שכבת ה-Pipeline (`AsBuilder().UseFunctionInvocation()`).
 - כדי לדבר בפועל עם **Gemini**, מתקינים **גם** את `Google.GenAI` (ה-SDK הרשמי של Google), שמממש את מתודת ההרחבה `.AsIChatClient(model)` ומתחבר ישירות לתוך `Microsoft.Extensions.AI`.
@@ -70,7 +70,7 @@ dotnet add package Google.GenAI
 1. **`Model` (ברירת מחדל: `"gemini-flash-latest"`) — איזה מודל של Gemini יופעל**
    - **חשוב:** `"gemini-flash-latest"` הוא **ערך אמיתי ותקין של Google API**, **לא** שומר מקום שצריך להחליף!
    - זהו כינוי רשמי (Alias) של Google שתמיד מצביע על גרסת ה-Flash העדכנית והמהירה (שמתאימה מאוד למסלול החינמי ולאפליקציות מובייל).
-   - בפרויקט אמיתי שמעלים לחנות, מקובל לקבע גרסה מפורשת כמו `"gemini-2.5-flash"` כדי שהתנהגות האפליקציה לא תשתנה בהפתעה כשיוצאת גרסה חדשה. רשימת המודלים המלאה: https://ai.google.dev/gemini-api/docs/models
+   - בפרויקט אמיתי שמעלים לחנות, מקובל לקבע גרסה מפורשת כמו `"gemini-2.5-flash"` כדי שהתנהגות האפליקציה לא תשתנה בהפתעה כשיוצאת גרסה חדשה. ראו את [רשימת המודלים הרשמית של Gemini](https://ai.google.dev/gemini-api/docs/models).
 
 2. **`SystemInstruction` — הוראת המערכת ("האישיות והתפקיד" של העוזר)** *(הגדרה מרכזית!)*
    - זו ההגדרה המשפיעה ביותר על איכות האפליקציה שלכם.

@@ -691,7 +691,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <h2>0. מהי <code>Microsoft.Extensions.AI</code> ולמה עובדים איתה מההתחלה?</h2>
 <p>בעולם ה-AI יש הרבה ספקים שונים: <strong>Google Gemini</strong>, <strong>OpenAI (ChatGPT)</strong>, <strong>Anthropic Claude</strong>, ומודלים מקומיים כמו <strong>Ollama</strong>. לכל ספק יש SDK משלו עם שמות מחלקות ומתודות שונים לגמרי.
 בלי שכבת הפשטה, אם תלמיד ירצה להחליף מ-Gemini ל-OpenAI או ל-Claude — הוא יצטרך לשכתב כמעט את כל הקוד של שירותי ה-AI.</p>
-<p><strong><code>Microsoft.Extensions.AI</code></strong> היא הספרייה הרשמית של מיקרוסופט ל-‎.NET שפותרת בדיוק את הבעיה הזו — כמו ש-<code>ILogger</code> מאחד עבודה מול לוגים, <strong><code>IChatClient</code></strong> מאחד עבודה מול כל מודלי השפה:</p>
+<p><strong><a href="https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai"><code>Microsoft.Extensions.AI</code></a></strong> היא הספרייה הרשמית של מיקרוסופט ל-‎.NET שפותרת בדיוק את הבעיה הזו — כמו ש-<code>ILogger</code> מאחד עבודה מול לוגים, <strong><code>IChatClient</code></strong> מאחד עבודה מול כל מודלי השפה:</p>
 <ul>
 <li><strong>חשוב להבין:</strong> <code>Microsoft.Extensions.AI</code> <strong>אינה מכילה בתוכה</strong> את ה-SDK של Gemini, OpenAI או Claude! היא מספקת את <strong>הממשק האחיד (<code>IChatClient</code>)</strong>, את אובייקטי ההגדרות וההודעות האחידים (<code>ChatOptions</code>, <code>ChatMessage</code>, <code>ChatRole</code>), ואת שכבת ה-Pipeline (<code>AsBuilder().UseFunctionInvocation()</code>).</li>
 <li>כדי לדבר בפועל עם <strong>Gemini</strong>, מתקינים <strong>גם</strong> את <code>Google.GenAI</code> (ה-SDK הרשמי של Google), שמממש את מתודת ההרחבה <code>.AsIChatClient(model)</code> ומתחבר ישירות לתוך <code>Microsoft.Extensions.AI</code>.</li>
@@ -738,7 +738,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <ul>
 <li><strong>חשוב:</strong> <code>&quot;gemini-flash-latest&quot;</code> הוא <strong>ערך אמיתי ותקין של Google API</strong>, <strong>לא</strong> שומר מקום שצריך להחליף!</li>
 <li>זהו כינוי רשמי (Alias) של Google שתמיד מצביע על גרסת ה-Flash העדכנית והמהירה (שמתאימה מאוד למסלול החינמי ולאפליקציות מובייל).</li>
-<li>בפרויקט אמיתי שמעלים לחנות, מקובל לקבע גרסה מפורשת כמו <code>&quot;gemini-2.5-flash&quot;</code> כדי שהתנהגות האפליקציה לא תשתנה בהפתעה כשיוצאת גרסה חדשה. רשימת המודלים המלאה: https://ai.google.dev/gemini-api/docs/models</li>
+<li>בפרויקט אמיתי שמעלים לחנות, מקובל לקבע גרסה מפורשת כמו <code>&quot;gemini-2.5-flash&quot;</code> כדי שהתנהגות האפליקציה לא תשתנה בהפתעה כשיוצאת גרסה חדשה. ראו את <a href="https://ai.google.dev/gemini-api/docs/models">רשימת המודלים הרשמית של Gemini</a>.</li>
 </ul>
 </li>
 <li>
@@ -1416,7 +1416,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 </div></div>
 <h2>איך משיגים מפתח Gemini</h2>
 <ol>
-<li>נכנסים ל-Google AI Studio: https://aistudio.google.com/api-keys</li>
+<li>נכנסים ל-<a href="https://aistudio.google.com/api-keys">Google AI Studio — ניהול מפתחות API</a>.</li>
 <li><strong>Create API key</strong> (בוחרים פרויקט או יוצרים חדש).</li>
 <li>מעתיקים את המפתח ושומרים אותו במקום בטוח (מנהל סיסמאות).</li>
 <li>במסלול החינמי יש מגבלות קצב (Rate limits). אם מקבלים שגיאה 429 - מחכים ומנסים שוב.</li>
@@ -1543,9 +1543,9 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 </ol>
 <h2>מקורות</h2>
 <ul>
-<li>SecureStorage ב-MAUI: https://learn.microsoft.com/dotnet/maui/platform-integration/storage/secure-storage</li>
-<li>מפתחות Gemini: https://ai.google.dev/gemini-api/docs/api-key</li>
-<li>Google Gen AI .NET SDK (משתני סביבה): https://googleapis.github.io/dotnet-genai/</li>
+<li><a href="https://learn.microsoft.com/dotnet/maui/platform-integration/storage/secure-storage">SecureStorage ב-.NET MAUI (Microsoft Learn)</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/api-key">ניהול מפתחות Gemini API (Google AI)</a></li>
+<li><a href="https://googleapis.github.io/dotnet-genai/">Google Gen AI .NET SDK (תיעוד רשמי)</a></li>
 </ul>
 <hr />
 <h1>פרק למידה מעשי – מסך: Step-03-Ask-And-Streaming (פירוק לבלוקים והסבר מלא)</h1>
