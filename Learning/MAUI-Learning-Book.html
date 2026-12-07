@@ -495,8 +495,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <div class="cover-divider"></div>
     <div class="cover-meta">
       <p><strong>פרויקט יישום:</strong> MauiAiApp (.NET MAUI)</p>
-      <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer</p>
-      <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, Google Gemini AI (Google.GenAI), xUnit v3</p>
+      <p><strong>ארכיטקטורה:</strong> .NET MAUI</p>
+      <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, xUnit v3</p>
       <p><strong>שנת לימודים:</strong> 2026</p>
     </div>
   </div>
@@ -851,8 +851,17 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <blockquote>
 <p>שימו לב כמה זה נקי: <code>Instructions</code> הוא פשוט <code>string</code> רגיל, ו-<code>Google.GenAI</code> מתרגם אותו מאחורי הקלעים לפורמט הפנימי של Gemini!</p>
 </div></div>
-<p><strong>למה שמים את הבנייה הזו במחלקה נפרדת (<code>ChatOptionsFactory</code>)?</strong>
-כי בכל השלבים הבאים (שאלה, צ'אט, Streaming, JSON וכלים) נצטרך ליצור <code>ChatOptions</code> מתוך <code>AiSettings</code>. במקום לשכפל את הקוד בכל שירות, כותבים אותו במקום אחד: <code>ChatOptionsFactory.Create(settings)</code>.</p>
+<p><strong>למה <code>ChatOptionsFactory</code> היא מחלקה סטטית (<code>static class</code>) עם פעולה סטטית (<code>Create</code>)?</strong></p>
+<ol>
+<li><strong>למה השם <code>ChatOptionsFactory</code> ולא <code>ChatOptions</code>?</strong> כי <code>ChatOptions</code> כבר קיימת בתוך <code>Microsoft.Extensions.AI</code> — השם <code>Factory</code> (&quot;מפעל&quot;) מונע התנגשות שמות ומדגיש שהתפקיד שלה הוא <strong>ליצור</strong> אובייקטי <code>ChatOptions</code>.</li>
+<li><strong>למה <code>static</code> ולא מחלקה רגילה עם תכונת <code>ChatOptions</code> אחת?</strong>
+<ul>
+<li>למחלקה אין שום שדות או מצב משלה — היא פונקציית תרגום טהורה (בדומה ל-<code>Math.Round</code>).</li>
+<li>חשוב יותר: <code>ChatOptions</code> הוא אובייקט שמשתנה לפי המסך (במסך המסלול היומי מוסיפים לו <code>ResponseFormat</code> ל-JSON, ובמסך הצ'אט מוסיפים לו <code>Tools</code>). לכן <code>Create(...)</code> חייבת להחזיר <strong><code>new ChatOptions()</code> חדש בכל בקשה</strong> כדי שמסך אחד לא &quot;יזהם&quot; את הבקשות של מסך אחר.</li>
+</ul>
+</li>
+<li><strong>ולמה לא לשים את המתודה ישירות בתוך <code>AiSettings</code>?</strong> כדי לשמור על עקרון האחריות היחידה (SRP): <code>AiSettings</code> נשארת מחלקת הגדרות טהורה ללא אף <code>using</code> חיצוני, וכל התרגום ל-<code>Microsoft.Extensions.AI</code> מרוכז ב-<code>ChatOptionsFactory</code>.</li>
+</ol>
 <h3>הקוד: <code>Configuration/ChatOptionsFactory.cs</code></h3>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.AI</span><span class="p">;</span>
 
@@ -939,6 +948,18 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">builder</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div></code></pre>
+<h3>למה רושמים ב-DI את <code>AiSettings</code> ולא <code>ChatOptions</code> ישירות?</h3>
+<ul>
+<li><strong><code>AiSettings</code> (Singleton אחד לכל האפליקציה)</strong> הוא <strong>מקור האמת האחד</strong> לברירות המחדל של האפליקציה (<code>Model</code>, <code>Temperature</code>, <code>MaxOutputTokens</code>, <code>SystemInstruction</code>, <code>MaxHistoryMessages</code>). הוא מוזרק לכל השירותים ואף אחד לא משנה אותו.</li>
+<li><strong>בכל שירות (<code>Service</code>)</strong>, בכל בקשה ל-AI, יוצרים אובייקט <strong><code>ChatOptions</code> חדש ומתאים לבקשה הספציפית</strong> באמצעות <code>ChatOptionsFactory.Create(settings)</code>:
+<ul>
+<li>בשירות שאלה / Streaming — עותק רגיל מ-<code>AiSettings</code>.</li>
+<li>בשירות צ'אט וכלים — עותק מ-<code>AiSettings</code> + רשימת ה-<code>Tools</code>.</li>
+<li>בשירות מסלול יומי (JSON) — עותק מ-<code>AiSettings</code> + <code>ResponseFormat = ForJsonSchema(...)</code>.</li>
+</ul>
+</li>
+<li><strong>במילים פשוטות:</strong> <code>AiSettings</code> הוא כמו <strong>טופס מקור</strong> שלא כותבים עליו אף פעם, ו-<code>ChatOptionsFactory.Create(settings)</code> הוא <strong>מכונת הצילום</strong> שמוציאה עותק נקי לכל שירות — כך שכל שירות מוסיף על העותק שלו את ההגדרות הספציפיות שלו בלי לקלקל שירותים אחרים.</li>
+</ul>
 <h3>אורך חיים (Lifetime) — למה <code>AddSingleton</code>? והאם צריך נעילה / סמפור?</h3>
 <table>
 <thead>
