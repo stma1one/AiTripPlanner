@@ -12,9 +12,9 @@
 
 **איך הזרימה עובדת (צעד אחר צעד)?**
 1. **שמירת המפתח:** המשתמש פותח את `SettingsPage`, מדביק את מפתח ה-API ולוחץ **"שמור"**.
-2. `SettingsViewModel` מפעיל את `SaveCommand` וקורא ל-`IApiKeyService.SaveAsync(apiKey)`.
+2. `SettingsViewModel` מפעיל את `SaveCommand` וקורא ל-`IApiKeyService.SaveKeyAsync(apiKey)`.
 3. `ApiKeyService` שומר את המפתח מוצפן במכשיר דרך `ISecureStorage` (Android Keystore / Keychain / DPAPI).
-4. **קריאת המפתח (בשלבים הבאים):** כששירות AI צריך מפתח, הוא קורא ל-`ApiKeyService.GetAsync()`. השירות מחזיר קודם כל את המפתח ששמור ב-`SecureStorage`, ורק אם לא נשמר שם כלום — בודק כגיבוי אופציונלי את משתנה הסביבה `GEMINI_API_KEY` (לנוחות פיתוח במחשב).
+4. **קריאת המפתח (בשלבים הבאים):** כששירות AI צריך מפתח, הוא קורא ל-`ApiKeyService.GetKeyAsync()`. השירות מחזיר קודם כל את המפתח ששמור ב-`SecureStorage`, ורק אם לא נשמר שם כלום — בודק כגיבוי אופציונלי את משתנה הסביבה `GEMINI_API_KEY` (לנוחות פיתוח במחשב).
 
 **מה בונים בפועל בשלב הזה?**
 - שירות מפתח: `IApiKeyService` ו-`ApiKeyService` (מעל `ISecureStorage`).
@@ -34,9 +34,9 @@ namespace MauiAiApp.Services;
 /// </summary>
 public interface IApiKeyService
 {
-    Task<string?> GetAsync();
-    Task SaveAsync(string apiKey);
-    void Clear();
+    Task<string?> GetKeyAsync();
+    Task SaveKeyAsync(string apiKey);
+    Task ClearKeyAsync();
     Task<bool> HasKeyAsync();
 }
 ```
@@ -46,7 +46,7 @@ public interface IApiKeyService
 ### לפני הקוד: מה חשוב להבין ב-`ApiKeyService`?
 1. **למה מקבלים `ISecureStorage` בבנאי (ולא קוראים ישירות ל-`SecureStorage.Default`)?**
    כי `SecureStorage.Default` תלוי במערכת ההפעלה (Keystore באנדרואיד / DPAPI ב-Windows). כשמקבלים אותו דרך הממשק `ISecureStorage`, אפשר להחליף אותו בבדיקות יחידה ב-`InMemorySecureStorage` פשוט שרץ בזיכרון.
-2. **סדר העדיפויות בקריאת המפתח (`GetAsync`):**
+2. **סדר העדיפויות בקריאת המפתח (`GetKeyAsync`):**
    קודם בודקים אם המשתמש שמר מפתח ב-`SecureStorage`. **רק אם ריק**, בודקים כגיבוי את משתנה הסביבה `GEMINI_API_KEY`.
 3. **למה יש `Func<string, string?> ReadEnvironmentVariable`?**
    זהו "תפר" (Seam) לבדיקות: ברירת המחדל שלו היא `Environment.GetEnvironmentVariable`, אבל בבדיקות יחידה אפשר להחליף אותו בפונקציית דמה כדי לא לקרוא משתני סביבה אמיתיים מהמחשב של התלמיד.
@@ -78,7 +78,7 @@ public class ApiKeyService : IApiKeyService
     /// <summary>מאפשר לבדיקות להחליף את קריאת משתני הסביבה.</summary>
     public Func<string, string?> ReadEnvironmentVariable { get; set; } = Environment.GetEnvironmentVariable;
 
-    public async Task<string?> GetAsync()
+    public async Task<string?> GetKeyAsync()
     {
         string? stored = await secureStorage.GetAsync(StorageKey);
         if (!string.IsNullOrWhiteSpace(stored))
@@ -88,7 +88,7 @@ public class ApiKeyService : IApiKeyService
         return string.IsNullOrWhiteSpace(fromEnvironment) ? null : fromEnvironment.Trim();
     }
 
-    public async Task SaveAsync(string apiKey)
+    public async Task SaveKeyAsync(string apiKey)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new ArgumentException("המפתח ריק.", nameof(apiKey));
@@ -96,14 +96,15 @@ public class ApiKeyService : IApiKeyService
         await secureStorage.SetAsync(StorageKey, apiKey.Trim());
     }
 
-    public void Clear()
+    public Task ClearKeyAsync()
     {
         secureStorage.Remove(StorageKey);
+        return Task.CompletedTask;
     }
 
     public async Task<bool> HasKeyAsync()
     {
-        return await GetAsync() is not null;
+        return await GetKeyAsync() is not null;
     }
 }
 ```
@@ -263,7 +264,7 @@ public class SettingsViewModel : BaseViewModel
         ErrorMessage = string.Empty;
         try
         {
-            await apiKeyService.SaveAsync(ApiKeyInput);
+            await apiKeyService.SaveKeyAsync(ApiKeyInput);
             ApiKeyInput = string.Empty;          // לא משאירים את המפתח על המסך
             StatusMessage = "המפתח נשמר בהצלחה ✔";
         }

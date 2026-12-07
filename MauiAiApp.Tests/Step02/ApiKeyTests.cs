@@ -16,14 +16,18 @@ internal sealed class InMemorySecureStorage : ISecureStorage
 internal sealed class FakeApiKeyService : IApiKeyService
 {
     public string? Key { get; set; }
-    public Task<string?> GetAsync() => Task.FromResult(Key);
-    public Task SaveAsync(string apiKey)
+    public Task<string?> GetKeyAsync() => Task.FromResult(Key);
+    public Task SaveKeyAsync(string apiKey)
     {
         if (string.IsNullOrWhiteSpace(apiKey)) throw new ArgumentException("מפתח ריק.", nameof(apiKey));
         Key = apiKey.Trim();
         return Task.CompletedTask;
     }
-    public void Clear() => Key = null;
+    public Task ClearKeyAsync()
+    {
+        Key = null;
+        return Task.CompletedTask;
+    }
     public Task<bool> HasKeyAsync() => Task.FromResult(!string.IsNullOrWhiteSpace(Key));
 }
 
@@ -35,8 +39,8 @@ public class ApiKeyTests
         var storage = new InMemorySecureStorage();
         var service = new ApiKeyService(storage) { ReadEnvironmentVariable = _ => null };
 
-        await service.SaveAsync("  test-key-123  ");
-        string? result = await service.GetAsync();
+        await service.SaveKeyAsync("  test-key-123  ");
+        string? result = await service.GetKeyAsync();
 
         Assert.Equal("test-key-123", result);
         Assert.True(await service.HasKeyAsync());
@@ -48,7 +52,7 @@ public class ApiKeyTests
         var storage = new InMemorySecureStorage();
         var service = new ApiKeyService(storage) { ReadEnvironmentVariable = _ => "env-key-456" };
 
-        string? result = await service.GetAsync();
+        string? result = await service.GetKeyAsync();
 
         Assert.Equal("env-key-456", result);
     }
@@ -58,7 +62,7 @@ public class ApiKeyTests
     {
         var service = new ApiKeyService(new InMemorySecureStorage());
 
-        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveAsync("   "));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveKeyAsync("   "));
     }
 
     [Fact]
