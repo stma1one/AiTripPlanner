@@ -496,7 +496,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <div class="cover-meta">
       <p><strong>פרויקט יישום:</strong> MauiAiApp (.NET MAUI)</p>
       <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer</p>
-      <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, xUnit v3</p>
+      <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, Google Gemini AI (Google.GenAI), xUnit v3</p>
       <p><strong>שנת לימודים:</strong> 2026</p>
     </div>
   </div>
@@ -2025,6 +2025,48 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">update</span><span class="p">.</span><span class="n">Text</span><span class="p">))</span>
 <span class="w">                </span><span class="k">yield</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">update</span><span class="p">.</span><span class="n">Text</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></code></pre>
+<h2>3. טיפול חכם בשגיאות רשת ו-HTTP (<code>Helpers/AiErrors.cs</code>)</h2>
+<p>כשפונים ל-Gemini (או לכל ספק AI) דרך האינטרנט, <code>HttpRequestException</code> לא אומר בהכרח <em>&quot;אין אינטרנט&quot;</em> — הוא עלול להגיע גם בגלל <strong>מפתח שגוי (<code>401</code>/<code>403</code>)</strong>, <strong>חריגה מהמכסה החינמית (<code>429</code>)</strong>, <strong>שם מודל לא תקין (<code>404</code>)</strong> או <strong>בקשה לא תקינה (<code>400</code>)</strong>.</p>
+<p>לכן ב-<code>AiErrors</code> מפרידים לפי <code>httpEx.StatusCode</code>, ורק כשאין קוד HTTP (<code>null</code>) מציגים הודעת תקלת רשת (עם הסיבה הטכנית בסוגריים כדי שקל יהיה לדבג):</p>
+<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">using</span><span class="w"> </span><span class="nn">System.Net</span><span class="p">;</span>
+
+<span class="k">namespace</span><span class="w"> </span><span class="nn">MauiAiApp.Services</span><span class="p">;</span>
+
+<span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">AiErrors</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="nf">ToFriendlyMessage</span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">exception</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">exception</span><span class="w"> </span><span class="k">switch</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">MissingApiKeyException</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">&quot;לא הוגדר מפתח API. עברו ללשונית ההגדרות ושמרו מפתח.&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">OperationCanceledException</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">&quot;הפעולה בוטלה.&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpRequestException</span><span class="w"> </span><span class="n">httpEx</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">FormatHttpError</span><span class="p">(</span><span class="n">httpEx</span><span class="p">),</span>
+<span class="w">            </span><span class="n">ArgumentException</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">exception</span><span class="p">.</span><span class="n">Message</span><span class="p">,</span>
+<span class="w">            </span><span class="n">FormatException</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">exception</span><span class="p">.</span><span class="n">Message</span><span class="p">,</span>
+<span class="w">            </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="s">$&quot;משהו השתבש בפנייה ל-AI: {exception.Message}&quot;</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="nf">FormatHttpError</span><span class="p">(</span><span class="n">HttpRequestException</span><span class="w"> </span><span class="n">httpEx</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">httpEx</span><span class="p">.</span><span class="n">StatusCode</span><span class="w"> </span><span class="k">switch</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">HttpStatusCode</span><span class="p">.</span><span class="n">Unauthorized</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">HttpStatusCode</span><span class="p">.</span><span class="n">Forbidden</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">                </span><span class="s">&quot;מפתח ה-API אינו תקין או שאין לו הרשאה (401/403). בדקו את המפתח במסך ההגדרות.&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpStatusCode</span><span class="p">.</span><span class="n">TooManyRequests</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">                </span><span class="s">&quot;חרגת ממכסת הקריאות החינמית (429). המתינו דקה ונסו שוב.&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpStatusCode</span><span class="p">.</span><span class="n">NotFound</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">                </span><span class="s">&quot;המודל שנבחר לא נמצא (404). בדקו את שם המודל ב-AiSettings.&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpStatusCode</span><span class="p">.</span><span class="n">BadRequest</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">                </span><span class="s">$&quot;הבקשה נדחתה ע\&quot;י שרת ה-AI (400): {httpEx.Message}&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">HttpStatusCode</span><span class="w"> </span><span class="n">code</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">                </span><span class="s">$&quot;שגיאת שרת AI ({(int)code}): {httpEx.Message}&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="k">null</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">                </span><span class="s">$&quot;אין חיבור לאינטרנט או ששרת ה-AI אינו זמין כרגע ({httpEx.Message}).&quot;</span>
+<span class="w">        </span><span class="p">};</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div></code></pre>
