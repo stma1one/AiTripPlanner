@@ -18,7 +18,7 @@ public class ApiKeyService : IApiKeyService
 
     public Func<string, string?> ReadEnvironmentVariable { get; set; } = Environment.GetEnvironmentVariable;
 
-    public async Task<string?> GetAsync()
+    public async Task<string?> GetKeyAsync()
     {
         string? stored = await secureStorage.GetAsync(StorageKey);
         if (!string.IsNullOrWhiteSpace(stored))
@@ -28,7 +28,7 @@ public class ApiKeyService : IApiKeyService
         return string.IsNullOrWhiteSpace(fromEnv) ? null : fromEnv.Trim();
     }
 
-    public async Task SaveAsync(string apiKey)
+    public async Task SaveKeyAsync(string apiKey)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new ArgumentException("מפתח ה-API אינו יכול להיות ריק.", nameof(apiKey));
@@ -36,13 +36,14 @@ public class ApiKeyService : IApiKeyService
         await secureStorage.SetAsync(StorageKey, apiKey.Trim());
     }
 
-    public void Clear()
+    public Task ClearKeyAsync()
     {
         secureStorage.Remove(StorageKey);
+        return Task.CompletedTask;
     }
 
     public async Task<bool> HasKeyAsync()
     {
-        return await GetAsync() is not null;
+        return await GetKeyAsync() is not null;
     }
 }

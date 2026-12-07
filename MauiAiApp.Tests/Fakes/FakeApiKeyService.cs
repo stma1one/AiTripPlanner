@@ -6,9 +6,9 @@ public class FakeApiKeyService : IApiKeyService
 {
     public string? Key { get; set; }
 
-    public Task<string?> GetAsync() => Task.FromResult(Key);
+    public Task<string?> GetKeyAsync() => Task.FromResult(Key);
 
-    public Task SaveAsync(string apiKey)
+    public Task SaveKeyAsync(string apiKey)
     {
         if (string.IsNullOrWhiteSpace(apiKey))
             throw new ArgumentException("מפתח ריק.", nameof(apiKey));
@@ -16,7 +16,7 @@ public class FakeApiKeyService : IApiKeyService
         return Task.CompletedTask;
     }
 
-    public void Clear() => Key = null;
+    public Task ClearKeyAsync() { Key = null; return Task.CompletedTask; }
 
     public Task<bool> HasKeyAsync() => Task.FromResult(!string.IsNullOrWhiteSpace(Key));
 }

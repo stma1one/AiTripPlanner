@@ -12,8 +12,8 @@ public class ApiKeyTests
         var storage = new InMemorySecureStorage();
         var service = new ApiKeyService(storage) { ReadEnvironmentVariable = _ => null };
 
-        await service.SaveAsync("  test-key-123  ");
-        string? result = await service.GetAsync();
+        await service.SaveKeyAsync("  test-key-123  ");
+        string? result = await service.GetKeyAsync();
 
         Assert.Equal("test-key-123", result);
         Assert.True(await service.HasKeyAsync());
@@ -25,7 +25,7 @@ public class ApiKeyTests
         var storage = new InMemorySecureStorage();
         var service = new ApiKeyService(storage) { ReadEnvironmentVariable = _ => "env-key-456" };
 
-        string? result = await service.GetAsync();
+        string? result = await service.GetKeyAsync();
 
         Assert.Equal("env-key-456", result);
     }
@@ -35,7 +35,7 @@ public class ApiKeyTests
     {
         var service = new ApiKeyService(new InMemorySecureStorage());
 
-        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveAsync("   "));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.SaveKeyAsync("   "));
     }
 
     [Fact]
