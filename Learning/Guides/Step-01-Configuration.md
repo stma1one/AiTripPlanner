@@ -94,9 +94,16 @@ dotnet add package Google.GenAI
 6. **`Validate()` ו-`IsValid` — בדיקת תקינות**
    - מתודה שבודקת שלא הכנסנו ערך לא חוקי (למשל `Model` ריק או `Temperature = 5`), ומחזירה הודעת שגיאה ברורה בעברית אם משהו לא תקין.
 
-### הקוד: `Configuration/AiSettings.cs`
+### שלב מעשי: יצירת תיקיית `Configuration` בפרויקט `MauiAiApp`
 
-עכשיו, אחרי שכל הגדרה ברורה, צרו תיקייה `Configuration` וקובץ `AiSettings.cs`:
+לפני שיוצרים את המחלקות `AiSettings` ו-`ChatOptionsFactory`, נארגן אותן בתיקייה ייעודית בתוך פרויקט **`MauiAiApp`** (כדי לשמור על הפרדה נקייה בין הגדרות לבין `Models`, `Views`, `ViewModels` ו-`Services`):
+
+- **ב-Visual Studio 2026:** לחיצה ימנית על פרויקט **`MauiAiApp`** ב-Solution Explorer ← **`Add`** ← **`New Folder`** ← הקלידו **`Configuration`**.
+- **ב-JetBrains Rider:** לחיצה ימנית על פרויקט **`MauiAiApp`** ← **`Add`** ← **`Directory`** ← הקלידו **`Configuration`**.
+
+לאחר מכן, לחצו לחיצה ימנית על התיקייה **`Configuration`** ← **`Add`** ← **`Class...`** ← צרו קובץ בשם **`AiSettings.cs`**.
+
+### הקוד: `Configuration/AiSettings.cs`
 
 ```csharp
 namespace MauiAiApp.Configuration;
@@ -119,9 +126,9 @@ public class AiSettings
     /// <summary>אורך תשובה מקסימלי (בטוקנים).</summary>
     public int MaxOutputTokens { get; set; } = 1024;
 
-    /// <summary>הוראת מערכת: "האישיות" והכללים של העוזר. נשלחת עם כל בקשה.</summary>
+    /// <summary>הוראת מערכת: "האישיות" והכללים של מדריך הטיולים. נשלחת עם כל בקשה.</summary>
     public string SystemInstruction { get; set; } =
-        "את/ה עוזר/ת לימודי/ת לתלמידי תיכון. ענה/י בעברית, בקצרה ובבהירות.";
+        "את/ה מדריך/ת טיולים חכם/ה וידידותי/ת (TripPlanner AI). ענה/י בעברית ברורה, מעשית וקצרה.";
 
     /// <summary>כמה הודעות אחרונות לשמור בהיסטוריית הצ'אט (שלב 4).</summary>
     public int MaxHistoryMessages { get; set; } = 20;
