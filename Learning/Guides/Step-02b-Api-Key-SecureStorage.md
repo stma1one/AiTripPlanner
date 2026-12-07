@@ -385,7 +385,30 @@ public static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 2. **מה אם תראו באינטרנט או בתיעוד `AddSingleton<ISecureStorage>(_ => SecureStorage.Default)`?**
    התו `_` (קו תחתון) נקרא ב-C# **Discard** ("משתנה לפח"). כשרושמים פונקציית Lambda ב-DI (`sp => ...`), ה-DI Container מעביר לה פרמטר מסוג `IServiceProvider`, וכאשר אנחנו לא צריכים להשתמש בו כלל — כותבים `_` כדי להגיד לקומפיילר ולקורא: *"הפרמטר הזה מגיע, אבל בכוונה אני מתעלם ממנו"*. במקרה שלנו אפשר פשוט להעביר את `SecureStorage.Default` ישירות בלי Lambda ובלי `_`!
 
-ב-`AppShell.xaml` מוסיפים את `SettingsPage` לניווט (`FlyoutItem` / `ShellContent`). מכיוון שהמסך וה-ViewModel רשומים ב-`RegisterViews` וב-`RegisterViewModels`, ה-Shell יוצר את `SettingsPage` דרך ה-DI ומזריק לו אוטומטית את `SettingsViewModel`.
+### עדכון `AppShell.xaml` (הוספת לשונית הגדרות)
+
+ב-`AppShell.xaml` מוסיפים את מרחב השמות `xmlns:views="clr-namespace:MauiAiApp.Views"`, ומעבירים את הניווט ל-`TabBar` עם לשונית **"בית"** ולשונית **"הגדרות"** (`SettingsPage`):
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="MauiAiApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:MauiAiApp"
+    xmlns:views="clr-namespace:MauiAiApp.Views"
+    FlowDirection="RightToLeft"
+    Title="TripPlanner AI">
+
+    <TabBar>
+        <ShellContent Title="בית" ContentTemplate="{DataTemplate local:MainPage}" Route="MainPage" />
+        <ShellContent Title="הגדרות" ContentTemplate="{DataTemplate views:SettingsPage}" Route="SettingsPage" />
+    </TabBar>
+
+</Shell>
+```
+
+מכיוון שהמסך וה-ViewModel רשומים ב-`RegisterViews` וב-`RegisterViewModels`, ה-Shell יוצר את `SettingsPage` דרך ה-DI ומזריק לו אוטומטית את `SettingsViewModel`.
 
 ## 7. הרצה
 1. צרו מפתח ב-Google AI Studio (ראו המדריך הנלווה).

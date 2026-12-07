@@ -495,7 +495,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <div class="cover-divider"></div>
     <div class="cover-meta">
       <p><strong>פרויקט יישום:</strong> MauiAiApp (.NET MAUI)</p>
-      <p><strong>ארכיטקטורה:</strong> Service Layer</p>
+      <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer</p>
       <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, xUnit v3</p>
       <p><strong>שנת לימודים:</strong> 2026</p>
     </div>
@@ -1808,7 +1808,26 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <li><strong>מה אם תראו באינטרנט או בתיעוד <code>AddSingleton&lt;ISecureStorage&gt;(_ =&gt; SecureStorage.Default)</code>?</strong>
 התו <code>_</code> (קו תחתון) נקרא ב-C# <strong>Discard</strong> (&quot;משתנה לפח&quot;). כשרושמים פונקציית Lambda ב-DI (<code>sp =&gt; ...</code>), ה-DI Container מעביר לה פרמטר מסוג <code>IServiceProvider</code>, וכאשר אנחנו לא צריכים להשתמש בו כלל — כותבים <code>_</code> כדי להגיד לקומפיילר ולקורא: <em>&quot;הפרמטר הזה מגיע, אבל בכוונה אני מתעלם ממנו&quot;</em>. במקרה שלנו אפשר פשוט להעביר את <code>SecureStorage.Default</code> ישירות בלי Lambda ובלי <code>_</code>!</li>
 </ol>
-<p>ב-<code>AppShell.xaml</code> מוסיפים את <code>SettingsPage</code> לניווט (<code>FlyoutItem</code> / <code>ShellContent</code>). מכיוון שהמסך וה-ViewModel רשומים ב-<code>RegisterViews</code> וב-<code>RegisterViewModels</code>, ה-Shell יוצר את <code>SettingsPage</code> דרך ה-DI ומזריק לו אוטומטית את <code>SettingsViewModel</code>.</p>
+<h3>עדכון <code>AppShell.xaml</code> (הוספת לשונית הגדרות)</h3>
+<p>ב-<code>AppShell.xaml</code> מוסיפים את מרחב השמות <code>xmlns:views=&quot;clr-namespace:MauiAiApp.Views&quot;</code>, ומעבירים את הניווט ל-<code>TabBar</code> עם לשונית <strong>&quot;בית&quot;</strong> ולשונית <strong>&quot;הגדרות&quot;</strong> (<code>SettingsPage</code>):</p>
+<pre><code class="language-xml"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">XML</span></div><pre class="highlight"><code><span class="cp">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot; ?&gt;</span>
+<span class="nt">&lt;Shell</span>
+<span class="w">    </span><span class="na">x:Class=</span><span class="s">&quot;MauiAiApp.AppShell&quot;</span>
+<span class="w">    </span><span class="na">xmlns=</span><span class="s">&quot;http://schemas.microsoft.com/dotnet/2021/maui&quot;</span>
+<span class="w">    </span><span class="na">xmlns:x=</span><span class="s">&quot;http://schemas.microsoft.com/winfx/2009/xaml&quot;</span>
+<span class="w">    </span><span class="na">xmlns:local=</span><span class="s">&quot;clr-namespace:MauiAiApp&quot;</span>
+<span class="w">    </span><span class="na">xmlns:views=</span><span class="s">&quot;clr-namespace:MauiAiApp.Views&quot;</span>
+<span class="w">    </span><span class="na">FlowDirection=</span><span class="s">&quot;RightToLeft&quot;</span>
+<span class="w">    </span><span class="na">Title=</span><span class="s">&quot;TripPlanner AI&quot;</span><span class="nt">&gt;</span>
+
+<span class="w">    </span><span class="nt">&lt;TabBar&gt;</span>
+<span class="w">        </span><span class="nt">&lt;ShellContent</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;בית&quot;</span><span class="w"> </span><span class="na">ContentTemplate=</span><span class="s">&quot;{DataTemplate local:MainPage}&quot;</span><span class="w"> </span><span class="na">Route=</span><span class="s">&quot;MainPage&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">        </span><span class="nt">&lt;ShellContent</span><span class="w"> </span><span class="na">Title=</span><span class="s">&quot;הגדרות&quot;</span><span class="w"> </span><span class="na">ContentTemplate=</span><span class="s">&quot;{DataTemplate views:SettingsPage}&quot;</span><span class="w"> </span><span class="na">Route=</span><span class="s">&quot;SettingsPage&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">    </span><span class="nt">&lt;/TabBar&gt;</span>
+
+<span class="nt">&lt;/Shell&gt;</span>
+</code></pre></div></code></pre>
+<p>מכיוון שהמסך וה-ViewModel רשומים ב-<code>RegisterViews</code> וב-<code>RegisterViewModels</code>, ה-Shell יוצר את <code>SettingsPage</code> דרך ה-DI ומזריק לו אוטומטית את <code>SettingsViewModel</code>.</p>
 <h2>7. הרצה</h2>
 <ol>
 <li>צרו מפתח ב-Google AI Studio (ראו המדריך הנלווה).</li>
