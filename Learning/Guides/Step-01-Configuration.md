@@ -206,16 +206,23 @@ public static class ChatOptionsFactory
 
 ## 4. רישום ב-Dependency Injection (`MauiProgram.cs`)
 
-### מבנה הרישום המסודר ב-`MauiProgram.cs`
-כמו בכל פרויקט MAUI מסודר, מחלקים את הרישום ב-`MauiProgram.cs` ל-3 פעולות עזר ברורות (`RegisterServices`, `RegisterViewModels`, `RegisterViews`), וקוראים להן מתוך `CreateMauiApp()`:
+### מבנה הרישום המסודר ב-`MauiProgram.cs` (Extension Methods על `MauiAppBuilder`)
+כמו בכל פרויקט MAUI מסודר, מחלקים את הרישום ב-`MauiProgram.cs` ל-3 פעולות הרחבה (Extension Methods) על `MauiAppBuilder` — `RegisterServices()`, `RegisterViewModels()` ו-`RegisterViews()` — ומשרשרים אותן ב-`CreateMauiApp()` בדיוק כמו `.UseMauiApp<App>()` ו-`.ConfigureFonts(...)`:
 
 ```csharp
-RegisterServices(builder);
-RegisterViewModels(builder);
-RegisterViews(builder);
+builder
+    .UseMauiApp<App>()
+    .ConfigureFonts(fonts =>
+    {
+        fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+        fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+    })
+    .RegisterServices()
+    .RegisterViewModels()
+    .RegisterViews();
 ```
 
-בשלב 1 עדיין אין לנו מסכים או ViewModels חדשים, ולכן נתחיל ברישום הגדרות ה-AI בתוך `RegisterServices(MauiAppBuilder builder)` — **בדיוק כמו שרושמים שירות DB או WebService**.
+בשלב 1 עדיין אין לנו מסכים או ViewModels חדשים, ולכן נתחיל ברישום הגדרות ה-AI בתוך `RegisterServices(this MauiAppBuilder builder)` — **בדיוק כמו שרושמים שירות DB או WebService**.
 
 ### הסבר שורה-אחר-שורה (לפני הקוד)
 1. **`AiSettings aiSettings = new AiSettings();`** — יוצר מופע אחד של מחלקת ההגדרות שלנו עם ערכי ברירת המחדל (שימו לב: כותבים את הטיפוס המפורש `AiSettings` ולא `var`, כדי שיהיה ברור מה הטיפוס של המשתנה).
@@ -230,7 +237,7 @@ using MauiAiApp.Configuration;
 ```
 
 ```csharp
-private static void RegisterServices(MauiAppBuilder builder)
+private static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
 {
     // 1. יצירת מופע אחד של הגדרות ה-AI (עם טיפוס מפורש במקום var)
     AiSettings aiSettings = new AiSettings();
@@ -242,16 +249,19 @@ private static void RegisterServices(MauiAppBuilder builder)
 
     // 3. רישום המופע כ-Singleton כדי שכל שירותי ה-AI יקבלו אותו דרך הבנאי
     builder.Services.AddSingleton(aiSettings);
+    return builder;
 }
 
-private static void RegisterViewModels(MauiAppBuilder builder)
+private static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
 {
     // בשלבים הבאים נרשום כאן את ה-ViewModels (AddTransient)
+    return builder;
 }
 
-private static void RegisterViews(MauiAppBuilder builder)
+private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 {
     // בשלבים הבאים נרשום כאן את המסכים (AddTransient)
+    return builder;
 }
 ```
 

@@ -22,11 +22,10 @@ public static class MauiProgram
 			{
 				fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
 				fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-			});
-
-		RegisterServices(builder);
-		RegisterViewModels(builder);
-		RegisterViews(builder);
+			})
+			.RegisterServices()
+			.RegisterViewModels()
+			.RegisterViews();
 
 #if DEBUG
 		builder.Logging.AddDebug();
@@ -38,7 +37,7 @@ public static class MauiProgram
 		return builder.Build();
 	}
 
-	private static void RegisterServices(MauiAppBuilder builder)
+	private static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
 	{
 		// 1. יצירת אובייקט הגדרות ה-AI ובדיקת תקינות כבר בעליית האפליקציה
 		AiSettings aiSettings = new AiSettings();
@@ -67,23 +66,26 @@ public static class MauiProgram
 		builder.Services.AddSingleton<IAiJsonService, ChatClientJsonService>();
 		builder.Services.AddSingleton<IAiMediaService, ChatClientMediaService>();
 		builder.Services.AddSingleton<IMediaPickerService, MauiMediaPickerService>();
+		return builder;
 	}
 
-	private static void RegisterViewModels(MauiAppBuilder builder)
+	private static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
 	{
 		builder.Services.AddTransient<SettingsViewModel>();
 		builder.Services.AddTransient<AskTripViewModel>();
 		builder.Services.AddTransient<TripChatViewModel>();
 		builder.Services.AddTransient<ItineraryViewModel>();
 		builder.Services.AddTransient<LandmarkScannerViewModel>();
+		return builder;
 	}
 
-	private static void RegisterViews(MauiAppBuilder builder)
+	private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 	{
 		builder.Services.AddTransient<SettingsPage>();
 		builder.Services.AddTransient<AskTripPage>();
 		builder.Services.AddTransient<TripChatPage>();
 		builder.Services.AddTransient<ItineraryPage>();
 		builder.Services.AddTransient<LandmarkScannerPage>();
+		return builder;
 	}
 }

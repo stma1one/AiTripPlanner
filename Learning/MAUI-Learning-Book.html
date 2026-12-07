@@ -1193,13 +1193,20 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <p>הפרמטר האופציונלי <code>systemInstructionOverride</code> מאפשר בהמשך למסך מסוים (למשל צ'אט עם &quot;דמות&quot; או מתרגם) לתת למודל הוראת מערכת שונה באופן זמני, בלי לשנות את <code>AiSettings</code> של כל האפליקציה.</p>
 </div></div>
 <h2>4. רישום ב-Dependency Injection (<code>MauiProgram.cs</code>)</h2>
-<h3>מבנה הרישום המסודר ב-<code>MauiProgram.cs</code></h3>
-<p>כמו בכל פרויקט MAUI מסודר, מחלקים את הרישום ב-<code>MauiProgram.cs</code> ל-3 פעולות עזר ברורות (<code>RegisterServices</code>, <code>RegisterViewModels</code>, <code>RegisterViews</code>), וקוראים להן מתוך <code>CreateMauiApp()</code>:</p>
-<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="n">RegisterServices</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
-<span class="n">RegisterViewModels</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
-<span class="n">RegisterViews</span><span class="p">(</span><span class="n">builder</span><span class="p">);</span>
+<h3>מבנה הרישום המסודר ב-<code>MauiProgram.cs</code> (Extension Methods על <code>MauiAppBuilder</code>)</h3>
+<p>כמו בכל פרויקט MAUI מסודר, מחלקים את הרישום ב-<code>MauiProgram.cs</code> ל-3 פעולות הרחבה (Extension Methods) על <code>MauiAppBuilder</code> — <code>RegisterServices()</code>, <code>RegisterViewModels()</code> ו-<code>RegisterViews()</code> — ומשרשרים אותן ב-<code>CreateMauiApp()</code> בדיוק כמו <code>.UseMauiApp&lt;App&gt;()</code> ו-<code>.ConfigureFonts(...)</code>:</p>
+<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="n">builder</span>
+<span class="w">    </span><span class="p">.</span><span class="n">UseMauiApp</span><span class="o">&lt;</span><span class="n">App</span><span class="o">&gt;</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">ConfigureFonts</span><span class="p">(</span><span class="n">fonts</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">fonts</span><span class="p">.</span><span class="n">AddFont</span><span class="p">(</span><span class="s">&quot;OpenSans-Regular.ttf&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;OpenSansRegular&quot;</span><span class="p">);</span>
+<span class="w">        </span><span class="n">fonts</span><span class="p">.</span><span class="n">AddFont</span><span class="p">(</span><span class="s">&quot;OpenSans-Semibold.ttf&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;OpenSansSemibold&quot;</span><span class="p">);</span>
+<span class="w">    </span><span class="p">})</span>
+<span class="w">    </span><span class="p">.</span><span class="n">RegisterServices</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">RegisterViewModels</span><span class="p">()</span>
+<span class="w">    </span><span class="p">.</span><span class="n">RegisterViews</span><span class="p">();</span>
 </code></pre></div></code></pre>
-<p>בשלב 1 עדיין אין לנו מסכים או ViewModels חדשים, ולכן נתחיל ברישום הגדרות ה-AI בתוך <code>RegisterServices(MauiAppBuilder builder)</code> — <strong>בדיוק כמו שרושמים שירות DB או WebService</strong>.</p>
+<p>בשלב 1 עדיין אין לנו מסכים או ViewModels חדשים, ולכן נתחיל ברישום הגדרות ה-AI בתוך <code>RegisterServices(this MauiAppBuilder builder)</code> — <strong>בדיוק כמו שרושמים שירות DB או WebService</strong>.</p>
 <h3>הסבר שורה-אחר-שורה (לפני הקוד)</h3>
 <ol>
 <li><strong><code>AiSettings aiSettings = new AiSettings();</code></strong> — יוצר מופע אחד של מחלקת ההגדרות שלנו עם ערכי ברירת המחדל (שימו לב: כותבים את הטיפוס המפורש <code>AiSettings</code> ולא <code>var</code>, כדי שיהיה ברור מה הטיפוס של המשתנה).</li>
@@ -1210,7 +1217,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <h3>הקוד ב-<code>MauiProgram.cs</code></h3>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">using</span><span class="w"> </span><span class="nn">MauiAiApp.Configuration</span><span class="p">;</span>
 </code></pre></div></code></pre>
-<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">RegisterServices</span><span class="p">(</span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
+<pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="nf">RegisterServices</span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="c1">// 1. יצירת מופע אחד של הגדרות ה-AI (עם טיפוס מפורש במקום var)</span>
 <span class="w">    </span><span class="n">AiSettings</span><span class="w"> </span><span class="n">aiSettings</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">AiSettings</span><span class="p">();</span>
@@ -1222,16 +1229,19 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 
 <span class="w">    </span><span class="c1">// 3. רישום המופע כ-Singleton כדי שכל שירותי ה-AI יקבלו אותו דרך הבנאי</span>
 <span class="w">    </span><span class="n">builder</span><span class="p">.</span><span class="n">Services</span><span class="p">.</span><span class="n">AddSingleton</span><span class="p">(</span><span class="n">aiSettings</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">builder</span><span class="p">;</span>
 <span class="p">}</span>
 
-<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">RegisterViewModels</span><span class="p">(</span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
+<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="nf">RegisterViewModels</span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="c1">// בשלבים הבאים נרשום כאן את ה-ViewModels (AddTransient)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">builder</span><span class="p">;</span>
 <span class="p">}</span>
 
-<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">RegisterViews</span><span class="p">(</span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
+<span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="nf">RegisterViews</span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="n">MauiAppBuilder</span><span class="w"> </span><span class="n">builder</span><span class="p">)</span>
 <span class="p">{</span>
 <span class="w">    </span><span class="c1">// בשלבים הבאים נרשום כאן את המסכים (AddTransient)</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">builder</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div></code></pre>
 <h3>אורך חיים (Lifetime) — למה <code>AddSingleton</code>? והאם צריך נעילה / סמפור?</h3>
