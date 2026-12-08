@@ -15,6 +15,7 @@
 ![תרשים שלב 7 — החלפת ספק AI בשכבה 3 בלבד](../Images/Step-07-Providers-Swap-Flow-overview.png)
 
 > **קריאה נוספת:**
+> - **נספח 7ב' בספר זה (`Step-07b-Ollama-And-Gemma-Guide`):** מדריך מעשי להורדה והתקנה של Ollama, השוואת מודלי **Gemma** של גוגל, חיבור אמולטור/טלפון ל-Ollama, והסבר על הרצת Gemma ישירות על הטלפון (On-Device).
 > - [Microsoft Learn — תיעוד Microsoft.Extensions.AI ורשימת ספקים](https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai)
 
 ---

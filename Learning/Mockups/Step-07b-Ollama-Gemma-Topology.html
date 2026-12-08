@@ -1,0 +1,214 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 07b — איפה רץ המודל? ענן (Gemini) מול Ollama במחשב מול Gemma על הטלפון</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 18px;
+    direction: rtl;
+  }
+  .canvas {
+    width: 1020px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .col {
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+  }
+  .col-head {
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  .col-head small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+  .ch-local { background: #e0e7ff; color: #3730a3; border-bottom: 1.5px solid #a5b4fc; }
+  .ch-cloud { background: #d1fae5; color: #065f46; border-bottom: 1.5px solid #6ee7b7; }
+  .ch-phone { background: #fef3c7; color: #92400e; border-bottom: 1.5px solid #fcd34d; }
+
+  .col-body {
+    flex: 1;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 11.6px;
+    line-height: 1.48;
+  }
+  .box {
+    border-radius: 8px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+  }
+  .box strong { display: block; margin-bottom: 2px; }
+  .arrow-down {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #4338ca;
+  }
+  .arrow-down.g { color: #059669; }
+  .arrow-down.a { color: #b45309; }
+
+  .code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 10.8px;
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 4px;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 4px;
+  }
+  .t-green { background: #dcfce7; color: #166534; }
+  .t-blue { background: #dbeafe; color: #1e40af; }
+  .t-amber { background: #fef3c7; color: #92400e; }
+
+  .footer-note {
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="canvas" data-capture-root>
+  <div class="header" data-block="block1-header">
+    <h1>איפה רץ המודל? · השוואת 3 מסלולי הרצה ל-.NET MAUI (Ollama · Gemini · On-Device Gemma)</h1>
+    <p>מה עובד מהקופסה עם IChatClient, איך טלפון מדבר עם Ollama במחשב, ומתי מריצים Gemma ממש בתוך הטלפון</p>
+  </div>
+
+  <div class="grid3" data-block="block2-paths">
+    <!-- Col 1: Ollama on PC -->
+    <div class="col">
+      <div class="col-head ch-local">
+        1. Ollama על המחשב (מקומי)
+        <small>חינמי · ללא API Key · ללא אינטרנט</small>
+      </div>
+      <div class="col-body">
+        <div class="box">
+          <strong>📱 אפליקציית MAUI</strong>
+          רצה על Windows, אמולטור Android או טלפון באותו Wi-Fi.
+        </div>
+        <div class="arrow-down">▼ HTTP פורט <span class="code">11434</span> ▼</div>
+        <div class="box">
+          <strong>🖥️ שרת Ollama במחשב</strong>
+          Windows: <span class="code">localhost:11434</span><br/>
+          Emulator: <span class="code">10.0.2.2:11434</span><br/>
+          Wi-Fi: <span class="code">192.168.x.x:11434</span>
+        </div>
+        <div class="box">
+          <strong>מודלים מומלצים:</strong>
+          <span class="code">gemma3:4b</span> (טקסט, JSON, Vision)<br/>
+          <span class="code">llama3.2</span> / <span class="code">gemma3-tools</span> (גם לכלים!)
+        </div>
+        <div><span class="tag t-blue">0 שינויים ב-ViewModels/Services</span></div>
+      </div>
+    </div>
+
+    <!-- Col 2: Gemini Cloud -->
+    <div class="col">
+      <div class="col-head ch-cloud">
+        2. Google Gemini API (ענן)
+        <small>ברירת המחדל בקורס · עובד מכל טלפון</small>
+      </div>
+      <div class="col-body">
+        <div class="box">
+          <strong>📱 אפליקציית MAUI</strong>
+          עובדת על כל טלפון אמיתי, גם מחוץ לבית על רשת סלולרית.
+        </div>
+        <div class="arrow-down g">▼ HTTPS מאובטח ▼</div>
+        <div class="box">
+          <strong>☁️ Google AI Studio / Gemini</strong>
+          מפתח חינמי (<span class="code">AQ.</span>) נשמר מוצפן ב-<span class="code">SecureStorage</span>.
+        </div>
+        <div class="box">
+          <strong>תמיכה מלאה בכל השלבים:</strong>
+          טקסט + Streaming (3), כלים (4), JSON Schema (5), תמונה/שמע/וידאו (6).
+        </div>
+        <div><span class="tag t-green">מומלץ לפרויקט בגרות 5 יח"ל</span></div>
+      </div>
+    </div>
+
+    <!-- Col 3: On-Device Gemma -->
+    <div class="col">
+      <div class="col-head ch-phone">
+        3. Gemma ישירות בטלפון (On-Device)
+        <small>אופליין מלא · ללא מחשב וללא שרת</small>
+      </div>
+      <div class="col-body">
+        <div class="box">
+          <strong>📱 אפליקציית MAUI (Android)</strong>
+          המודל (<span class="code">Gemma 3 / 3n E2B</span>) יושב כקובץ 1–2.5 GB בתוך המכשיר.
+        </div>
+        <div class="arrow-down a">▼ Native Interop / ONNX ▼</div>
+        <div class="box">
+          <strong>⚙️ מנוע הרצה על המעבד/GPU</strong>
+          Google AI Edge (<span class="code">LiteRT-LM</span> / <span class="code">MediaPipe</span> ב-Kotlin) או <span class="code">OnnxRuntime</span> ב-C#.
+        </div>
+        <div class="box">
+          <strong>מגבלות חשובות:</strong>
+          איטי בטלפונים חלשים, צורך הרבה RAM, ודורש מימוש <span class="code">IChatClient</span> ייעודי.
+        </div>
+        <div><span class="tag t-amber">הרחבת מצטיינים מתקדמת</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note" data-block="block3-note">
+    <strong>השורה התחתונה:</strong> <strong>Ollama</strong> עצמו רץ על המחשב (ולא מותקן בתוך אפליקציית Android), אבל אפליקציית ה-MAUI שעל הטלפון או האמולטור יכולה להתחבר אליו בקלות ברשת המקומית. להרצה <strong>ישירות על הטלפון בלי מחשב</strong>, משתמשים במודלי <strong>Gemma</strong> דרך MediaPipe / LiteRT-LM או ONNX Runtime.
+  </div>
+</div>
+</body>
+</html>
