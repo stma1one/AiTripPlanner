@@ -190,6 +190,11 @@ public class GeminiChatClientFactory : IChatClientFactory
 2. **החלפה לשרת מתווך (Backend Proxy) בעתיד:** באפליקציה אמיתית לפרודקשן, כשעוברים משימוש ישיר ב-SDK לקריאת `HttpClient` מול השרת שלכם, פשוט כותבים `HttpAiTextService : IAiTextService` — ו-`AskTripViewModel` לא משתנה בשורה אחת.
 3. **חשיפת חוזה מינימלי:** ה-ViewModel רואה רק את שתי הפעולות שהוא צריך (`AskAsync` ו-`StreamAsync`) ולא נחשף לפרטי המימוש.
 
+### למה גם `ChatClientTextService` מקבל `AiSettings` אם `IChatClientFactory` כבר קיבל אותו?
+כל אחד מהם משתמש בחלק אחר מאותו מופע Singleton של `AiSettings`:
+- **`GeminiChatClientFactory`** לוקח מ-`AiSettings` רק את **`settings.Model`** כדי לדעת **לאיזה מודל להתחבר** (`.AsIChatClient(settings.Model)`). ה-`IChatClient` עצמו לא שומר בתוכו `Temperature` או `SystemInstruction`.
+- **`ChatClientTextService`** לוקח מ-`AiSettings` את **הגדרות ההתנהגות של הקריאה** (`Temperature`, `MaxOutputTokens`, `SystemInstruction`) ומייצר מהן `ChatOptions` נקי דרך `ChatOptionsFactory.Create(settings)` כדי להעביר אותו ל-`GetResponseAsync` / `GetStreamingResponseAsync`.
+
 ### שדות ופעולות ב-`ChatClientTextService`
 
 | שם | סוג | תפקיד |
