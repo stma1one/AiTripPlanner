@@ -27,6 +27,9 @@
 ![צילום מסך חי של TripChatPage בסוף השלב](../Images/TripChatPage-live.png)
 
 **איך הזרימה עובדת (צעד אחר צעד)?**
+
+![תרשים זרימה שלב 4 — הפרדה בין המסך והנתונים, הכנה ושירות, ומעבר ל-AI וחזרה](../Images/Step-04-Chat-Sequence-Flow-overview.png)
+
 1. המשתמש מקליד הודעה ב-`TripChatPage` ולוחץ **"שליחה"**.
 2. `TripChatViewModel` מוסיף את ההודעה ל-`ObservableCollection<ChatMessage>` וקורא ל-`IAiChatService.SendAsync(Messages)`.
 3. `ChatClientChatService` ממיר את ההיסטוריה דרך `ChatClientMessageMapper` (עד `MaxHistoryMessages`) ומצרף את רשימת הכלים (`AITool`) ל-`ChatOptions`.

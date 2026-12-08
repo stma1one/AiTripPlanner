@@ -1,0 +1,252 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 04 — תרשים זרימה: מסך ונתונים ← שירות וכלים ← AI וחזרה</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 18px;
+    direction: rtl;
+  }
+  .canvas {
+    width: 1020px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+
+  /* 3 Swimlane column headers */
+  .lanes-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .lane-hdr {
+    border-radius: 10px;
+    padding: 9px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13.5px;
+    border: 1.5px solid #cbd5e1;
+  }
+  .lane-hdr small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .lh-ui { background: #ede9fe; border-color: #8b5cf6; color: #5b21b6; }
+  .lh-srv { background: #e0e7ff; border-color: #4f46e5; color: #3730a3; }
+  .lh-ai { background: #d1fae5; border-color: #059669; color: #065f46; }
+
+  /* Flow rows */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+  .step-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .cell {
+    min-height: 54px;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 11.8px;
+    line-height: 1.45;
+  }
+  .cell-empty {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 5px,
+      rgba(148, 163, 184, 0.14) 5px,
+      rgba(148, 163, 184, 0.14) 6px
+    );
+    border-radius: 8px;
+    min-height: 36px;
+  }
+  .c-ui { background: #faf5ff; border: 1.5px solid #c4b5fd; }
+  .c-srv { background: #eef2ff; border: 1.5px solid #a5b4fc; }
+  .c-tool { background: #fefce8; border: 2px solid #eab308; }
+  .c-ai { background: #ecfdf5; border: 1.5px solid #6ee7b7; }
+
+  .span-2-right { grid-column: 1 / 3; }
+  .span-2-left { grid-column: 2 / 4; }
+
+  .step-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .sb-ui { background: #7c3aed; color: #ffffff; }
+  .sb-srv { background: #4338ca; color: #ffffff; }
+  .sb-tool { background: #ca8a04; color: #ffffff; }
+  .sb-ai { background: #059669; color: #ffffff; }
+
+  .dir-tag {
+    float: left;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+  }
+  .code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.2px;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 4px;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+  .footer-note {
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="canvas" data-capture-root>
+  <div class="header" data-block="block1-header">
+    <h1>תרשים זרימה (שלב 4) · מהמסך והנתונים ← הכנה ושירות ← Gemini API וחזרה</h1>
+    <p>הפרדה ברורה בין 3 המסלולים: מה קורה ב-UI ובנתונים, מה קורה בשירות ובכלי ה-C#, ומה קורה בענן אצל ה-AI</p>
+  </div>
+
+  <div class="lanes-head" data-block="block2-lanes">
+    <div class="lane-hdr lh-ui">
+      📱 מסך ונתונים (UI &amp; Data)
+      <small>TripChatPage · TripChatViewModel · Messages</small>
+    </div>
+    <div class="lane-hdr lh-srv">
+      ⚙️ הכנה, שירות וכלי C# (Service)
+      <small>ChatClientChatService · Mapper · TravelTools</small>
+    </div>
+    <div class="lane-hdr lh-ai">
+      ☁️ שרת AI חיצוני (Gemini API)
+      <small>מודל השפה בענן (Stateless)</small>
+    </div>
+  </div>
+
+  <div class="flow" data-block="block3-steps">
+    <!-- Step 1 -->
+    <div class="step-row">
+      <div class="cell c-ui">
+        <span class="step-badge sb-ui">1</span>
+        <strong>קליטת הודעה ועדכון נתונים:</strong>
+        המשתמש שולח <em>"כמה זה 150 EUR בשקלים?"</em> ← נוסף ל-<span class="code">Messages</span> (<span class="code">ObservableCollection</span>).
+      </div>
+      <div class="cell-empty"></div>
+      <div class="cell-empty"></div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-srv">
+        <span class="step-badge sb-srv">2</span>
+        <strong>הכנת המידע לשליחה:</strong>
+        <span class="code">ChatClientMessageMapper</span> ממיר עד <span class="code">MaxHistoryMessages</span>, ו-<span class="code">ChatOptionsFactory</span> מצרף את רשימת הכלים (<span class="code">AITool</span>).
+      </div>
+      <div class="cell-empty"></div>
+    </div>
+
+    <!-- Step 3: Service -> AI -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-srv span-2-left">
+        <span class="dir-tag">◀ מעבר ל-AI (HTTPS)</span>
+        <span class="step-badge sb-srv">3</span>
+        <strong>שליחה ראשונה ל-Gemini:</strong>
+        <span class="code">IChatClient.GetResponseAsync(messages, options)</span> שולח לענן את ההיסטוריה + תיאורי <span class="code">[Description]</span> של הכלים.
+      </div>
+    </div>
+
+    <!-- Step 4: AI decides to call tool -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-ai span-2-left">
+        <span class="dir-tag">חזרה מה-AI ▶</span>
+        <span class="step-badge sb-ai">4</span>
+        <strong>ה-AI מבקש להפעיל כלי (בלי לנחש!):</strong>
+        Gemini מחזיר בקשת Function Call: <span class="code">ConvertToShekels(150, "EUR")</span>.
+      </div>
+    </div>
+
+    <!-- Step 5: Local C# Tool Execution -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-tool">
+        <span class="step-badge sb-tool">5</span>
+        <strong>הרצת קוד C# מקומית:</strong>
+        שכבת <span class="code">.UseFunctionInvocation()</span> מריצה אוטומטית את <span class="code">TravelTools.ConvertToShekels</span> ← מחזירה <span class="code">"150 EUR = 600 ₪"</span>.
+      </div>
+      <div class="cell-empty"></div>
+    </div>
+
+    <!-- Step 6: Tool result -> AI -> Final Hebrew text -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-ai span-2-left">
+        <span class="dir-tag">◀ שליחת תוצאה וחזרה סופית ▶</span>
+        <span class="step-badge sb-ai">6</span>
+        <strong>ניסוח תשובה סופית:</strong>
+        תוצאת הכלי נשלחת ל-Gemini ← Gemini מחזיר תשובה טבעית ומדויקת בעברית: <em>"150 אירו שווים כ-600 ₪..."</em>.
+      </div>
+    </div>
+
+    <!-- Step 7: Return to UI & Data -->
+    <div class="step-row">
+      <div class="cell c-ui span-2-right">
+        <span class="dir-tag">חזרה למסך ▶</span>
+        <span class="step-badge sb-ui">7</span>
+        <strong>עדכון הנתונים והמסך:</strong>
+        <span class="code">TripChatViewModel</span> מוסיף את תשובת המודל ל-<span class="code">Messages</span> ← ה-<span class="code">CollectionView</span> ב-<span class="code">TripChatPage</span> מציג את ההודעה למשתמש ומכבה <span class="code">IsLoading</span>.
+      </div>
+      <div class="cell-empty"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <strong>שימו לב להפרדה:</strong> המסך (<span class="code">TripChatPage</span>) וה-ViewModel בכלל לא יודעים על שלבים 4–6! הם רק קוראים ל-<span class="code">chatService.SendAsync(Messages)</span> ומקבלים חזרה מחרוזת תשובה מוכנה.
+  </div>
+</div>
+</body>
+</html>
