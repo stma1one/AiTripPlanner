@@ -67,6 +67,17 @@
 - המחלקה שלנו **לא שולחת שום בקשה ל-Gemini** — יש לה פעולה אחת בלבד (`GetChatClientAsync`) שמייצרת ומנהלת אובייקט `IChatClient` (וגם מונעת בלבול עם `Google.GenAI.Client` עצמו).
 - ב-.NET, הסיומת **`Factory`** היא מוסכמת שמות סטנדרטית למחלקה שתפקידה לייצר אובייקטים אחרים — בדיוק כמו `IHttpClientFactory` בספריית `.NET` או `ChatOptionsFactory` שבנינו בשלב 1.
 
+### שדות ופעולות ב-`GeminiChatClientFactory`
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `apiKeyService` | שדה (`IApiKeyService`) | שולף את מפתח ה-API העדכני מ-`SecureStorage` |
+| `settings` | שדה (`AiSettings`) | מספק את שם המודל (`settings.Model`) |
+| `sdkClient` | שדה (`Client?`) | המופע הפנימי של `Google.GenAI` לשמירה ולשחרור מסודר |
+| `chatClient` | שדה (`IChatClient?`) | המופע המאוחד שנשמר במטמון (Cache) בין קריאות |
+| `cachedKey` | שדה (`string?`) | המפתח שאיתו נוצר הלקוח — לזיהוי שינוי מפתח בזמן ריצה |
+| `GetChatClientAsync()` | פעולה (`Task<IChatClient>`) | מחזירה לקוח מוכן; יוצרת מחדש רק אם אין לקוח או שהמפתח השתנה |
+
 ### הקוד: `Services/IChatClientFactory.cs` ו-`Services/GeminiChatClientFactory.cs`
 
 ```csharp
@@ -75,12 +86,12 @@ using Microsoft.Extensions.AI;
 namespace MauiAiApp.Services;
 
 /// <summary>
-/// Creates and manages a unified <see cref="IChatClient"/> instance for the configured AI provider.
+/// Creates and manages a unified IChatClient instance for the configured AI provider.
 /// </summary>
 public interface IChatClientFactory
 {
     /// <summary>
-    /// Returns a ready-to-use <see cref="IChatClient"/> initialized with the current API key and model.
+    /// Returns a ready-to-use IChatClient initialized with the current API key and model.
     /// </summary>
     Task<IChatClient> GetChatClientAsync();
 }
@@ -96,7 +107,7 @@ namespace MauiAiApp.Services;
 
 /// <summary>
 /// The only class in the project that references Google.GenAI.
-/// Bridges Gemini into the provider-agnostic <see cref="IChatClient"/> abstraction.
+/// Bridges Gemini into the provider-agnostic IChatClient abstraction.
 /// </summary>
 public class GeminiChatClientFactory : IChatClientFactory
 {
@@ -107,7 +118,7 @@ public class GeminiChatClientFactory : IChatClientFactory
     private string? cachedKey;
 
     /// <summary>
-    /// Initializes a new instance of <see cref="GeminiChatClientFactory"/>.
+    /// Initializes a new instance of GeminiChatClientFactory.
     /// </summary>
     public GeminiChatClientFactory(IApiKeyService apiKeyService, AiSettings settings)
     {
@@ -116,7 +127,7 @@ public class GeminiChatClientFactory : IChatClientFactory
     }
 
     /// <summary>
-    /// Retrieves the cached <see cref="IChatClient"/> or creates a new one if the API key changed.
+    /// Retrieves the cached IChatClient or creates a new one if the API key changed.
     /// </summary>
     public async Task<IChatClient> GetChatClientAsync()
     {
@@ -147,17 +158,6 @@ public class GeminiChatClientFactory : IChatClientFactory
 }
 ```
 
-### שדות ופעולות ב-`GeminiChatClientFactory`
-
-| שם | סוג | תפקיד |
-| :--- | :--- | :--- |
-| `apiKeyService` | שדה (`IApiKeyService`) | שולף את מפתח ה-API העדכני מ-`SecureStorage` |
-| `settings` | שדה (`AiSettings`) | מספק את שם המודל (`settings.Model`) |
-| `sdkClient` | שדה (`Client?`) | המופע הפנימי של `Google.GenAI` לשמירה ולשחרור מסודר |
-| `chatClient` | שדה (`IChatClient?`) | המופע המאוחד שנשמר במטמון (Cache) בין קריאות |
-| `cachedKey` | שדה (`string?`) | המפתח שאיתו נוצר הלקוח — לזיהוי שינוי מפתח בזמן ריצה |
-| `GetChatClientAsync()` | פעולה (`Task<IChatClient>`) | מחזירה לקוח מוכן; יוצרת מחדש רק אם אין לקוח או שהמפתח השתנה |
-
 ### מושגים חשובים מאחורי הקוד
 
 1. **מהו `Dispose()`?**
@@ -177,10 +177,18 @@ public class GeminiChatClientFactory : IChatClientFactory
 
 ## 2. שירות הטקסט: `IAiTextService` ו-`ChatClientTextService`
 
+![שכבה 2 — שירותים והפשטה אחידה: IAiTextService ו-ChatClientTextService](../Images/Step-03-Gemini-Connection-Flow-block3-block3.png)
+
 ### מטרת המחלקה
 `ChatClientTextService` (שכבה 2) היא השירות שמדבר מול המודל עבור שאלות בודדות (ללא היסטוריית שיחה). היא אינה מכירה כלל את `Google.GenAI` — היא מקבלת `IChatClient` מהמפעל ו-`ChatOptions` מ-`ChatOptionsFactory`, ומציעה שתי דרכי עבודה:
 - **שאלה רגילה (`AskAsync`):** שולחת את השאלה, מחכה עד שכל התשובה מוכנה בשרת, ומחזירה מחרוזת אחת שלמה (`Task<string>`). מתאים לתשובות קצרות או כשרוצים את כל הטקסט בבת אחת.
 - **זרימה — Streaming (`StreamAsync`):** השרת מזרים את התשובה בחתיכות קטנות (Chunks) תוך כדי יצירה, והמסך מציג כל מילה מיד כשהיא מגיעה — חוויית משתמש מהירה בהרבה (כמו ChatGPT / Gemini), עם אפשרות לעצור באמצע.
+
+### למה צריך את הממשק `IAiTextService`? אי אפשר לוותר עליו?
+אפשר טכנית להזריק ישירות את `ChatClientTextService`, אבל הממשק `IAiTextService` נותן שלושה יתרונות מרכזיים:
+1. **בדיקות יחידה נקיות (`AskTripTests`):** בבדיקות של `AskTripViewModel` מזריקים `FakeAiTextService` פשוט (שמחזיר טקסט קבוע או זורק שגיאה מבוקרת) — בלי שום תלות ב-`IChatClientFactory`, במפתח API או באינטרנט.
+2. **החלפה לשרת מתווך (Backend Proxy) בעתיד:** באפליקציה אמיתית לפרודקשן, כשעוברים משימוש ישיר ב-SDK לקריאת `HttpClient` מול השרת שלכם, פשוט כותבים `HttpAiTextService : IAiTextService` — ו-`AskTripViewModel` לא משתנה בשורה אחת.
+3. **חשיפת חוזה מינימלי:** ה-ViewModel רואה רק את שתי הפעולות שהוא צריך (`AskAsync` ו-`StreamAsync`) ולא נחשף לפרטי המימוש.
 
 ### שדות ופעולות ב-`ChatClientTextService`
 
@@ -279,11 +287,17 @@ public class ChatClientTextService : IAiTextService
 
 ## 3. טיפול בשגיאות: `MissingApiKeyException` ו-`AiErrors`
 
+![תשתית חוצה-שכבות — כרטיס טיפול בשגיאות (שלב 3)](../Images/Step-03-Gemini-Connection-Flow-block5-block5.png)
+
 כשפונים למודל AI דרך האינטרנט, לא בהכרח שהקריאה תצליח. הפעולה עשויה להיכשל בגלל סיבות שונות כגון מפתח API חסר או שגוי, חריגה ממכסת הקריאות החינמית, שם מודל לא תקין, ביטול הקריאה ע"י המשתמש או ניתוק זמני מהאינטרנט.
 
 **מטרת המחלקה `AiErrors`:** לתרגם חריגות טכניות של .NET ו-HTTP (`MissingApiKeyException`, `OperationCanceledException`, `HttpRequestException` ועוד) להודעות ברורות, מדויקות וידידותיות בעברית שמוצגות למשתמש על המסך.
 
-במיוחד, `HttpRequestException` לא אומר בהכרח *"אין אינטרנט"* — הוא יכול להגיע גם בגלל **מפתח שגוי (`401`/`403`)**, **חריגה מהמכסה החינמית (`429`)**, **שם מודל לא תקין (`404`)** או **בקשה לא תקינה (`400`)**. לכן `AiErrors` בודק את `httpEx.StatusCode`, ורק כשאין קוד HTTP (`null`) מציג הודעת תקלת רשת (עם הסיבה הטכנית בסוגריים כדי שקל יהיה לדבג):
+במיוחד, `HttpRequestException` לא אומר בהכרח *"אין אינטרנט"* — הוא יכול להגיע גם בגלל **מפתח שגוי (`401`/`403`)**, **חריגה מהמכסה החינמית (`429`)**, **שם מודל לא תקין (`404`)** או **בקשה לא תקינה (`400`)**. לכן `AiErrors` בודק את `httpEx.StatusCode`, ורק כשאין קוד HTTP (`null`) מציג הודעת תקלת רשת (עם הסיבה הטכנית בסוגריים כדי שקל יהיה לדבג).
+
+> **קריאה נוספת על קודי שגיאה:**
+> - [Google AI Studio — פתרון תקלות וקודי שגיאה ב-Gemini API](https://aistudio.google.com/docs/troubleshooting)
+> - [MDN — מדריך קודי הסטטוס של HTTP (400, 401, 403, 404, 429, 500)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)
 
 ```csharp
 namespace MauiAiApp.Services;
@@ -351,10 +365,17 @@ public static class AiErrors
 
 ## 4. ה-ViewModel: `ViewModels/AskTripViewModel.cs`
 
-`AskTripViewModel` יורש מ-`BaseViewModel` ומחבר בין המסך ל-`IAiTextService`:
-- `AskCommand` ו-`StreamCommand` פעילים רק כש-`CanSubmit()` מחזיר `true` (יש טקסט בשאלה ואין טעינה פעילה).
-- `StopCommand` פעיל רק בזמן טעינה (`() => IsLoading`) ומפעיל `cancellation?.Cancel()`.
-- ב-`finally` תמיד משחררים את `cancellation` (`Dispose()`) ומחזירים `IsLoading = false`.
+![שכבה 1 — תצוגה ו-MVVM: AskTripPage ו-AskTripViewModel](../Images/Step-03-Gemini-Connection-Flow-block2-block2.png)
+
+`AskTripViewModel` יורש מ-`BaseViewModel` ומחבר בין מסך `AskTripPage` לבין `IAiTextService`.
+
+### פקודות ה-ViewModel (`ICommand`)
+
+| פקודה | פעולה מופעלת | תנאי `CanExecute` | תיאור |
+| :--- | :--- | :--- | :--- |
+| `AskCommand` | `AskAsync()` | `!IsLoading` ו-`Prompt` לא ריק | שולח שאלה רגילה ומציג את התשובה המלאה |
+| `StreamCommand` | `StreamAsync()` | `!IsLoading` ו-`Prompt` לא ריק | מזרים את התשובה מילה-אחרי-מילה בזמן אמת |
+| `StopCommand` | `Stop()` | `IsLoading == true` | מפעיל `cancellation?.Cancel()` לעצירת הזרימה |
 
 ```csharp
 using System.Windows.Input;
@@ -370,6 +391,9 @@ public class AskTripViewModel : BaseViewModel
     private readonly IAiTextService aiTextService;
     private CancellationTokenSource? cancellation;
 
+    /// <summary>
+    /// Initializes commands and injects the provider-agnostic text service.
+    /// </summary>
     public AskTripViewModel(IAiTextService aiTextService)
     {
         this.aiTextService = aiTextService;
@@ -379,6 +403,10 @@ public class AskTripViewModel : BaseViewModel
     }
 
     private string prompt = string.Empty;
+
+    /// <summary>
+    /// The travel question entered by the user.
+    /// </summary>
     public string Prompt
     {
         get => prompt;
@@ -394,6 +422,10 @@ public class AskTripViewModel : BaseViewModel
     }
 
     private string answer = string.Empty;
+
+    /// <summary>
+    /// The AI response text displayed on screen (updated incrementally during streaming).
+    /// </summary>
     public string Answer
     {
         get => answer;
@@ -407,6 +439,10 @@ public class AskTripViewModel : BaseViewModel
     }
 
     private int chunkCount;
+
+    /// <summary>
+    /// Number of text chunks received during the latest streaming call.
+    /// </summary>
     public int ChunkCount
     {
         get => chunkCount;
@@ -419,12 +455,23 @@ public class AskTripViewModel : BaseViewModel
         }
     }
 
+    /// <summary>Command for sending a standard (non-streaming) question.</summary>
     public ICommand AskCommand { get; }
+
+    /// <summary>Command for sending a streaming question.</summary>
     public ICommand StreamCommand { get; }
+
+    /// <summary>Command for canceling an active streaming request.</summary>
     public ICommand StopCommand { get; }
 
+    /// <summary>
+    /// Returns true when the prompt is not empty and no request is currently running.
+    /// </summary>
     private bool CanSubmit() => !IsLoading && !string.IsNullOrWhiteSpace(Prompt);
 
+    /// <summary>
+    /// Re-evaluates command CanExecute states whenever IsLoading changes.
+    /// </summary>
     protected override void OnIsLoadingChanged()
     {
         ((Command)AskCommand).ChangeCanExecute();
@@ -432,6 +479,9 @@ public class AskTripViewModel : BaseViewModel
         ((Command)StopCommand).ChangeCanExecute();
     }
 
+    /// <summary>
+    /// Sends the prompt and waits for the full AI answer.
+    /// </summary>
     public async Task AskAsync()
     {
         if (!CanSubmit())
@@ -456,6 +506,9 @@ public class AskTripViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Streams the AI answer chunk by chunk and supports cancellation via Stop().
+    /// </summary>
     public async Task StreamAsync()
     {
         if (!CanSubmit())
@@ -491,6 +544,9 @@ public class AskTripViewModel : BaseViewModel
         }
     }
 
+    /// <summary>
+    /// Cancels the currently running streaming request, if any.
+    /// </summary>
     public void Stop()
     {
         cancellation?.Cancel();
@@ -569,61 +625,41 @@ public partial class AskTripPage : ContentPage
 
 ## 6. רישום ב-DI (`MauiProgram.cs`) ועדכון `AppShell.xaml`
 
-### א. רישום השירותים, ה-ViewModel והמסך ב-`MauiProgram.cs`
+### א. תוספות ב-`MauiProgram.cs` (מסומנות במרקר)
 
-מוסיפים את השורות החדשות בתוך שלוש מתודות ההרחבה שלנו:
-
-```csharp
-private static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
+<pre dir="ltr" style="direction:ltr;text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;"><code>private static MauiAppBuilder RegisterServices(this MauiAppBuilder builder)
 {
-    AiSettings aiSettings = new AiSettings();
-    string? settingsError = aiSettings.Validate();
-    if (settingsError is not null)
-        throw new InvalidOperationException($"הגדרות AI לא תקינות: {settingsError}");
+    // ... הושמט לצורך בהירות (AiSettings, ISecureStorage, IApiKeyService משלבים 1-2)
 
-    builder.Services.AddSingleton(aiSettings);
-    builder.Services.AddSingleton<ISecureStorage>(SecureStorage.Default);
-    builder.Services.AddSingleton<IApiKeyService, ApiKeyService>();
-
-    // חדש בשלב 3: מפעל ה-IChatClient ושירות הטקסט
-    builder.Services.AddSingleton<IChatClientFactory, GeminiChatClientFactory>();
-    builder.Services.AddSingleton<IAiTextService, ChatClientTextService>();
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">builder.Services.AddSingleton&lt;IChatClientFactory, GeminiChatClientFactory&gt;();</mark>
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">builder.Services.AddSingleton&lt;IAiTextService, ChatClientTextService&gt;();</mark>
     return builder;
 }
 
 private static MauiAppBuilder RegisterViewModels(this MauiAppBuilder builder)
 {
-    builder.Services.AddTransient<SettingsViewModel>();
-    builder.Services.AddTransient<AskTripViewModel>(); // חדש בשלב 3
+    // ... הושמט לצורך בהירות (SettingsViewModel משלב 2)
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">builder.Services.AddTransient&lt;AskTripViewModel&gt;();</mark>
     return builder;
 }
 
 private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 {
-    builder.Services.AddTransient<SettingsPage>();
-    builder.Services.AddTransient<AskTripPage>(); // חדש בשלב 3
+    // ... הושמט לצורך בהירות (SettingsPage משלב 2)
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">builder.Services.AddTransient&lt;AskTripPage&gt;();</mark>
     return builder;
-}
-```
+}</code></pre>
 
-### ב. צירוף הטאב "שאל מדריך" ב-`AppShell.xaml`
+### ב. תוספת הטאב "שאל מדריך" ב-`AppShell.xaml` (מסומנת במרקר)
 
-בקבוצת ה-`FlyoutItem` **"תכנון טיול"** שכבר הגדרנו בשלב 2, פשוט מצרפים `<Tab>` חדש עבור `AskTripPage`:
-
-```xml
-    <FlyoutItem Title="תכנון טיול" FlyoutDisplayOptions="AsSingleItem">
-        <Tab Title="בית">
-            <ShellContent Title="בית"
-                          ContentTemplate="{DataTemplate local:MainPage}"
-                          Route="MainPage" />
-        </Tab>
-        <Tab Title="שאל מדריך">
-            <ShellContent Title="שאל מדריך"
+<pre dir="ltr" style="direction:ltr;text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;"><code>    &lt;FlyoutItem Title="תכנון טיול" FlyoutDisplayOptions="AsSingleItem"&gt;
+        &lt;!-- ... הושמט לצורך בהירות (Tab "בית" משלבים קודמים) --&gt;
+        <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">&lt;Tab Title="שאל מדריך"&gt;
+            &lt;ShellContent Title="שאל מדריך"
                           ContentTemplate="{DataTemplate views:AskTripPage}"
-                          Route="AskTripPage" />
-        </Tab>
-    </FlyoutItem>
-```
+                          Route="AskTripPage" /&gt;
+        &lt;/Tab&gt;</mark>
+    &lt;/FlyoutItem&gt;</code></pre>
 
 ---
 
