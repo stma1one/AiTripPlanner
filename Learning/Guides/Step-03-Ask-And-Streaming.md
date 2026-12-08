@@ -575,7 +575,8 @@ public class AskTripViewModel : BaseViewModel
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="12">
             <Label Text="שאל את מדריך הטיולים"
-                   Style="{StaticResource SubHeadline}" />
+                   Style="{StaticResource SubHeadline}"
+                   LineBreakMode="WordWrap" />
 
             <Editor AutomationId="TripPromptEditor"
                     Placeholder="למשל: מה מומלץ לראות ברומא ביומיים?"
