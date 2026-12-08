@@ -1,0 +1,23 @@
+{
+  "screen": "Step-05b-Json-Schema-Anatomy",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\Step-05b-Json-Schema-Anatomy.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-05b-Json-Schema-Anatomy-overview.png",
+  "blocks": [
+    {
+      "name": "block1",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-05b-Json-Schema-Anatomy-block1-block1.png"
+    },
+    {
+      "name": "block2",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-05b-Json-Schema-Anatomy-block2-block2.png"
+    },
+    {
+      "name": "block3",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-05b-Json-Schema-Anatomy-block3-block3.png"
+    }
+  ],
+  "viewport": {
+    "width": 1120,
+    "height": 800
+  }
+}
