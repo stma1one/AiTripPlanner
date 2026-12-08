@@ -27,6 +27,9 @@
 ![צילום מסך חי של LandmarkScannerPage בסוף השלב](../Images/LandmarkScannerPage-live.png)
 
 **איך הזרימה עובדת (צעד אחר צעד)?**
+
+![תרשים זרימה שלב 6 — בחירת קובץ ← אריזת DataContent ושירות ← Gemini API וחזרה](../Images/Step-06-Multimodal-Sequence-Flow-overview.png)
+
 1. המשתמש לוחץ **"בחר תמונה"** או **"בחר קול / וידאו"**.
 2. `MauiMediaPickerService` (מאחורי הממשק `IMediaPickerService`) פותח את `FilePicker.Default.PickAsync`, קורא את הבתים של הקובץ ומזהה את ה-`MimeType`.
 3. המשתמש לוחץ **"נתח עם AI"** (`AnalyzeCommand`, שפעיל רק אחרי שנבחר קובץ).
