@@ -50,8 +50,8 @@ public interface IApiKeyService
    קודם בודקים אם המשתמש שמר מפתח ב-`SecureStorage`. **רק אם ריק**, בודקים כגיבוי את משתנה הסביבה `GEMINI_API_KEY`.
 3. **למה יש `Func<string, string?> ReadEnvironmentVariable`?**
    זהו "תפר" (Seam) לבדיקות: ברירת המחדל שלו היא `Environment.GetEnvironmentVariable`, אבל בבדיקות יחידה אפשר להחליף אותו בפונקציית דמה כדי לא לקרוא משתני סביבה אמיתיים מהמחשב של התלמיד.
-4. **למה `Trim()`?**
-   כשמדביקים מפתח מ-Google AI Studio, קל מאוד להדביק רווח מיותר בתחילה או בסוף — `Trim()` מנקה אותו מראש ומונע שגיאות התחברות מיותרות.
+4. **למה `Sanitize(...)` (ולא רק `Trim()`)?**
+   כשמדביקים מפתח מ-Google AI Studio או מפענחים אותו מ-`SecureStorage` באנדרואיד, לעיתים מצטרף רווח או תו בקרה נסתר (`'\0'` / `0x00`). `Trim()` לבדו אינו מסיר `'\0'`, ואז שליחת המפתח ב-HTTP Header נכשלת. `Sanitize` מסירה את כל תווי הבקרה (`!char.IsControl(c)`) וגם רווחים — גם בשמירה וגם בקריאה.
 
 ### הקוד: `Services/ApiKeyService.cs`
 
@@ -81,19 +81,30 @@ public class ApiKeyService : IApiKeyService
     public async Task<string?> GetKeyAsync()
     {
         string? stored = await secureStorage.GetAsync(StorageKey);
-        if (!string.IsNullOrWhiteSpace(stored))
-            return stored;
+        string cleanedStored = Sanitize(stored);
+        if (!string.IsNullOrEmpty(cleanedStored))
+            return cleanedStored;
 
         string? fromEnvironment = ReadEnvironmentVariable(EnvironmentVariableName);
-        return string.IsNullOrWhiteSpace(fromEnvironment) ? null : fromEnvironment.Trim();
+        string cleanedEnv = Sanitize(fromEnvironment);
+        return string.IsNullOrEmpty(cleanedEnv) ? null : cleanedEnv;
     }
 
     public async Task SaveKeyAsync(string apiKey)
     {
-        if (string.IsNullOrWhiteSpace(apiKey))
+        string cleaned = Sanitize(apiKey);
+        if (string.IsNullOrEmpty(cleaned))
             throw new ArgumentException("המפתח ריק.", nameof(apiKey));
 
-        await secureStorage.SetAsync(StorageKey, apiKey.Trim());
+        await secureStorage.SetAsync(StorageKey, cleaned);
+    }
+
+    private static string Sanitize(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        return new string(value.Where(c => !char.IsControl(c)).ToArray()).Trim();
     }
 
     public Task ClearKeyAsync()
