@@ -1,0 +1,27 @@
+{
+  "screen": "Step-03-Gemini-Connection-Flow",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\Step-03-Gemini-Connection-Flow.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-03-Gemini-Connection-Flow-overview.png",
+  "blocks": [
+    {
+      "name": "block1",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-03-Gemini-Connection-Flow-block1-block1.png"
+    },
+    {
+      "name": "block2",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-03-Gemini-Connection-Flow-block2-block2.png"
+    },
+    {
+      "name": "block3",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-03-Gemini-Connection-Flow-block3-block3.png"
+    },
+    {
+      "name": "block4",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-03-Gemini-Connection-Flow-block4-block4.png"
+    }
+  ],
+  "viewport": {
+    "width": 1100,
+    "height": 950
+  }
+}
