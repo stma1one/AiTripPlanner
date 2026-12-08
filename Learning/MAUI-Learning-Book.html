@@ -1316,7 +1316,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 </ol>
 <h2>הטעות הנפוצה</h2>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="c1">// ❌ לעולם לא!</span>
-<span class="kt">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Client</span><span class="p">(</span><span class="n">apiKey</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;AIzaSyD....&quot;</span><span class="p">);</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Client</span><span class="p">(</span><span class="n">apiKey</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;AQ.Ab8....&quot;</span><span class="p">);</span><span class="w"> </span><span class="c1">// או מפתח ישן שמתחיל ב-AIza...</span>
 </code></pre></div></code></pre>
 <p>גם אם מוחקים את השורה בקומיט הבא - המפתח <strong>נשאר בהיסטוריה של git</strong>. הפתרון היחיד: לבטל (Revoke) את המפתח ב-AI Studio וליצור חדש.</p>
 <p>ועוד דבר: כל מה שנמצא בתוך קובץ האפליקציה (APK / IPA / EXE) - <strong>אפשר לחלץ</strong>. גם קובץ <code>appsettings.json</code> שנארז באפליקציה, וגם מחרוזת מוצפנת שהמפתח לפענוח שלה נמצא באותה אפליקציה.</p>
@@ -1425,7 +1425,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <p>כאשר אפליקציה צריכה חיבור ישיר ומהיר בזמן אמת (למשל שיחת קול/וידאו ב-Live API), השרת שלכם פונה לספק ה-AI עם מפתח ה-API הסודי ומבקש <strong>טוקן זמני (Ephemeral Token)</strong> התקף למספר דקות בלבד. ספק ה-AI מנפיק את הטוקן ומחזיר אותו לשרת ← השרת מעביר אותו לאפליקציה ← האפליקציה מתחברת ישירות לספק עם הטוקן הזמני. כך המפתח האמיתי לעולם לא עוזב את השרת, והטוקן הזמני פג תוקף מהר מאוד.</p>
 <h2>רשימת בדיקה לפני כל push</h2>
 <ul>
-<li>[ ] אין מפתח בקוד: חפשו <code>AIza</code> בכל הפרויקט.</li>
+<li>[ ] אין מפתח בקוד: חפשו <code>AQ.</code> ו-<code>AIza</code> בכל הפרויקט.</li>
 <li>[ ] <code>.gitignore</code> כולל <code>secrets.json</code>, <code>appsettings.Development.json</code>, <code>.env</code>.</li>
 <li>[ ] <code>git status</code> לא מציג קבצי סודות.</li>
 <li>[ ] אם מפתח דלף - <strong>Revoke מיד</strong> ב-AI Studio, ואז יצירת מפתח חדש.</li>
@@ -1488,8 +1488,8 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 קודם בודקים אם המשתמש שמר מפתח ב-<code>SecureStorage</code>. <strong>רק אם ריק</strong>, בודקים כגיבוי את משתנה הסביבה <code>GEMINI_API_KEY</code>.</li>
 <li><strong>למה יש <code>Func&lt;string, string?&gt; ReadEnvironmentVariable</code>?</strong>
 זהו &quot;תפר&quot; (Seam) לבדיקות: ברירת המחדל שלו היא <code>Environment.GetEnvironmentVariable</code>, אבל בבדיקות יחידה אפשר להחליף אותו בפונקציית דמה כדי לא לקרוא משתני סביבה אמיתיים מהמחשב של התלמיד.</li>
-<li><strong>למה <code>Trim()</code>?</strong>
-כשמדביקים מפתח מ-Google AI Studio, קל מאוד להדביק רווח מיותר בתחילה או בסוף — <code>Trim()</code> מנקה אותו מראש ומונע שגיאות התחברות מיותרות.</li>
+<li><strong>למה <code>Sanitize(...)</code> (ולא רק <code>Trim()</code>)?</strong>
+כשמדביקים מפתח מ-Google AI Studio או מפענחים אותו מ-<code>SecureStorage</code> באנדרואיד, לעיתים מצטרף רווח או תו בקרה נסתר (<code>'\0'</code> / <code>0x00</code>). <code>Trim()</code> לבדו אינו מסיר <code>'\0'</code>, ואז שליחת המפתח ב-HTTP Header נכשלת. <code>Sanitize</code> מסירה את כל תווי הבקרה (<code>!char.IsControl(c)</code>) וגם רווחים — גם בשמירה וגם בקריאה.</li>
 </ol>
 <h3>הקוד: <code>Services/ApiKeyService.cs</code></h3>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">namespace</span><span class="w"> </span><span class="nn">MauiAiApp.Services</span><span class="p">;</span>
@@ -1517,19 +1517,30 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetKeyAsync</span><span class="p">()</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">GetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">);</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">stored</span><span class="p">))</span>
-<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">stored</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="n">cleanedStored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">stored</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">cleanedStored</span><span class="p">))</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">cleanedStored</span><span class="p">;</span>
 
 <span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">fromEnvironment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ReadEnvironmentVariable</span><span class="p">(</span><span class="n">EnvironmentVariableName</span><span class="p">);</span>
-<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">fromEnvironment</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">fromEnvironment</span><span class="p">.</span><span class="n">Trim</span><span class="p">();</span>
+<span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="n">cleanedEnv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">fromEnvironment</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">cleanedEnv</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">cleanedEnv</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">SaveKeyAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">apiKey</span><span class="p">))</span>
+<span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="n">cleaned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">apiKey</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">cleaned</span><span class="p">))</span>
 <span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">ArgumentException</span><span class="p">(</span><span class="s">&quot;המפתח ריק.&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">nameof</span><span class="p">(</span><span class="n">apiKey</span><span class="p">));</span>
 
-<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">SetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">,</span><span class="w"> </span><span class="n">apiKey</span><span class="p">.</span><span class="n">Trim</span><span class="p">());</span>
+<span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">SetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">,</span><span class="w"> </span><span class="n">cleaned</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="nf">Sanitize</span><span class="p">(</span><span class="kt">string?</span><span class="w"> </span><span class="k">value</span><span class="p">)</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="k">value</span><span class="p">))</span>
+<span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
+
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">string</span><span class="p">(</span><span class="k">value</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="kt">char</span><span class="p">.</span><span class="n">IsControl</span><span class="p">(</span><span class="n">c</span><span class="p">)).</span><span class="n">ToArray</span><span class="p">()).</span><span class="n">Trim</span><span class="p">();</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">ClearKeyAsync</span><span class="p">()</span>
@@ -1935,6 +1946,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <li><strong>מסך ההגדרות לא מכיר את Gemini:</strong> <code>GeminiChatClientFactory</code> בודק אוטומטית <code>if (chatClient is null || cachedKey != apiKey)</code> ויוצר <code>IChatClient</code> חדש אם המפתח השתנה.</li>
 </ol>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">using</span><span class="w"> </span><span class="nn">Google.GenAI</span><span class="p">;</span>
+<span class="k">using</span><span class="w"> </span><span class="nn">Google.GenAI.Types</span><span class="p">;</span>
 <span class="k">using</span><span class="w"> </span><span class="nn">MauiAiApp.Configuration</span><span class="p">;</span>
 <span class="k">using</span><span class="w"> </span><span class="nn">Microsoft.Extensions.AI</span><span class="p">;</span>
 
@@ -1964,7 +1976,9 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">        </span><span class="p">{</span>
 <span class="w">            </span><span class="n">chatClient</span><span class="o">?.</span><span class="n">Dispose</span><span class="p">();</span>
 <span class="w">            </span><span class="n">sdkClient</span><span class="o">?.</span><span class="n">Dispose</span><span class="p">();</span>
-<span class="w">            </span><span class="n">sdkClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Client</span><span class="p">(</span><span class="n">apiKey</span><span class="p">:</span><span class="w"> </span><span class="n">apiKey</span><span class="p">);</span>
+<span class="w">            </span><span class="n">sdkClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Client</span><span class="p">(</span>
+<span class="w">                </span><span class="n">apiKey</span><span class="p">:</span><span class="w"> </span><span class="n">apiKey</span><span class="p">,</span>
+<span class="w">                </span><span class="n">httpOptions</span><span class="p">:</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">HttpOptions</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">ApiVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;v1beta&quot;</span><span class="w"> </span><span class="p">});</span>
 <span class="w">            </span><span class="n">chatClient</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sdkClient</span><span class="p">.</span><span class="n">AsIChatClient</span><span class="p">(</span><span class="n">settings</span><span class="p">.</span><span class="n">Model</span><span class="p">);</span>
 <span class="w">            </span><span class="n">cachedKey</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">apiKey</span><span class="p">;</span>
 <span class="w">        </span><span class="p">}</span>
