@@ -3,190 +3,408 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Step 03 — חיבור Gemini דרך Microsoft.Extensions.AI</title>
+<title>Step 03 — ארכיטקטורת השכבות ותשתית חוצה-שכבות</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", Arial, sans-serif;
     background: #f8fafc;
     color: #0f172a;
-    padding: 20px;
+    padding: 18px;
     direction: rtl;
   }
   .canvas {
-    width: 980px;
+    width: 1020px;
     margin: 0 auto;
     background: #ffffff;
     border: 1.5px solid #cbd5e1;
     border-radius: 16px;
-    padding: 22px 24px 24px;
+    padding: 18px 20px 20px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
   }
   .header {
-    background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
     color: #ffffff;
     border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 18px;
-  }
-  .header h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-  .header p { font-size: 13.5px; color: #e0e7ff; }
-  .row {
+    padding: 14px 18px;
+    margin-bottom: 12px;
     display: flex;
-    gap: 14px;
-    align-items: stretch;
     justify-content: space-between;
-  }
-  .card {
-    flex: 1;
-    border-radius: 12px;
-    padding: 13px 15px;
-    border: 1.5px solid #cbd5e1;
-    background: #ffffff;
-  }
-  .card-title {
-    font-size: 14px;
-    font-weight: 800;
-    margin-bottom: 6px;
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+    gap: 16px;
   }
-  .badge {
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+  .leg {
     font-size: 11px;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     white-space: nowrap;
   }
-  .card ul { padding-right: 18px; font-size: 12.5px; line-height: 1.55; color: #334155; }
+  .leg-new { background: #fef08a; color: #713f12; border: 1.5px solid #eab308; }
+  .leg-prev { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
+  .leg-nuget { background: #dbeafe; color: #1e40af; border: 1px dashed #3b82f6; }
+
+  .grid {
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .main-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .side-rail {
+    width: 285px;
+    flex-shrink: 0;
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .rail-title {
+    text-align: center;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 8px;
+    padding: 7px 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .rail-title small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .rail-card {
+    background: #ffffff;
+    border: 1px solid #fcd34d;
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .rail-card.is-new {
+    border: 2px solid #eab308;
+    background: #fefce8;
+  }
+  .rail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 12.2px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .rail-card p {
+    font-size: 11.4px;
+    line-height: 1.45;
+    color: #334155;
+  }
+
+  .layer {
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    padding: 10px 12px 12px;
+    background: #ffffff;
+  }
+  .layer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 9px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .layer-name { font-size: 13.5px; font-weight: 800; }
+  .layer-sub { font-size: 11.5px; font-weight: 600; opacity: 0.8; }
+
+  .l-ui { border-color: #8b5cf6; background: #faf5ff; }
+  .l-ui .layer-name { color: #5b21b6; }
+  .l-meai { border-color: #4f46e5; background: #eef2ff; }
+  .l-meai .layer-name { color: #3730a3; }
+  .l-provider { border-color: #059669; background: #ecfdf5; }
+  .l-provider .layer-name { color: #065f46; }
+
+  .cards {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .cls-card {
+    flex: 1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .cls-card.is-new {
+    border: 2px solid #eab308;
+    box-shadow: 0 2px 8px rgba(234, 179, 8, 0.16);
+  }
+  .cls-card.is-nuget {
+    border: 1.5px dashed #3b82f6;
+    background: #eff6ff;
+  }
+  .cls-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .cls-title { font-size: 12.5px; font-weight: 800; color: #0f172a; }
+  .cls-card p { font-size: 11.5px; line-height: 1.45; color: #334155; }
+
+  .screen-card {
+    align-items: center;
+    text-align: center;
+    padding: 10px 12px;
+  }
+  .screen-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2px;
+  }
+  .icon-ask { background: #ede9fe; color: #6d28d9; border: 1.5px solid #c4b5fd; }
+  .icon-set { background: #f1f5f9; color: #475569; border: 1.5px solid #cbd5e1; }
+
+  .tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .t-new { background: #fef08a; color: #713f12; border: 1px solid #eab308; }
+  .t-prev { background: #e2e8f0; color: #334155; }
+  .t-nuget { background: #dbeafe; color: #1e40af; }
+
   .code {
     font-family: Consolas, "Courier New", monospace;
-    font-size: 12px;
+    font-size: 11.2px;
     background: #f1f5f9;
     color: #0f172a;
-    padding: 1px 5px;
+    padding: 1px 4px;
     border-radius: 4px;
     direction: ltr;
     unicode-bidi: embed;
   }
-  .c-amber { background: #fffbeb; border-color: #f59e0b; }
-  .c-amber .badge { background: #fef3c7; color: #92400e; }
-  .c-sky { background: #f0f9ff; border-color: #0284c7; }
-  .c-sky .badge { background: #e0f2fe; color: #075985; }
-  .c-indigo { background: #eef2ff; border-color: #4f46e5; }
-  .c-indigo .badge { background: #e0e7ff; color: #3730a3; }
-  .c-emerald { background: #ecfdf5; border-color: #10b981; }
-  .c-emerald .badge { background: #d1fae5; color: #065f46; }
-  .c-violet { background: #f5f3ff; border-color: #7c3aed; }
-  .c-violet .badge { background: #ede9fe; color: #5b21b6; }
-  .arrows {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    padding: 8px 0;
-    color: #475569;
-    font-size: 12.5px;
+  .arrow-row {
+    text-align: center;
+    font-size: 11.5px;
     font-weight: 700;
+    color: #475569;
   }
   .arrow-pill {
+    display: inline-block;
     background: #f1f5f9;
     border: 1px solid #cbd5e1;
     border-radius: 999px;
-    padding: 3px 12px;
+    padding: 2px 12px;
   }
   .footer-note {
-    margin-top: 14px;
+    margin-top: 12px;
     background: #f8fafc;
     border: 1px dashed #94a3b8;
     border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 12.5px;
+    padding: 8px 13px;
+    font-size: 12px;
     color: #334155;
-    line-height: 1.5;
+    line-height: 1.45;
   }
 </style>
 </head>
 <body>
 <div class="canvas" data-capture-root>
   <div class="header" data-block="block1-header">
-    <h1>מערכת היחסים: AiSettings ← ChatOptions ← Gemini (IChatClient)</h1>
-    <p>איך ההגדרות (שלב 1) והמפתח המאובטח (שלב 2) מתחברים בפועל ל-Gemini דרך הממשק האחיד של Microsoft.Extensions.AI</p>
-  </div>
-
-  <div class="row" data-block="block2-sources">
-    <div class="card c-amber">
-      <div class="card-title">
-        <span>1. מקור אמת להגדרות: <span class="code">AiSettings</span></span>
-        <span class="badge">Singleton ב-DI</span>
-      </div>
-      <ul>
-        <li>שומר את ברירות המחדל: <span class="code">Model</span> (<span class="code">gemini-flash-latest</span>), <span class="code">Temperature</span>, <span class="code">MaxOutputTokens</span>, <span class="code">SystemInstruction</span>.</li>
-        <li><strong>לא</strong> מכיל מפתח API ולא תלוי ב-Google SDK.</li>
-      </ul>
+    <div>
+      <h1>ארכיטקטורת שלב 3 · שכבות + תשתית חוצה-שכבות</h1>
+      <p>מה אנחנו בונים בשלב 3, מה מגיע מוכן מ-NuGet, ואיך התשתית בצד מזינה את כל השכבות</p>
     </div>
-    <div class="card c-sky">
-      <div class="card-title">
-        <span>2. מפתח מאובטח: <span class="code">IApiKeyService</span></span>
-        <span class="badge">SecureStorage</span>
-      </div>
-      <ul>
-        <li>שולף את המפתח מהמכשיר דרך <span class="code">GetKeyAsync()</span> (עם <span class="code">Sanitize</span>).</li>
-        <li>אם אין מפתח שמור — נזרקת <span class="code">MissingApiKeyException</span> עם הודעה ברורה למשתמש.</li>
-      </ul>
+    <div class="legend">
+      <span class="leg leg-new">★ נבנה בשלב 3</span>
+      <span class="leg leg-prev">נבנה בשלבים 1–2</span>
+      <span class="leg leg-nuget">ספריית NuGet / SDK</span>
     </div>
   </div>
 
-  <div class="arrows">
-    <div class="arrow-pill">▼ <span class="code">ChatOptionsFactory.Create(settings)</span> (עותק נקי לכל קריאה)</div>
-    <div class="arrow-pill">▼ <span class="code">settings.Model</span> + <span class="code">apiKey</span> נכנסים למפעל</div>
-  </div>
+  <div class="grid">
+    <!-- Main 3 Vertical Layers -->
+    <div class="main-col">
 
-  <div class="row" data-block="block3-bridge">
-    <div class="card c-indigo">
-      <div class="card-title">
-        <span>3. הגדרות לקריאה בודדת: <span class="code">ChatOptions</span></span>
-        <span class="badge">Microsoft.Extensions.AI</span>
+      <!-- Layer 1: UI + ViewModels with Screen Icons -->
+      <div class="layer l-ui" data-block="block2-ui">
+        <div class="layer-head">
+          <span class="layer-name">שכבה 1 · תצוגה ו-MVVM</span>
+          <span class="layer-sub">Views + ViewModels</span>
+        </div>
+        <div class="cards">
+          <div class="cls-card screen-card is-new">
+            <div class="screen-icon icon-ask">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2.5"/>
+                <path d="M9 7h6M9 11h6M9 15h3"/>
+                <circle cx="12" cy="18.5" r="0.8" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="cls-top" style="justify-content:center;">
+              <span class="cls-title"><span class="code">AskTripPage</span> + <span class="code">AskTripViewModel</span></span>
+              <span class="tag t-new">★ נבנה בשלב 3</span>
+            </div>
+            <p>מסך "שאל מדריך": קולט שאלה, מציג תשובה רגילה או ב-Streaming, ומאפשר ביטול (<span class="code">CancellationToken</span>).</p>
+          </div>
+
+          <div class="cls-card screen-card">
+            <div class="screen-icon icon-set">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2.5"/>
+                <circle cx="12" cy="10" r="2.5"/>
+                <path d="M9 15.5h6"/>
+              </svg>
+            </div>
+            <div class="cls-top" style="justify-content:center;">
+              <span class="cls-title"><span class="code">SettingsPage</span> + <span class="code">SettingsViewModel</span></span>
+              <span class="tag t-prev">שלב 2</span>
+            </div>
+            <p>מסך הגדרות: שומר את מפתח ה-API המוצפן במכשיר דרך עמודת התשתית (<span class="code">IApiKeyService</span>).</p>
+          </div>
+        </div>
       </div>
-      <ul>
-        <li>אובייקט כללי (לא תלוי ספק) שמעתיק מ-<span class="code">AiSettings</span> את <span class="code">Temperature</span>, <span class="code">MaxOutputTokens</span> ו-<span class="code">Instructions</span>.</li>
-        <li>כל שירות יכול להוסיף עליו הגדרות נקודתיות (למשל כלים או JSON Schema) בלי לשנות את <span class="code">AiSettings</span>.</li>
-      </ul>
+
+      <div class="arrow-row">
+        <span class="arrow-pill">▼ <span class="code">AskTripViewModel</span> קורא ל-<span class="code">IAiTextService</span> (ללא תלות ב-Gemini) ▼</span>
+      </div>
+
+      <!-- Layer 2: Services & Unified Abstraction (split into classes) -->
+      <div class="layer l-meai" data-block="block3-services">
+        <div class="layer-head">
+          <span class="layer-name">שכבה 2 · שירותים והפשטה אחידה</span>
+          <span class="layer-sub">Services + Microsoft.Extensions.AI</span>
+        </div>
+        <div class="cards">
+          <div class="cls-card is-new">
+            <div class="cls-top">
+              <span class="cls-title"><span class="code">IAiTextService</span> / <span class="code">ChatClientTextService</span></span>
+              <span class="tag t-new">★ נבנה בשלב 3</span>
+            </div>
+            <p>מבקש <span class="code">IChatClient</span> מהמפעל + <span class="code">ChatOptions</span> מההגדרות, ומממש <span class="code">AskAsync</span> ו-<span class="code">StreamAsync</span>.</p>
+          </div>
+
+          <div class="cls-card is-new">
+            <div class="cls-top">
+              <span class="cls-title"><span class="code">IChatClientFactory</span></span>
+              <span class="tag t-new">★ נבנה בשלב 3</span>
+            </div>
+            <p>ממשק מפעל עם <span class="code">GetChatClientAsync()</span> — מפריד בין השירותים שלנו לבין אופן יצירת הספק.</p>
+          </div>
+
+          <div class="cls-card is-nuget">
+            <div class="cls-top">
+              <span class="cls-title"><span class="code">IChatClient</span> + <span class="code">ChatOptions</span></span>
+              <span class="tag t-nuget">NuGet</span>
+            </div>
+            <p><strong>Microsoft.Extensions.AI:</strong> "שקע חשמל אחיד" (<span class="code">GetResponseAsync</span> / <span class="code">GetStreamingResponseAsync</span>).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="arrow-row">
+        <span class="arrow-pill">▼ מימוש המפעל יוצר לקוח אמיתי וממיר אותו ל-<span class="code">IChatClient</span> ▼</span>
+      </div>
+
+      <!-- Layer 3: External AI Provider -->
+      <div class="layer l-provider" data-block="block4-provider">
+        <div class="layer-head">
+          <span class="layer-name">שכבה 3 · ספק AI חיצוני (Provider)</span>
+          <span class="layer-sub">המקום היחיד שמכיר את Google</span>
+        </div>
+        <div class="cards">
+          <div class="cls-card is-new">
+            <div class="cls-top">
+              <span class="cls-title"><span class="code">GeminiChatClientFactory</span></span>
+              <span class="tag t-new">★ נבנה בשלב 3</span>
+            </div>
+            <p>שולף <span class="code">apiKey</span> ו-<span class="code">settings.Model</span> מהתשתית, יוצר לקוח עם <span class="code">v1beta</span>, שומר ב-Cache ומחזיר <span class="code">IChatClient</span>.</p>
+          </div>
+
+          <div class="cls-card is-nuget">
+            <div class="cls-top">
+              <span class="cls-title"><span class="code">Google.GenAI.Client</span> ← <strong>Gemini API</strong></span>
+              <span class="tag t-nuget">NuGet: Google.GenAI</span>
+            </div>
+            <p>ה-SDK הרשמי של Google שמתחבר לענן דרך <span class="code">.AsIChatClient(settings.Model)</span>.</p>
+          </div>
+        </div>
+      </div>
+
     </div>
-    <div class="card c-emerald">
-      <div class="card-title">
-        <span>4. הגשר ל-Gemini: <span class="code">GeminiChatClientFactory</span></span>
-        <span class="badge">המקום היחיד עם Google.GenAI</span>
-      </div>
-      <ul>
-        <li>יוצר <span class="code">new Client(apiKey, v1beta)</span> מה-SDK של Google.</li>
-        <li>עוטף אותו ב-<span class="code">.AsIChatClient(settings.Model)</span> ומחזיר <strong><span class="code">IChatClient</span></strong> אחיד.</li>
-        <li>שומר במטמון (Cache) ומחליף אוטומטית אם המשתמש עדכן מפתח.</li>
-      </ul>
-    </div>
-  </div>
 
-  <div class="arrows">
-    <div class="arrow-pill">▼ שני הענפים נפגשים בתוך <span class="code">ChatClientTextService</span>: <span class="code">chatClient.GetResponseAsync(prompt, options)</span> / <span class="code">GetStreamingResponseAsync(...)</span> ▼</div>
-  </div>
-
-  <div class="row" data-block="block4-ui">
-    <div class="card c-violet">
-      <div class="card-title">
-        <span>5. שירות ומסך: <span class="code">ChatClientTextService</span> ← <span class="code">AskTripViewModel</span> ← <span class="code">AskTripPage</span></span>
-        <span class="badge">UI + MVVM</span>
+    <!-- Side Rail: Cross-Cutting Infrastructure -->
+    <div class="side-rail" data-block="block5-infrastructure">
+      <div class="rail-title">
+        תשתית חוצה-שכבות
+        <small>Cross-Cutting Infrastructure (מזינה את כל השכבות)</small>
       </div>
-      <ul>
-        <li><span class="code">ChatClientTextService</span> מקבל את <span class="code">IChatClient</span> מהמפעל ואת <span class="code">ChatOptions</span> מ-<span class="code">ChatOptionsFactory</span>, ושולח את השאלה ל-Gemini (רגיל או ב-Streaming).</li>
-        <li><span class="code">AskTripViewModel</span> מעדכן את <span class="code">Answer</span> / <span class="code">IsLoading</span> / <span class="code">ErrorMessage</span> (דרך <span class="code">AiErrors</span>), והמסך <span class="code">AskTripPage</span> מציג למשתמש.</li>
-      </ul>
+
+      <div class="rail-card">
+        <div class="rail-head">
+          <span>⚙️ הגדרות (<span class="code">Configuration</span>)</span>
+          <span class="tag t-prev">שלב 1</span>
+        </div>
+        <p><span class="code">AiSettings</span> (Singleton: <span class="code">Model</span>, <span class="code">Temperature</span>...) + <span class="code">ChatOptionsFactory</span>.</p>
+      </div>
+
+      <div class="rail-card">
+        <div class="rail-head">
+          <span>🔐 אבטחה (<span class="code">MAUI Essentials</span>)</span>
+          <span class="tag t-prev">שלב 2</span>
+        </div>
+        <p><span class="code">IApiKeyService</span> / <span class="code">ApiKeyService</span> מעל <span class="code">ISecureStorage</span> + <span class="code">Sanitize</span>.</p>
+      </div>
+
+      <div class="rail-card is-new">
+        <div class="rail-head">
+          <span>🛡️ טיפול בשגיאות</span>
+          <span class="tag t-new">★ שלב 3</span>
+        </div>
+        <p><span class="code">AiErrors</span> (תרגום 401/403/404/429 ורשת לעברית) + <span class="code">MissingApiKeyException</span>.</p>
+      </div>
+
+      <div class="rail-card">
+        <div class="rail-head">
+          <span>🧩 הזרקת תלויות (<span class="code">DI</span>)</span>
+          <span class="tag t-prev">שלבים 1–3</span>
+        </div>
+        <p><span class="code">MauiProgram.cs</span> (<span class="code">RegisterServices</span> / <span class="code">ViewModels</span> / <span class="code">Views</span>) — מחבר בין השכבות.</p>
+      </div>
     </div>
   </div>
 
   <div class="footer-note">
-    <strong>למה ההפרדה הזו כל כך חשובה?</strong> אם מחר נחליף את Gemini ב-OpenAI, Claude או Ollama — משנים <strong>רק את קופסה 4 (<span class="code">IChatClientFactory</span>)</strong>.
-    כל שאר המערכת (<span class="code">AiSettings</span>, <span class="code">ChatOptions</span>, <span class="code">ChatClientTextService</span>, ה-ViewModel והמסך) נשארת זהה לחלוטין!
+    <strong>למה זה בנוי כך?</strong> ההגדרות, האבטחה, השגיאות וה-DI יושבים כ<strong>תשתית צדדית</strong> שמשרתת את כל האפליקציה.
+    כדי להחליף את Gemini ב-OpenAI, Claude או Ollama — משנים <strong>רק את שכבה 3</strong> (ומעדכנים <span class="code">Model</span> בתשתית); שכבות 1 ו-2 נשארות זהות!
   </div>
 </div>
 </body>
