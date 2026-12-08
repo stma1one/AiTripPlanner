@@ -114,11 +114,16 @@ public class OllamaChatClientFactory : IChatClientFactory
 | `gemma3:12b` | ~8.1 GB | 16 GB+ / GPU | ✅ | ❌ (ראה הערה) | ✅ | ✅ |
 | `lukaspetrik/gemma3-tools:4b` | ~3.3 GB | 8–16 GB | ✅ | ✅ | ✅ | ✅ |
 | `llama3.2` (`3b`) | ~2.0 GB | 8 GB | ✅ | ✅ | ✅ | ❌ |
+| `qwen2.5:3b` | ~1.9 GB | 8 GB | ✅ | ✅ | ✅ | ❌ |
 | `qwen2.5:7b` | ~4.7 GB | 16 GB | ✅ | ✅ | ✅ | ❌ |
 
 > **הערה חשובה מאוד על `gemma3` ושלב 4 (`TravelTools`):**
 > תגי `gemma3` הרשמיים ב-Ollama (`gemma3:4b`, `gemma3:12b`) תומכים מצוין בעברית, ב-JSON מובנה ובניתוח תמונות (**Vision — שלב 6**), אך **אינם כוללים תבנית Native Tool Calling** בברירת המחדל של Ollama.
-> לכן, כדי להריץ גם את **שלב 4 (Function Calling)** מקומית, השתמשו ב-`llama3.2` / `qwen2.5:7b`, או בגרסת קהילה מותאמת של Gemma 3 עם תמיכת כלים כגון `ollama pull lukaspetrik/gemma3-tools:4b`.
+> לכן, כדי להריץ גם את **שלב 4 (Function Calling)** מקומית, השתמשו ב-`llama3.2` / `qwen2.5:3b` / `qwen2.5:7b`, או בגרסת קהילה מותאמת של Gemma 3 עם תמיכת כלים כגון `ollama pull lukaspetrik/gemma3-tools:4b`.
+
+> [!TIP]
+> **טיפ להרצה חלקה על מחשב נייד רגיל (16 GB RAM ללא כרטיס מסך ייעודי):**
+> כשמריצים Ollama מקומי במקביל ל-Visual Studio, מומלץ להריץ את אפליקציית ה-MAUI על **Windows** (או על **טלפון אנדרואיד פיזי**) במקום לפתוח אמולטור אנדרואיד במקביל. האמולטור לבדו תופס כ-3–4 GB RAM — ובלעדיו מודלי 3B–4B (כמו `llama3.2`, `qwen2.5:3b` או `gemma3:4b`) רצים חלק ויציב גם על מעבד (CPU) בלבד.
 
 ---
 
