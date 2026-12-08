@@ -148,15 +148,21 @@ public static class ChatClientMessageMapper
 - **`TravelTools`:** אוסף פונקציות C# טהורות עם תכונת **`[Description("...")]`** שהמודל קורא כדי להבין מתי ואיך להפעיל כל כלי.
 - **`IAiChatService` / `ChatClientChatService`:** שירות הצ'אט הרב-תורי. הממשק `IAiChatService` מאפשר לבדוק את `TripChatViewModel` עם Fake בבדיקות היחידה, ובעתיד גם להחליף לשרת מתווך בלי לשנות את ה-ViewModel.
 
-### שדות ופעולות ב-`TravelTools` וב-`ChatClientChatService`
+### שדות ופעולות ב-`TravelTools`
 
-| מחלקה / חבר | סוג | תפקיד |
+| שם | סוג | תפקיד |
 | :--- | :--- | :--- |
-| `ConvertToShekels(...)` | פעולה ב-`TravelTools` | ממירה סכום במטבע זר (`USD`/`EUR`/`GBP`/`JPY`) לשקלים |
-| `CalculateTripBudget(...)` | פעולה ב-`TravelTools` | מחשבת תקציב טיול כולל לפי ימים, תקציב יומי ומספר מטיילים |
-| `GetCurrentLocalTime()` | פעולה ב-`TravelTools` | מחזירה את התאריך והשעה המקומיים של המכשיר |
-| `chatClientFactory` | שדה ב-`ChatClientChatService` | מספק `IChatClient` (שכבר כולל `.UseFunctionInvocation()`) |
-| `settings` | שדה ב-`ChatClientChatService` | מספק `MaxHistoryMessages` והגדרות `ChatOptions` |
+| `RatesToIls` | שדה סטטי (`Dictionary`) | טבלת שערי המרה משוערים לשקלים (`USD`, `EUR`, `GBP`, `JPY`) |
+| `ConvertToShekels(...)` | פעולה (`string`) | ממירה סכום במטבע זר לשקלים חדשים (`ILS`) |
+| `CalculateTripBudget(...)` | פעולה (`double`) | מחשבת תקציב טיול כולל לפי ימים, תקציב יומי ומספר מטיילים |
+| `GetCurrentLocalTime()` | פעולה (`string`) | מחזירה את התאריך והשעה המקומיים של המכשיר |
+
+### שדות ופעולות ב-`ChatClientChatService`
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `chatClientFactory` | שדה (`IChatClientFactory`) | מספק `IChatClient` (שכבר כולל `.UseFunctionInvocation()`) |
+| `settings` | שדה (`AiSettings`) | מספק `MaxHistoryMessages` והגדרות `ChatOptions` |
 | `tools` | שדה (`IReadOnlyList<AITool>`) | רשימת הכלים שמוזרקת מ-DI ומצורפת ל-`ChatOptions.Tools` |
 | `SendAsync(...)` | פעולה (`Task<string>`) | שולחת היסטוריה + כלים ומחזירה את תשובת המודל |
 
