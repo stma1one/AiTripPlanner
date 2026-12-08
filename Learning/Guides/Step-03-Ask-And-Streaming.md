@@ -5,7 +5,21 @@
 
 ## המטרה והזרימה
 
-**מה המשתמש מקבל בסוף השלב?**
+### חלק א': איך מתחברים ל-Gemini? (מערכת היחסים בין `AiSettings`, `ChatOptions` ו-`IChatClient`)
+
+עד שלב 2 בנינו את התשתית בלי לדבר עם שרת AI אמיתי: ב-**שלב 1** הגדרנו את `AiSettings` ו-`ChatOptionsFactory`, וב-**שלב 2** שמרנו את מפתח ה-API בצורה מוצפנת ב-`IApiKeyService`.
+**בשלב 3 אנחנו מחברים לראשונה את האפליקציה ל-Gemini בפועל** — ועושים זאת דרך שכבת ההפשטה של `Microsoft.Extensions.AI` (`IChatClient`):
+
+![תרשים חיבור ל-Gemini: AiSettings, ChatOptions ו-GeminiChatClientFactory](../Images/Step-03-Gemini-Connection-Flow-overview.png)
+
+- **`AiSettings` (Singleton):** מקור האמת היחיד להגדרות (`Model`, `Temperature`, `MaxOutputTokens`, `SystemInstruction`) — לא תלוי ב-Google SDK ולא מחזיק מפתח API.
+- **`ChatOptions` (נוצר דרך `ChatOptionsFactory.Create(settings)`):** אובייקט הגדרות נקי **לקריאה בודדת** שמעתיק את הערכים מ-`AiSettings` ומאפשר לכל שירות להוסיף הגדרות ייחודיות (כמו כלים או JSON Schema בשלבים הבאים) בלי לשנות את `AiSettings`.
+- **`GeminiChatClientFactory` (מממש `IChatClientFactory`):** המחלקה היחידה בפרויקט שמייבאת את `Google.GenAI`. היא לוקחת את המפתח מ-`IApiKeyService.GetKeyAsync()` ואת שם המודל מ-`settings.Model`, יוצרת `new Client(apiKey, v1beta)`, ועוטפת אותו ב-`.AsIChatClient(settings.Model)` כדי להחזיר **`IChatClient`** אחיד.
+- **`ChatClientTextService`:** מפגיש בין שני הענפים — לוקח את `IChatClient` מהמפעל ואת `ChatOptions` מה-Factory, ושולח את השאלה ל-Gemini (`GetResponseAsync` או `GetStreamingResponseAsync`).
+
+---
+
+### חלק ב': מה המשתמש מקבל בסוף השלב? (`AskTripPage`)
 מסך **"שאל מדריך" (`AskTripPage`)** שבו המשתמש שואל שאלת טיולים (למשל *"מה מומלץ לראות ברומא ביומיים?"*) ויכול לבחור בין:
 - **שאל (רגיל):** מחכה לתשובה מלאה אחת (`GetResponseAsync`).
 - **שאל בזרימה (Streaming):** התשובה נכתבת מילה אחרי מילה בזמן אמת (`GetStreamingResponseAsync`), עם כפתור **"עצור"** (`CancellationTokenSource`).
