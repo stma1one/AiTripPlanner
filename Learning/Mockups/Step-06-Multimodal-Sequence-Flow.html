@@ -1,0 +1,299 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 06 — תרשים זרימה: מסך ונתונים ← בורר קבצים ושירות מדיה ← Gemini API וחזרה</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 18px;
+    direction: rtl;
+  }
+  .canvas {
+    width: 1020px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+
+  .lanes-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .lane-hdr {
+    border-radius: 10px;
+    padding: 9px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 13.5px;
+    border: 1.5px solid #cbd5e1;
+  }
+  .lane-hdr small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .lh-ui { background: #ede9fe; border-color: #8b5cf6; color: #5b21b6; }
+  .lh-srv { background: #e0e7ff; border-color: #4f46e5; color: #3730a3; }
+  .lh-ai { background: #d1fae5; border-color: #059669; color: #065f46; }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .cell {
+    min-height: 54px;
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 11.6px;
+    line-height: 1.45;
+  }
+  .cell-empty {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 5px,
+      rgba(148, 163, 184, 0.14) 5px,
+      rgba(148, 163, 184, 0.14) 6px
+    );
+    border-radius: 8px;
+    min-height: 36px;
+  }
+  .c-ui { background: #faf5ff; border: 1.5px solid #c4b5fd; }
+  .c-srv { background: #eef2ff; border: 1.5px solid #a5b4fc; }
+  .c-local { background: #fefce8; border: 2px solid #eab308; }
+
+  .split-2-left {
+    grid-column: 2 / 4;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #94a3b8;
+    background: #ffffff;
+  }
+  .split-2-right {
+    grid-column: 1 / 3;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: stretch;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #94a3b8;
+    background: #ffffff;
+  }
+  .half {
+    padding: 8px 11px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .h-ui { background: #faf5ff; }
+  .h-srv { background: #eef2ff; }
+  .h-ai { background: #ecfdf5; }
+  .mid-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    background: #f8fafc;
+    border-right: 1px dashed #cbd5e1;
+    border-left: 1px dashed #cbd5e1;
+    color: #1e293b;
+    white-space: nowrap;
+    gap: 2px;
+  }
+  .mid-arrow .arr { font-size: 14px; line-height: 1; direction: ltr; unicode-bidi: isolate; }
+  .arr-to-ai { color: #4338ca; }
+  .arr-from-ai { color: #059669; }
+  .arr-to-ui { color: #7c3aed; }
+
+  .step-badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    margin-left: 5px;
+    vertical-align: middle;
+  }
+  .sb-ui { background: #7c3aed; color: #ffffff; }
+  .sb-srv { background: #4338ca; color: #ffffff; }
+  .sb-local { background: #ca8a04; color: #ffffff; }
+  .sb-ai { background: #059669; color: #ffffff; }
+
+  .code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 4px;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+  .footer-note {
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 12px;
+    color: #334155;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+<div class="canvas" data-capture-root>
+  <div class="header" data-block="block1-header">
+    <h1>תרשים זרימה (שלב 6) · בחירת קובץ ← אריזת DataContent ושירות ← Gemini API וחזרה</h1>
+    <p>חלוקה צבעונית ברורה בכל מעבר: סגול = מסך ונתונים · צהוב = קבצי מכשיר (MAUI Essentials) · אינדיגו = שירות מדיה · ירוק = שרת AI</p>
+  </div>
+
+  <div class="lanes-head" data-block="block2-lanes">
+    <div class="lane-hdr lh-ui">
+      📱 מסך ונתונים (UI &amp; Data)
+      <small>LandmarkScannerPage · LandmarkScannerViewModel</small>
+    </div>
+    <div class="lane-hdr lh-srv">
+      ⚙️ בורר קבצים ושירות מדיה (Services)
+      <small>MauiMediaPickerService · ChatClientMediaService</small>
+    </div>
+    <div class="lane-hdr lh-ai">
+      ☁️ שרת AI חיצוני (Gemini API)
+      <small>מודל מולטימודאלי בענן (Vision / Audio / Video)</small>
+    </div>
+  </div>
+
+  <div class="flow" data-block="block3-steps">
+    <!-- Step 1 -->
+    <div class="step-row">
+      <div class="cell c-ui">
+        <span class="step-badge sb-ui">1</span>
+        <strong>בחירת קובץ מהמכשיר:</strong>
+        המשתמש לוחץ <em>"בחר תמונה"</em> או <em>"בחר קול / וידאו"</em> ← <span class="code">LandmarkScannerViewModel</span> קורא ל-<span class="code">IMediaPickerService</span>.
+      </div>
+      <div class="cell-empty"></div>
+      <div class="cell-empty"></div>
+    </div>
+
+    <!-- Step 2: Local Device FilePicker -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-local">
+        <span class="step-badge sb-local">2</span>
+        <strong>קריאת הקובץ וזיהוי <span class="code">MimeType</span>:</strong>
+        <span class="code">MauiMediaPickerService</span> פותח <span class="code">FilePicker.Default</span>, קורא ל-<span class="code">byte[]</span> ומחזיר <span class="code">MediaAttachment</span> ל-<span class="code">SelectedMedia</span>.
+      </div>
+      <div class="cell-empty"></div>
+    </div>
+
+    <!-- Step 3: Build TextContent + DataContent -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="cell c-srv">
+        <span class="step-badge sb-srv">3</span>
+        <strong>אריזת טקסט + מדיה להודעה אחת:</strong>
+        בלחיצה על <em>"נתח עם AI"</em>, <span class="code">ChatClientMediaService</span> בונה <span class="code">ChatMessage</span> עם <span class="code">TextContent</span> + <span class="code">DataContent(bytes, mimeType)</span>.
+      </div>
+      <div class="cell-empty"></div>
+    </div>
+
+    <!-- Step 4: Split Service -> AI -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="split-2-left">
+        <div class="half h-srv">
+          <span class="step-badge sb-srv">4</span>
+          <strong>שליחה מהשירות:</strong>
+          <span class="code">IChatClient.GetResponseAsync</span> שולח את ההנחיה ואת תוכן הקובץ הבינארי לענן.
+        </div>
+        <div class="mid-arrow">
+          <span dir="ltr">AI ← Service</span>
+          <span class="arr arr-to-ai">◀━━━</span>
+        </div>
+        <div class="half h-ai">
+          <strong>ניתוח מולטימודאלי ב-Gemini API:</strong>
+          המודל "רואה" את התמונה או "מאזין" לשמע/וידאו ומזהה את האתר, השלט או התפריט.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5: Split AI -> Service -->
+    <div class="step-row">
+      <div class="cell-empty"></div>
+      <div class="split-2-left">
+        <div class="half h-srv">
+          <strong>קליטה בשירות:</strong>
+          <span class="code">ChatClientMediaService.AnalyzeMediaAsync</span> מחזיר מחרוזת <span class="code">string</span> מוכנה.
+        </div>
+        <div class="mid-arrow">
+          <span dir="ltr">AI → Service</span>
+          <span class="arr arr-from-ai">━━━▶</span>
+        </div>
+        <div class="half h-ai">
+          <span class="step-badge sb-ai">5</span>
+          <strong>החזרת ההסבר משרת ה-AI:</strong>
+          המודל מנסח הסבר ברור ומפורט בעברית על התוכן שזוהה בקובץ.
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 6: Split Service -> UI & Data -->
+    <div class="step-row">
+      <div class="split-2-right">
+        <div class="half h-ui">
+          <span class="step-badge sb-ui">6</span>
+          <strong>עדכון הנתונים והמסך:</strong>
+          <span class="code">LandmarkScannerViewModel</span> מעדכן את <span class="code">AnalysisResult</span> ← המסך מציג את ההסבר ומכבה <span class="code">IsLoading</span>.
+        </div>
+        <div class="mid-arrow">
+          <span dir="ltr">Service → UI</span>
+          <span class="arr arr-to-ui">━━━▶</span>
+        </div>
+        <div class="half h-srv">
+          <strong>סיום הקריאה בשירות:</strong>
+          תוצאת הניתוח חוזרת ל-ViewModel (או הודעת שגיאה ידידותית דרך <span class="code">AiErrors</span>).
+        </div>
+      </div>
+      <div class="cell-empty"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <strong>שימו לב להפרדה:</strong> <span class="code">LandmarkScannerViewModel</span> מדבר רק עם <span class="code">IMediaPickerService</span> ו-<span class="code">IAiMediaService</span> — הוא לא פותח ישירות <span class="code">FilePicker.Default</span> ולא מכיר את <span class="code">DataContent</span>, ולכן קל לבדוק אותו בבדיקות יחידה!
+  </div>
+</div>
+</body>
+</html>
