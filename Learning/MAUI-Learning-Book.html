@@ -2987,6 +2987,8 @@ private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 <h3>מושגים חשובים מאחורי הקוד</h3>
 <ul>
 <li><strong>למה <code>[Description(&quot;...&quot;)]</code> חשוב כל כך?</strong> המודל לא רואה את גוף הפונקציה ב-C# — הוא מקבל רק את שם המתודה, הפרמטרים והתיאורים ב-<code>[Description]</code>. תיאור מדויק עוזר לו לבחור בכלי הנכון ולהעביר פרמטרים תקינים.</li>
+<li><strong>למה <code>SendAsync</code> לא נכשל בקריאה הראשונה כשאין עדיין &quot;היסטוריה&quot;?</strong> ב-<code>TripChatViewModel.SendAsync()</code>, ההודעה החדשה של המשתמש נוספת ל-<code>Messages</code> <strong>לפני</strong> הקריאה ל-<code>chatService.SendAsync(Messages)</code> — כך שגם בפנייה הראשונה הרשימה כבר מכילה איבר אחד (<code>Messages.Count == 1</code>). ב-API של צ'אט אין שדה נפרד ל&quot;היסטוריה&quot; ושדה נפרד ל&quot;פרומפט נוכחי&quot;: המודל מקבל רשימה אחת כרונולוגית ומתייחס להודעה האחרונה בה כאל הבקשה הנוכחית. הבדיקה <code>if (messages.Count == 0)</code> היא הגנה בלבד למקרה של קריאה שגויה עם רשימה ריקה.</li>
+<li><strong>למה פעולות <code>TravelTools</code> אינן <code>static</code>?</strong> טכנית <code>AIFunctionFactory.Create(...)</code> תומך גם בפעולות <code>static</code>, אבל כתיבת <code>TravelTools</code> כמחלקת מופע (Instance) שנרשמת ב-DI מכינה את הקוד להרחבה אמיתית — ברגע שכלי יצטרך לגשת ל-SQLite, ל-<code>HttpClient</code> (למשל שערי מטבע חיים או מזג אוויר) או לשירותי מכשיר, הוא יוכל לקבל אותם בהזרקת תלויות בבנאי, וכן להיבדק בקלות בבדיקות יחידה.</li>
 <li><strong>שימו לב לכינוי <code>using ChatMessage = MauiAiApp.Models.ChatMessage;</code>:</strong> מכיוון שגם ל-<code>Microsoft.Extensions.AI</code> וגם לנו יש מחלקה בשם <code>ChatMessage</code>, מגדירים כינוי מפורש בראש הקובץ כדי למנוע התנגשות שמות.</li>
 </ul>
 <hr />
