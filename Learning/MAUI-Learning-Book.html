@@ -2130,6 +2130,12 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <li><strong>החלפה לשרת מתווך (Backend Proxy) בעתיד:</strong> באפליקציה אמיתית לפרודקשן, כשעוברים משימוש ישיר ב-SDK לקריאת <code>HttpClient</code> מול השרת שלכם, פשוט כותבים <code>HttpAiTextService : IAiTextService</code> — ו-<code>AskTripViewModel</code> לא משתנה בשורה אחת.</li>
 <li><strong>חשיפת חוזה מינימלי:</strong> ה-ViewModel רואה רק את שתי הפעולות שהוא צריך (<code>AskAsync</code> ו-<code>StreamAsync</code>) ולא נחשף לפרטי המימוש.</li>
 </ol>
+<h3>למה גם <code>ChatClientTextService</code> מקבל <code>AiSettings</code> אם <code>IChatClientFactory</code> כבר קיבל אותו?</h3>
+<p>כל אחד מהם משתמש בחלק אחר מאותו מופע Singleton של <code>AiSettings</code>:</p>
+<ul>
+<li><strong><code>GeminiChatClientFactory</code></strong> לוקח מ-<code>AiSettings</code> רק את <strong><code>settings.Model</code></strong> כדי לדעת <strong>לאיזה מודל להתחבר</strong> (<code>.AsIChatClient(settings.Model)</code>). ה-<code>IChatClient</code> עצמו לא שומר בתוכו <code>Temperature</code> או <code>SystemInstruction</code>.</li>
+<li><strong><code>ChatClientTextService</code></strong> לוקח מ-<code>AiSettings</code> את <strong>הגדרות ההתנהגות של הקריאה</strong> (<code>Temperature</code>, <code>MaxOutputTokens</code>, <code>SystemInstruction</code>) ומייצר מהן <code>ChatOptions</code> נקי דרך <code>ChatOptionsFactory.Create(settings)</code> כדי להעביר אותו ל-<code>GetResponseAsync</code> / <code>GetStreamingResponseAsync</code>.</li>
+</ul>
 <h3>שדות ופעולות ב-<code>ChatClientTextService</code></h3>
 <table>
 <thead>
