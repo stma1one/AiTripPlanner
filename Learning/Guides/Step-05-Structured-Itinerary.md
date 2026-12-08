@@ -25,6 +25,9 @@
 ![צילום מסך חי של ItineraryPage בסוף השלב](../Images/ItineraryPage-live.png)
 
 **איך הזרימה עובדת (צעד אחר צעד)?**
+
+![תרשים זרימה שלב 5 — מסך ונתונים ← סכמת JSON ושירות ← Gemini API וחזרה](../Images/Step-05-Itinerary-Sequence-Flow-overview.png)
+
 1. המשתמש מזין יעד ולוחץ **"צור מסלול"**.
 2. `ItineraryViewModel` בונה סכמת JSON (`ItinerarySchema.Create(4)`) וקורא ל-`IAiJsonService.GetJsonAsync(prompt, schema, "trip_itinerary")`.
 3. `ChatClientJsonService` מגדיר `options.ResponseFormat = ChatResponseFormat.ForJsonSchema(schema, schemaName)` ושולח ל-`IChatClient.GetResponseAsync`.
