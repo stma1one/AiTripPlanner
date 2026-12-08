@@ -14,6 +14,7 @@
 ![תרשים שלב 5 — פלט JSON מובנה ומחולל מסלול יומי](../Images/Step-05-Itinerary-Json-Flow-overview.png)
 
 > **קריאה נוספת:**
+> - **נספח 5ב' בספר זה (`Step-05b-Json-Schema-Guide`):** הסבר מלא על JSON Schema, אבני הבניין, 3 דרכים ליצירת סכמה ב-C# ותבניות פרומפטים מוכנות ליצירת סכמה לפרויקט שלכם.
 > - [Google AI Studio — מדריך Structured Output (פלט JSON מובנה)](https://aistudio.google.com/docs/structured-output)
 > - [Microsoft Learn — סקירת Microsoft.Extensions.AI](https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai)
 

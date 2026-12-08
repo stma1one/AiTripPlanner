@@ -1,0 +1,219 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Step 05b — אנטומיה של JSON Schema: מהסכמה ← פלט ה-AI ← מחלקת C#</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 18px;
+    direction: rtl;
+  }
+  .canvas {
+    width: 1020px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  }
+  .header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+
+  .trio {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .card {
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card-head {
+    padding: 9px 12px;
+    font-weight: 800;
+    font-size: 13px;
+    text-align: center;
+  }
+  .card-head small {
+    display: block;
+    font-size: 10.8px;
+    font-weight: 600;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+  .ch-schema { background: #e0e7ff; color: #3730a3; border-bottom: 1.5px solid #a5b4fc; }
+  .ch-json { background: #d1fae5; color: #065f46; border-bottom: 1.5px solid #6ee7b7; }
+  .ch-csharp { background: #ede9fe; color: #5b21b6; border-bottom: 1.5px solid #c4b5fd; }
+
+  .code-box {
+    flex: 1;
+    padding: 11px 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11.2px;
+    line-height: 1.55;
+    direction: ltr;
+    text-align: left;
+    white-space: pre;
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  .k { color: #93c5fd; }
+  .s { color: #86efac; }
+  .n { color: #fcd34d; }
+  .t { color: #c4b5fd; }
+  .hl { background: rgba(250, 204, 21, 0.22); color: #fef08a; padding: 0 3px; border-radius: 3px; font-weight: 700; }
+
+  .card-foot {
+    padding: 8px 11px;
+    font-size: 11.3px;
+    line-height: 1.4;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    color: #334155;
+  }
+
+  .bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #334155;
+    text-align: center;
+    padding: 0 2px;
+  }
+  .bridge .arr {
+    font-size: 18px;
+    line-height: 1;
+    direction: ltr;
+    unicode-bidi: isolate;
+    color: #4338ca;
+  }
+  .bridge .arr-g { color: #059669; }
+
+  .legend {
+    margin-top: 12px;
+    background: #fefce8;
+    border: 1.5px dashed #eab308;
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-size: 12px;
+    color: #1e293b;
+    line-height: 1.5;
+  }
+  .code-inline {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    background: rgba(15, 23, 42, 0.08);
+    padding: 1px 4px;
+    border-radius: 4px;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+</style>
+</head>
+<body>
+<div class="canvas" data-capture-root>
+  <div class="header" data-block="block1-header">
+    <h1>אנטומיה של JSON Schema · איך ה"חוזה" הופך לפלט נקי ולאובייקט C#</h1>
+    <p>התאמה 1-ל-1 בין שמות השדות בסכמה, הנתונים שה-AI מחזיר, והמאפיינים במחלקת המודל</p>
+  </div>
+
+  <div class="trio" data-block="block2-trio">
+    <!-- Column 1 (Right in RTL): Schema -->
+    <div class="card">
+      <div class="card-head ch-schema">
+        1. הסכמה (JSON Schema)
+        <small>ה"חוזה" שנשלח ל-AI</small>
+      </div>
+      <div class="code-box">{
+  <span class="k">"type"</span>: <span class="s">"object"</span>,
+  <span class="k">"properties"</span>: {
+    <span class="hl">"time"</span>: { <span class="k">"type"</span>: <span class="s">"string"</span> },
+    <span class="hl">"place"</span>: { <span class="k">"type"</span>: <span class="s">"string"</span> },
+    <span class="hl">"estimatedCostUsd"</span>: {
+      <span class="k">"type"</span>: <span class="s">"number"</span>,
+      <span class="k">"minimum"</span>: <span class="n">0</span>
+    }
+  },
+  <span class="k">"required"</span>: [
+    <span class="s">"time"</span>, <span class="s">"place"</span>,
+    <span class="s">"estimatedCostUsd"</span>
+  ]
+}</div>
+      <div class="card-foot">מגדירה <strong>חוקים וטיפוסים</strong> — לא את הערכים עצמם.</div>
+    </div>
+
+    <div class="bridge">
+      <span>אוכף מבנה</span>
+      <span class="arr">◀━━</span>
+      <span>ב-Gemini</span>
+    </div>
+
+    <!-- Column 2 (Middle): JSON Output -->
+    <div class="card">
+      <div class="card-head ch-json">
+        2. הפלט מה-AI (JSON)
+        <small>הנתונים בפועל</small>
+      </div>
+      <div class="code-box">{
+  <span class="hl">"time"</span>: <span class="s">"09:00"</span>,
+  <span class="hl">"place"</span>: <span class="s">"הקולוסיאום"</span>,
+  <span class="hl">"estimatedCostUsd"</span>: <span class="n">20</span>
+}</div>
+      <div class="card-foot">JSON נקי בלבד — בלי הקדמות, בלי כוכביות ובלי שדות חסרים.</div>
+    </div>
+
+    <div class="bridge">
+      <span>Deserialize</span>
+      <span class="arr arr-g">◀━━</span>
+      <span>ב-C#</span>
+    </div>
+
+    <!-- Column 3 (Left in RTL): C# Model -->
+    <div class="card">
+      <div class="card-head ch-csharp">
+        3. מחלקת C# (Model)
+        <small>אובייקט מוכן ל-UI</small>
+      </div>
+      <div class="code-box"><span class="t">public class</span> ItineraryActivity
+{
+  [JsonPropertyName(<span class="hl">"time"</span>)]
+  <span class="t">public string</span> Time { <span class="t">get</span>; <span class="t">set</span>; }
+
+  [JsonPropertyName(<span class="hl">"place"</span>)]
+  <span class="t">public string</span> Place { <span class="t">get</span>; <span class="t">set</span>; }
+
+  [JsonPropertyName(<span class="hl">"estimatedCostUsd"</span>)]
+  <span class="t">public double</span> EstimatedCostUsd
+    { <span class="t">get</span>; <span class="t">set</span>; }
+}</div>
+      <div class="card-foot">מתחבר ישירות ל-<span class="code-inline">CollectionView</span> ב-MAUI דרך <span class="code-inline">Binding</span>.</div>
+    </div>
+  </div>
+
+  <div class="legend" data-block="block3-legend">
+    <strong>כלל הזהב:</strong> שמות השדות המסומנים בצהוב (<span class="code-inline">"time"</span>, <span class="code-inline">"place"</span>, <span class="code-inline">"estimatedCostUsd"</span>) חייבים להיות <strong>זהים תו-לתו</strong> (כולל אותיות קטנות/גדולות) בין ה-Schema לבין <span class="code-inline">[JsonPropertyName]</span> במחלקת ה-C#!
+  </div>
+</div>
+</body>
+</html>
