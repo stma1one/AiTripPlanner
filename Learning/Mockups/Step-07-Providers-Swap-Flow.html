@@ -1,0 +1,95 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head><meta charset="utf-8" /><title>ארכיטקטורת שלב 7 · החלפת ספק AI בלי לשנות את האפליקציה</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f8fafc; color: #0f172a; padding: 18px; direction: rtl; }
+  .canvas { width: 1020px; margin: 0 auto; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 18px 20px 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+  .header { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%); color: #ffffff; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; flex-shrink: 0; }
+  .leg { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .leg-new { background: #fef08a; color: #713f12; border: 1.5px solid #eab308; }
+  .leg-prev { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
+  .leg-nuget { background: #dbeafe; color: #1e40af; border: 1px dashed #3b82f6; }
+  .grid { display: flex; gap: 14px; align-items: stretch; }
+  .main-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .side-rail { width: 285px; flex-shrink: 0; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .rail-title { text-align: center; background: #fef3c7; color: #92400e; border-radius: 8px; padding: 7px 8px; font-size: 13px; font-weight: 800; }
+  .rail-title small { display: block; font-size: 11px; font-weight: 600; opacity: 0.85; }
+  .rail-card { background: #ffffff; border: 1px solid #fcd34d; border-radius: 9px; padding: 8px 10px; }
+  .rail-card.is-new { border: 2px solid #eab308; background: #fefce8; }
+  .rail-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12.2px; font-weight: 800; color: #0f172a; }
+  .rail-card p { font-size: 11.4px; line-height: 1.45; color: #334155; }
+  .layer { border-radius: 12px; border: 1.5px solid #cbd5e1; padding: 10px 12px 12px; background: #ffffff; }
+  .layer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid rgba(15, 23, 42, 0.08); }
+  .layer-name { font-size: 13.5px; font-weight: 800; }
+  .layer-sub { font-size: 11.5px; font-weight: 600; opacity: 0.8; }
+  .l-ui { border-color: #8b5cf6; background: #faf5ff; }
+  .l-ui .layer-name { color: #5b21b6; }
+  .l-meai { border-color: #4f46e5; background: #eef2ff; }
+  .l-meai .layer-name { color: #3730a3; }
+  .l-provider { border-color: #059669; background: #ecfdf5; }
+  .l-provider .layer-name { color: #065f46; }
+  .cards { display: flex; gap: 10px; align-items: stretch; }
+  .cls-card { flex: 1; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
+  .cls-card.is-new { border: 2px solid #eab308; box-shadow: 0 2px 8px rgba(234, 179, 8, 0.16); }
+  .cls-card.is-nuget { border: 1.5px dashed #3b82f6; background: #eff6ff; }
+  .cls-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cls-title { font-size: 12.5px; font-weight: 800; color: #0f172a; }
+  .cls-card p { font-size: 11.5px; line-height: 1.45; color: #334155; }
+  .screen-card { align-items: center; text-align: center; padding: 10px 12px; }
+  .screen-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; background: #ede9fe; color: #6d28d9; border: 1.5px solid #c4b5fd; }
+  .tag { font-size: 10px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px; white-space: nowrap; }
+  .t-new { background: #fef08a; color: #713f12; border: 1px solid #eab308; }
+  .t-prev { background: #e2e8f0; color: #334155; }
+  .t-nuget { background: #dbeafe; color: #1e40af; }
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 11.2px; background: #f1f5f9; color: #0f172a; padding: 1px 4px; border-radius: 4px; direction: ltr; unicode-bidi: embed; }
+  .arrow-row { text-align: center; font-size: 11.5px; font-weight: 700; color: #475569; }
+  .arrow-pill { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 12px; }
+  .footer-note { margin-top: 12px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 13px; font-size: 12px; color: #334155; line-height: 1.45; }
+</style></head>
+<body>
+<div class="canvas" data-capture-root>
+  <div class="header" data-block="block1-header">
+    <div><h1>ארכיטקטורת שלב 7 · החלפת ספק AI בלי לשנות את האפליקציה</h1><p>שכבות 1 ו-2 נשארות זהות ב-100% — מחליפים רק את מימוש IChatClientFactory בשכבה 3</p></div>
+    <div class="legend">
+      <span class="leg leg-new">★ נבנה בשלב 7</span>
+      <span class="leg leg-prev">שלבים 1–6 (ללא שינוי!)</span>
+      <span class="leg leg-nuget">ספריית NuGet / SDK</span>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="main-col">
+      <div class="layer l-ui" data-block="block2-ui">
+        <div class="layer-head"><span class="layer-name">שכבה 1 · תצוגה ו-MVVM</span><span class="layer-sub">Views + ViewModels</span></div>
+        <div class="cards"><div class="cls-card"><div class="cls-top"><span class="cls-title">כל 6 המסכים וה-ViewModels</span><span class="tag t-prev">0 שינויים!</span></div>
+        <p><span class="code">AskTripPage</span> · <span class="code">TripChatPage</span> · <span class="code">ItineraryPage</span> · <span class="code">LandmarkScannerPage</span> · <span class="code">SettingsPage</span> — כולם נשארים זהים.</p></div></div>
+      </div>
+      <div class="arrow-row"><span class="arrow-pill">▼ כל השירותים ממשיכים לדבר מול <span class="code">IChatClient</span> + <span class="code">ChatOptions</span> ▼</span></div>
+      <div class="layer l-meai" data-block="block3-services">
+        <div class="layer-head"><span class="layer-name">שכבה 2 · שירותים והפשטה אחידה</span><span class="layer-sub">Services + Microsoft.Extensions.AI</span></div>
+        <div class="cards"><div class="cls-card"><div class="cls-top"><span class="cls-title">כל שירותי ה-AI שלנו</span><span class="tag t-prev">0 שינויים!</span></div>
+        <p><span class="code">ChatClientTextService</span> · <span class="code">ChatClientChatService</span> · <span class="code">ChatClientJsonService</span> · <span class="code">ChatClientMediaService</span>.</p></div>
+        <div class="cls-card is-nuget"><div class="cls-top"><span class="cls-title"><span class="code">IChatClient</span></span><span class="tag t-nuget">Microsoft.Extensions.AI</span></div>
+        <p>חוזה אחד אחיד לכל הספקים.</p></div></div>
+      </div>
+      <div class="arrow-row"><span class="arrow-pill">▼ שורת רישום אחת ב-<span class="code">MauiProgram.cs</span> בוחרת איזה ספק יתחבר ▼</span></div>
+      <div class="layer l-provider" data-block="block4-provider">
+        <div class="layer-head"><span class="layer-name">שכבה 3 · ספק AI חיצוני (Provider)</span><span class="layer-sub">ללא שינוי בקוד הספק</span></div>
+        <div class="cards"><div class="cls-card is-new"><div class="cls-top"><span class="cls-title">Gemini</span><span class="tag t-new">★ ברירת מחדל</span></div><p><span class="code">Google.GenAI</span> ← <span class="code">.AsIChatClient()</span></p></div>
+        <div class="cls-card is-nuget"><div class="cls-top"><span class="cls-title">OpenAI</span><span class="tag t-nuget">חלופה</span></div><p><span class="code">OpenAI</span> ← <span class="code">.AsIChatClient()</span></p></div>
+        <div class="cls-card is-nuget"><div class="cls-top"><span class="cls-title">Claude</span><span class="tag t-nuget">חלופה</span></div><p><span class="code">Anthropic.SDK</span> ← <span class="code">IChatClient</span></p></div>
+        <div class="cls-card is-nuget"><div class="cls-top"><span class="cls-title">Ollama (מקומי)</span><span class="tag t-nuget">ללא מפתח</span></div><p><span class="code">OllamaSharp</span> ← <span class="code">IChatClient</span></p></div></div>
+      </div>
+    </div>
+    <div class="side-rail" data-block="block5-infrastructure">
+      <div class="rail-title">תשתית חוצה-שכבות<small>Cross-Cutting Infrastructure</small></div>
+      <div class="rail-card is-new"><div class="rail-head"><span>🧭 בחירת ספק</span><span class="tag t-new">★ שלב 7</span></div><p><span class="code">AiProvider</span> (<span class="code">Gemini</span> / <span class="code">OpenAI</span> / <span class="code">Claude</span> / <span class="code">Ollama</span>).</p></div>
+        <div class="rail-card"><div class="rail-head"><span>⚙️ הגדרות</span><span class="tag t-prev">שלב 1</span></div><p>מעדכנים רק את <span class="code">AiSettings.Model</span> לשם המודל של הספק החדש.</p></div>
+        <div class="rail-card"><div class="rail-head"><span>🔐 מפתח ואבטחה</span><span class="tag t-prev">שלב 2</span></div><p>אותו <span class="code">SettingsPage</span> ו-<span class="code">IApiKeyService</span> עובדים לכל ספק!</p></div>
+    </div>
+  </div>
+  <div class="footer-note"><strong>ההוכחה לכוחה של הארכיטקטורה:</strong> החלפת ספק AI שלם דורשת שינוי בשכבה 3 ובשורת DI אחת בלבד — 0 שינויים במסכים, ב-ViewModels ובשירותים.</div>
+</div>
+</body></html>
