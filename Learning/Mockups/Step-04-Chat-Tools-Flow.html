@@ -1,0 +1,105 @@
+<!doctype html>
+<html dir="rtl" lang="he">
+<head><meta charset="utf-8" /><title>ארכיטקטורת שלב 4 · צ'אט רב-תורי וכלי C# (Function Calling)</title><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #f8fafc; color: #0f172a; padding: 18px; direction: rtl; }
+  .canvas { width: 1020px; margin: 0 auto; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 16px; padding: 18px 20px 20px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+  .header { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%); color: #ffffff; border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .header h1 { font-size: 18.5px; font-weight: 800; margin-bottom: 3px; }
+  .header p { font-size: 12.5px; color: #e0e7ff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; flex-shrink: 0; }
+  .leg { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .leg-new { background: #fef08a; color: #713f12; border: 1.5px solid #eab308; }
+  .leg-prev { background: #e2e8f0; color: #334155; border: 1px solid #94a3b8; }
+  .leg-nuget { background: #dbeafe; color: #1e40af; border: 1px dashed #3b82f6; }
+  .grid { display: flex; gap: 14px; align-items: stretch; }
+  .main-col { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .side-rail { width: 285px; flex-shrink: 0; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .rail-title { text-align: center; background: #fef3c7; color: #92400e; border-radius: 8px; padding: 7px 8px; font-size: 13px; font-weight: 800; }
+  .rail-title small { display: block; font-size: 11px; font-weight: 600; opacity: 0.85; }
+  .rail-card { background: #ffffff; border: 1px solid #fcd34d; border-radius: 9px; padding: 8px 10px; }
+  .rail-card.is-new { border: 2px solid #eab308; background: #fefce8; }
+  .rail-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12.2px; font-weight: 800; color: #0f172a; }
+  .rail-card p { font-size: 11.4px; line-height: 1.45; color: #334155; }
+  .layer { border-radius: 12px; border: 1.5px solid #cbd5e1; padding: 10px 12px 12px; background: #ffffff; }
+  .layer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid rgba(15, 23, 42, 0.08); }
+  .layer-name { font-size: 13.5px; font-weight: 800; }
+  .layer-sub { font-size: 11.5px; font-weight: 600; opacity: 0.8; }
+  .l-ui { border-color: #8b5cf6; background: #faf5ff; }
+  .l-ui .layer-name { color: #5b21b6; }
+  .l-meai { border-color: #4f46e5; background: #eef2ff; }
+  .l-meai .layer-name { color: #3730a3; }
+  .l-provider { border-color: #059669; background: #ecfdf5; }
+  .l-provider .layer-name { color: #065f46; }
+  .cards { display: flex; gap: 10px; align-items: stretch; }
+  .cls-card { flex: 1; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; }
+  .cls-card.is-new { border: 2px solid #eab308; box-shadow: 0 2px 8px rgba(234, 179, 8, 0.16); }
+  .cls-card.is-nuget { border: 1.5px dashed #3b82f6; background: #eff6ff; }
+  .cls-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cls-title { font-size: 12.5px; font-weight: 800; color: #0f172a; }
+  .cls-card p { font-size: 11.5px; line-height: 1.45; color: #334155; }
+  .screen-card { align-items: center; text-align: center; padding: 10px 12px; }
+  .screen-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 2px; background: #ede9fe; color: #6d28d9; border: 1.5px solid #c4b5fd; }
+  .tag { font-size: 10px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px; white-space: nowrap; }
+  .t-new { background: #fef08a; color: #713f12; border: 1px solid #eab308; }
+  .t-prev { background: #e2e8f0; color: #334155; }
+  .t-nuget { background: #dbeafe; color: #1e40af; }
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 11.2px; background: #f1f5f9; color: #0f172a; padding: 1px 4px; border-radius: 4px; direction: ltr; unicode-bidi: embed; }
+  .arrow-row { text-align: center; font-size: 11.5px; font-weight: 700; color: #475569; }
+  .arrow-pill { display: inline-block; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 2px 12px; }
+  .footer-note { margin-top: 12px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 8px 13px; font-size: 12px; color: #334155; line-height: 1.45; }
+</style></head>
+<body>
+<div class="canvas" data-capture-root>
+  <div class="header" data-block="block1-header">
+    <div><h1>ארכיטקטורת שלב 4 · צ'אט רב-תורי וכלי C# (Function Calling)</h1><p>איך היסטוריית שיחה וכלים (TravelTools) זורמים דרך IChatClient ו-UseFunctionInvocation()</p></div>
+    <div class="legend">
+      <span class="leg leg-new">★ נבנה בשלב 4</span>
+      <span class="leg leg-prev">שלבים 1–3</span>
+      <span class="leg leg-nuget">ספריית NuGet / SDK</span>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="main-col">
+      <div class="layer l-ui" data-block="block2-ui">
+        <div class="layer-head"><span class="layer-name">שכבה 1 · תצוגה ו-MVVM</span><span class="layer-sub">Views + ViewModels</span></div>
+        <div class="cards"><div class="cls-card screen-card is-new">
+          <div class="screen-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 7h6M9 11h6M9 15h3"/><circle cx="12" cy="18.5" r="0.8" fill="currentColor"/></svg></div>
+          <div class="cls-top" style="justify-content:center;"><span class="cls-title"><span class="code">TripChatPage</span> + <span class="code">TripChatViewModel</span></span><span class="tag t-new">★ שלב 4</span></div>
+          <p>מנהל <span class="code">ObservableCollection&lt;ChatMessage&gt;</span>, שולח הודעה ומציג תשובה או ניקוי שיחה.</p>
+        </div></div>
+      </div>
+      <div class="arrow-row"><span class="arrow-pill">▼ <span class="code">TripChatViewModel</span> שולח את היסטוריית ההודעות אל <span class="code">IAiChatService</span> ▼</span></div>
+      <div class="layer l-meai" data-block="block3-services">
+        <div class="layer-head"><span class="layer-name">שכבה 2 · שירותים והפשטה אחידה</span><span class="layer-sub">Services + Microsoft.Extensions.AI</span></div>
+        <div class="cards"><div class="cls-card is-new">
+          <div class="cls-top"><span class="cls-title"><span class="code">IAiChatService</span> / <span class="code">ChatClientChatService</span></span><span class="tag t-new">★ שלב 4</span></div>
+          <p>ממיר היסטוריה דרך <span class="code">ChatClientMessageMapper</span> ומצרף <span class="code">tools</span> ל-<span class="code">ChatOptions</span>.</p>
+        </div>
+        <div class="cls-card is-new">
+          <div class="cls-top"><span class="cls-title"><span class="code">TravelTools</span></span><span class="tag t-new">★ שלב 4</span></div>
+          <p>פונקציות C# אמיתיות (<span class="code">ConvertToShekels</span>, <span class="code">CalculateTripBudget</span>, <span class="code">GetCurrentLocalTime</span>) עטופות ב-<span class="code">AIFunctionFactory</span>.</p>
+        </div>
+        <div class="cls-card is-nuget">
+          <div class="cls-top"><span class="cls-title"><span class="code">UseFunctionInvocation()</span></span><span class="tag t-nuget">NuGet</span></div>
+          <p>מריץ אוטומטית את פונקציית ה-C# כשהמודל מבקש ומחזיר לו את התוצאה.</p>
+        </div></div>
+      </div>
+      <div class="arrow-row"><span class="arrow-pill">▼ שליחת היסטוריה + רשימת <span class="code">AITool</span> אל <span class="code">IChatClient</span> ▼</span></div>
+      <div class="layer l-provider" data-block="block4-provider">
+        <div class="layer-head"><span class="layer-name">שכבה 3 · ספק AI חיצוני (Provider)</span><span class="layer-sub">ללא שינוי בקוד הספק</span></div>
+        <div class="cards"><div class="cls-card"><div class="cls-top"><span class="cls-title"><span class="code">GeminiChatClientFactory</span> ← <strong>Gemini API</strong></span><span class="tag t-prev">שלב 3 (ללא שינוי!)</span></div>
+        <p>אותו <span class="code">IChatClient</span> משלב 3 כבר כולל <span class="code">.UseFunctionInvocation()</span>.</p></div></div>
+      </div>
+    </div>
+    <div class="side-rail" data-block="block5-infrastructure">
+      <div class="rail-title">תשתית חוצה-שכבות<small>Cross-Cutting Infrastructure</small></div>
+      <div class="rail-card is-new"><div class="rail-head"><span>📦 מודלים ו-Mapper</span><span class="tag t-new">★ שלב 4</span></div><p><span class="code">MessageRole</span>, <span class="code">ChatMessage</span>, <span class="code">ChatClientMessageMapper</span> (חותך ל-<span class="code">MaxHistoryMessages</span>).</p></div>
+        <div class="rail-card"><div class="rail-head"><span>⚙️ הגדרות</span><span class="tag t-prev">שלב 1</span></div><p><span class="code">AiSettings</span> + <span class="code">ChatOptionsFactory</span> (עם פרמטר <span class="code">tools</span>).</p></div>
+        <div class="rail-card"><div class="rail-head"><span>🔐 אבטחה ושגיאות</span><span class="tag t-prev">שלבים 2–3</span></div><p><span class="code">IApiKeyService</span> + <span class="code">AiErrors</span>.</p></div>
+        <div class="rail-card is-new"><div class="rail-head"><span>🧩 רישום כלים ב-DI</span><span class="tag t-new">★ שלב 4</span></div><p>רישום <span class="code">AITool</span> באמצעות <span class="code">AIFunctionFactory.Create(...)</span>.</p></div>
+    </div>
+  </div>
+  <div class="footer-note"><strong>נקודת המפתח:</strong> המודל לא מנחש חשבון — שכבת <span class="code">UseFunctionInvocation()</span> מריצה את פונקציות ה-C# שלנו ומחזירה למודל תשובה מדויקת.</div>
+</div>
+</body></html>
