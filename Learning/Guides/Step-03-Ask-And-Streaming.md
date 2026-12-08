@@ -5,10 +5,18 @@
 
 ## המטרה והזרימה
 
-### חלק א': איך מתחברים ל-Gemini? (מערכת היחסים בין `AiSettings`, `ChatOptions` ו-`IChatClient`)
+### חלק א': מה זה `IChatClient` ואיך מתחברים ל-Gemini?
 
+**מה זה `IChatClient` (מבחינה רעיונית)?**
+אפשר לחשוב על **`IChatClient`** (מתוך `Microsoft.Extensions.AI`) כמו על **שקע חשמל אחיד**: האפליקציה שלנו לא מתחברת ישירות ל-API הייחודי של Google, OpenAI או Claude, אלא מדברת מול ממשק אחד קבוע שמגדיר שתי יכולות מרכזיות:
+1. **`GetResponseAsync(...)`** — שליחת שאלה/שיחה + `ChatOptions` וקבלת תשובה מלאה.
+2. **`GetStreamingResponseAsync(...)`** — שליחת שאלה/שיחה + `ChatOptions` וקבלת התשובה בזרימה (חלק אחרי חלק בזמן אמת).
+
+כל ספק AI מספק **מתאם (Adapter)** שמחבר את ה-SDK שלו לשקע הזה — ב-Gemini המתאם הוא הפקודה `.AsIChatClient(settings.Model)`. כך רוב האפליקציה בכלל לא יודעת מי הספק שמאחורי הקלעים!
+
+**מערכת היחסים בין `AiSettings`, `ChatOptions` ו-`GeminiChatClientFactory`:**
 עד שלב 2 בנינו את התשתית בלי לדבר עם שרת AI אמיתי: ב-**שלב 1** הגדרנו את `AiSettings` ו-`ChatOptionsFactory`, וב-**שלב 2** שמרנו את מפתח ה-API בצורה מוצפנת ב-`IApiKeyService`.
-**בשלב 3 אנחנו מחברים לראשונה את האפליקציה ל-Gemini בפועל** — ועושים זאת דרך שכבת ההפשטה של `Microsoft.Extensions.AI` (`IChatClient`):
+**בשלב 3 אנחנו מחברים לראשונה את האפליקציה ל-Gemini בפועל:**
 
 ![תרשים חיבור ל-Gemini: AiSettings, ChatOptions ו-GeminiChatClientFactory](../Images/Step-03-Gemini-Connection-Flow-overview.png)
 
