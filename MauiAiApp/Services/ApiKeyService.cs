@@ -21,19 +21,33 @@ public class ApiKeyService : IApiKeyService
     public async Task<string?> GetKeyAsync()
     {
         string? stored = await secureStorage.GetAsync(StorageKey);
-        if (!string.IsNullOrWhiteSpace(stored))
-            return stored.Trim();
+        string cleanedStored = Sanitize(stored);
+        if (!string.IsNullOrEmpty(cleanedStored))
+            return cleanedStored;
 
         string? fromEnv = ReadEnvironmentVariable(EnvironmentVariableName);
-        return string.IsNullOrWhiteSpace(fromEnv) ? null : fromEnv.Trim();
+        string cleanedEnv = Sanitize(fromEnv);
+        return string.IsNullOrEmpty(cleanedEnv) ? null : cleanedEnv;
     }
 
     public async Task SaveKeyAsync(string apiKey)
     {
-        if (string.IsNullOrWhiteSpace(apiKey))
+        string cleaned = Sanitize(apiKey);
+        if (string.IsNullOrEmpty(cleaned))
             throw new ArgumentException("מפתח ה-API אינו יכול להיות ריק.", nameof(apiKey));
 
-        await secureStorage.SetAsync(StorageKey, apiKey.Trim());
+        await secureStorage.SetAsync(StorageKey, cleaned);
+    }
+
+    /// <summary>
+    /// מנקה רווחים ותווי בקרה נסתרים (כגון 0x00 / '\0' שמופיעים לעיתים בהדבקה או בפענוח SecureStorage באנדרואיד).
+    /// </summary>
+    private static string Sanitize(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        return new string(value.Where(c => !char.IsControl(c)).ToArray()).Trim();
     }
 
     public Task ClearKeyAsync()
