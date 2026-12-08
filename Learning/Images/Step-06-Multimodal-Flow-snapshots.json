@@ -1,0 +1,31 @@
+{
+  "screen": "Step-06-Multimodal-Flow",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Mockups\\Step-06-Multimodal-Flow.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-06-Multimodal-Flow-overview.png",
+  "blocks": [
+    {
+      "name": "block1",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-06-Multimodal-Flow-block1-block1.png"
+    },
+    {
+      "name": "block2",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-06-Multimodal-Flow-block2-block2.png"
+    },
+    {
+      "name": "block3",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-06-Multimodal-Flow-block3-block3.png"
+    },
+    {
+      "name": "block4",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-06-Multimodal-Flow-block4-block4.png"
+    },
+    {
+      "name": "block5",
+      "path": "C:\\Users\\Owner\\source\\repos\\TeachersCourse\\MauiAiApp\\Learning\\Images\\Step-06-Multimodal-Flow-block5-block5.png"
+    }
+  ],
+  "viewport": {
+    "width": 1140,
+    "height": 950
+  }
+}
