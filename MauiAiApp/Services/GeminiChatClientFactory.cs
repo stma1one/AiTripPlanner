@@ -1,4 +1,5 @@
 using Google.GenAI;
+using Google.GenAI.Types;
 using MauiAiApp.Configuration;
 using Microsoft.Extensions.AI;
 
@@ -32,7 +33,9 @@ public class GeminiChatClientFactory : IChatClientFactory
             chatClient?.Dispose();
             sdkClient?.Dispose();
 
-            sdkClient = new Client(apiKey: apiKey);
+            sdkClient = new Client(
+                apiKey: apiKey,
+                httpOptions: new HttpOptions { ApiVersion = "v1beta" });
             chatClient = sdkClient.AsIChatClient(settings.Model);
             cachedKey = apiKey;
         }
