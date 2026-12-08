@@ -24,7 +24,7 @@
 
 ```csharp
 // ❌ לעולם לא!
-var client = new Client(apiKey: "AIzaSyD....");
+var client = new Client(apiKey: "AQ.Ab8...."); // או מפתח ישן שמתחיל ב-AIza...
 ```
 
 גם אם מוחקים את השורה בקומיט הבא - המפתח **נשאר בהיסטוריה של git**. הפתרון היחיד: לבטל (Revoke) את המפתח ב-AI Studio וליצור חדש.
@@ -89,7 +89,7 @@ export GEMINI_API_KEY="המפתח-שלכם"
 
 ## רשימת בדיקה לפני כל push
 
-- [ ] אין מפתח בקוד: חפשו `AIza` בכל הפרויקט.
+- [ ] אין מפתח בקוד: חפשו `AQ.` ו-`AIza` בכל הפרויקט.
 - [ ] `.gitignore` כולל `secrets.json`, `appsettings.Development.json`, `.env`.
 - [ ] `git status` לא מציג קבצי סודות.
 - [ ] אם מפתח דלף - **Revoke מיד** ב-AI Studio, ואז יצירת מפתח חדש.
