@@ -2542,7 +2542,8 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">    </span><span class="nt">&lt;ScrollView&gt;</span>
 <span class="w">        </span><span class="nt">&lt;VerticalStackLayout</span><span class="w"> </span><span class="na">Padding=</span><span class="s">&quot;20&quot;</span><span class="w"> </span><span class="na">Spacing=</span><span class="s">&quot;12&quot;</span><span class="nt">&gt;</span>
 <span class="w">            </span><span class="nt">&lt;Label</span><span class="w"> </span><span class="na">Text=</span><span class="s">&quot;שאל את מדריך הטיולים&quot;</span>
-<span class="w">                   </span><span class="na">Style=</span><span class="s">&quot;{StaticResource SubHeadline}&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
+<span class="w">                   </span><span class="na">Style=</span><span class="s">&quot;{StaticResource SubHeadline}&quot;</span>
+<span class="w">                   </span><span class="na">LineBreakMode=</span><span class="s">&quot;WordWrap&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
 
 <span class="w">            </span><span class="nt">&lt;Editor</span><span class="w"> </span><span class="na">AutomationId=</span><span class="s">&quot;TripPromptEditor&quot;</span>
 <span class="w">                    </span><span class="na">Placeholder=</span><span class="s">&quot;למשל: מה מומלץ לראות ברומא ביומיים?&quot;</span>
@@ -3075,14 +3076,18 @@ private static MauiAppBuilder RegisterViews(this MauiAppBuilder builder)
 <span class="w">             </span><span class="na">Title=</span><span class="s">&quot;צ&#39;אט וכלים&quot;</span><span class="nt">&gt;</span>
 
 <span class="w">    </span><span class="nt">&lt;Grid</span><span class="w"> </span><span class="na">RowDefinitions=</span><span class="s">&quot;Auto,*,Auto,Auto&quot;</span><span class="w"> </span><span class="na">Padding=</span><span class="s">&quot;16&quot;</span><span class="w"> </span><span class="na">RowSpacing=</span><span class="s">&quot;10&quot;</span><span class="nt">&gt;</span>
-<span class="w">        </span><span class="nt">&lt;HorizontalStackLayout</span><span class="w"> </span><span class="na">Grid.Row=</span><span class="s">&quot;0&quot;</span><span class="w"> </span><span class="na">Spacing=</span><span class="s">&quot;10&quot;</span><span class="nt">&gt;</span>
-<span class="w">            </span><span class="nt">&lt;Label</span><span class="w"> </span><span class="na">Text=</span><span class="s">&quot;צ&#39;אט תכנון טיול (כולל המרת מטבע ותקציב)&quot;</span>
+<span class="w">        </span><span class="nt">&lt;Grid</span><span class="w"> </span><span class="na">Grid.Row=</span><span class="s">&quot;0&quot;</span><span class="w"> </span><span class="na">ColumnDefinitions=</span><span class="s">&quot;*,Auto&quot;</span><span class="w"> </span><span class="na">ColumnSpacing=</span><span class="s">&quot;10&quot;</span><span class="nt">&gt;</span>
+<span class="w">            </span><span class="nt">&lt;Label</span><span class="w"> </span><span class="na">Grid.Column=</span><span class="s">&quot;0&quot;</span>
+<span class="w">                   </span><span class="na">Text=</span><span class="s">&quot;צ&#39;אט תכנון טיול (כולל המרת מטבע ותקציב)&quot;</span>
 <span class="w">                   </span><span class="na">Style=</span><span class="s">&quot;{StaticResource SubHeadline}&quot;</span>
+<span class="w">                   </span><span class="na">LineBreakMode=</span><span class="s">&quot;WordWrap&quot;</span>
 <span class="w">                   </span><span class="na">VerticalOptions=</span><span class="s">&quot;Center&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="w">            </span><span class="nt">&lt;Button</span><span class="w"> </span><span class="na">AutomationId=</span><span class="s">&quot;ClearChatButton&quot;</span>
+<span class="w">            </span><span class="nt">&lt;Button</span><span class="w"> </span><span class="na">Grid.Column=</span><span class="s">&quot;1&quot;</span>
+<span class="w">                    </span><span class="na">AutomationId=</span><span class="s">&quot;ClearChatButton&quot;</span>
 <span class="w">                    </span><span class="na">Text=</span><span class="s">&quot;נקה&quot;</span>
+<span class="w">                    </span><span class="na">VerticalOptions=</span><span class="s">&quot;Center&quot;</span>
 <span class="w">                    </span><span class="na">Command=</span><span class="s">&quot;{Binding ClearCommand}&quot;</span><span class="w"> </span><span class="nt">/&gt;</span>
-<span class="w">        </span><span class="nt">&lt;/HorizontalStackLayout&gt;</span>
+<span class="w">        </span><span class="nt">&lt;/Grid&gt;</span>
 
 <span class="w">        </span><span class="nt">&lt;CollectionView</span><span class="w"> </span><span class="na">Grid.Row=</span><span class="s">&quot;1&quot;</span>
 <span class="w">                        </span><span class="na">AutomationId=</span><span class="s">&quot;ChatMessagesCollection&quot;</span>
