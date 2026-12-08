@@ -570,8 +570,8 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       margin: 14px 0;
       font-size: 8.5pt;
       table-layout: auto;
-      break-inside: auto;
-      page-break-inside: auto;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }}
 
     thead {{
