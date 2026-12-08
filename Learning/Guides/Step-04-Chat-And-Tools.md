@@ -407,14 +407,18 @@ public class TripChatViewModel : BaseViewModel
              Title="צ'אט וכלים">
 
     <Grid RowDefinitions="Auto,*,Auto,Auto" Padding="16" RowSpacing="10">
-        <HorizontalStackLayout Grid.Row="0" Spacing="10">
-            <Label Text="צ'אט תכנון טיול (כולל המרת מטבע ותקציב)"
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <Label Grid.Column="0"
+                   Text="צ'אט תכנון טיול (כולל המרת מטבע ותקציב)"
                    Style="{StaticResource SubHeadline}"
+                   LineBreakMode="WordWrap"
                    VerticalOptions="Center" />
-            <Button AutomationId="ClearChatButton"
+            <Button Grid.Column="1"
+                    AutomationId="ClearChatButton"
                     Text="נקה"
+                    VerticalOptions="Center"
                     Command="{Binding ClearCommand}" />
-        </HorizontalStackLayout>
+        </Grid>
 
         <CollectionView Grid.Row="1"
                         AutomationId="ChatMessagesCollection"
