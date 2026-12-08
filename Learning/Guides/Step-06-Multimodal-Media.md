@@ -50,13 +50,21 @@
 ### למה עוטפים את `FilePicker.Default` מאחורי `IMediaPickerService`?
 בדיוק כמו שעטפנו את `SecureStorage.Default` בשלב 2: `FilePicker.Default` פותח חלון מערכת הפעלה (שלא קיים בבדיקות יחידה). בזכות `IMediaPickerService` אפשר להזריק Fake בבדיקות של `LandmarkScannerViewModel` ולהריץ אותן בלי לפתוח אף חלון!
 
-### שדות ופעולות ב-`MediaAttachment` וב-`MauiMediaPickerService`
+### תכונות ב-`MediaAttachment`
 
-| מחלקה / חבר | סוג | תפקיד |
+| שם | סוג | תפקיד |
 | :--- | :--- | :--- |
-| `FileName` / `MimeType` / `Bytes` | תכונות ב-`MediaAttachment` | שם הקובץ, סוג המדיה ותוכנו הבינארי |
+| `FileName` | תכונה (`string`) | שם הקובץ שנבחר ע"י המשתמש |
+| `MimeType` | תכונה (`string`) | סוג המדיה (`image/jpeg`, `audio/mpeg`, `video/mp4` וכו') |
+| `Bytes` | תכונה (`byte[]`) | תוכן הקובץ הבינארי שנשלח בתוך `DataContent` |
+
+### פעולות ב-`MauiMediaPickerService`
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
 | `PickPhotoAsync()` | פעולה (`Task<MediaAttachment?>`) | פותחת בורר תמונות ומחזירה `MediaAttachment` |
 | `PickAudioOrVideoAsync()` | פעולה (`Task<MediaAttachment?>`) | פותחת בורר לקובצי שמע או וידאו |
+| `ReadFileAsync(...)` | פעולה פרטית סטטית | קוראת את ה-Stream מהקובץ למערך בתים (`byte[]`) |
 | `GuessMimeType(...)` | פעולה סטטית (`string`) | משלימה `MimeType` לפי סיומת הקובץ אם המערכת לא סיפקה |
 
 ### הקוד: `Models/MediaAttachment.cs`, `Services/IMediaPickerService.cs`, `Services/MauiMediaPickerService.cs`
