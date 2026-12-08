@@ -496,7 +496,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     <div class="cover-meta">
       <p><strong>פרויקט יישום:</strong> MauiAiApp (.NET MAUI)</p>
       <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer</p>
-      <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, Google Gemini AI (Google.GenAI), xUnit v3</p>
+      <p><strong>טכנולוגיות:</strong> C# 14, .NET 10, .NET MAUI, XAML, xUnit v3</p>
       <p><strong>שנת לימודים:</strong> 2026</p>
     </div>
   </div>
@@ -1517,30 +1517,29 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="o">&lt;</span><span class="kt">string?</span><span class="o">&gt;</span><span class="w"> </span><span class="n">GetKeyAsync</span><span class="p">()</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">stored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">GetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">);</span>
-<span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="n">cleanedStored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">stored</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">cleanedStored</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">stored</span><span class="p">);</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">cleanedStored</span><span class="p">))</span>
 <span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">cleanedStored</span><span class="p">;</span>
 
 <span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">fromEnvironment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ReadEnvironmentVariable</span><span class="p">(</span><span class="n">EnvironmentVariableName</span><span class="p">);</span>
-<span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="n">cleanedEnv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">fromEnvironment</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">cleanedEnv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">fromEnvironment</span><span class="p">);</span>
 <span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">cleanedEnv</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">cleanedEnv</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">async</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">SaveKeyAsync</span><span class="p">(</span><span class="kt">string</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="kt">string</span><span class="w"> </span><span class="n">cleaned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">apiKey</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">string?</span><span class="w"> </span><span class="n">cleaned</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="n">apiKey</span><span class="p">);</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">cleaned</span><span class="p">))</span>
 <span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">ArgumentException</span><span class="p">(</span><span class="s">&quot;המפתח ריק.&quot;</span><span class="p">,</span><span class="w"> </span><span class="k">nameof</span><span class="p">(</span><span class="n">apiKey</span><span class="p">));</span>
 
 <span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">SetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">,</span><span class="w"> </span><span class="n">cleaned</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="nf">Sanitize</span><span class="p">(</span><span class="kt">string?</span><span class="w"> </span><span class="k">value</span><span class="p">)</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="kt">string?</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="kt">string?</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="k">value</span><span class="p">))</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">apiKey</span><span class="p">))</span>
 <span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
-
-<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">string</span><span class="p">(</span><span class="k">value</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="kt">char</span><span class="p">.</span><span class="n">IsControl</span><span class="p">(</span><span class="n">c</span><span class="p">)).</span><span class="n">ToArray</span><span class="p">()).</span><span class="n">Trim</span><span class="p">();</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nf">string</span><span class="p">(</span><span class="n">apiKey</span><span class="p">.</span><span class="n">Where</span><span class="p">(</span><span class="n">c</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="o">!</span><span class="kt">char</span><span class="p">.</span><span class="n">IsControl</span><span class="p">(</span><span class="n">c</span><span class="p">)).</span><span class="n">ToArray</span><span class="p">()).</span><span class="n">Trim</span><span class="p">();</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="n">Task</span><span class="w"> </span><span class="nf">ClearKeyAsync</span><span class="p">()</span>
