@@ -99,7 +99,7 @@ public class ApiKeyService : IApiKeyService
         await secureStorage.SetAsync(StorageKey, cleaned);
     }
 
-    private string? Sanitize(string? apiKey)
+    private static string? Sanitize(string? apiKey)
     {
         if (string.IsNullOrEmpty(apiKey))
             return string.Empty;
