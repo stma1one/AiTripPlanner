@@ -42,7 +42,7 @@ public class ApiKeyService : IApiKeyService
     /// <summary>
     /// מנקה רווחים ותווי בקרה נסתרים (כגון 0x00 / '\0' שמופיעים לעיתים בהדבקה או בפענוח SecureStorage באנדרואיד).
     /// </summary>
-    private string? Sanitize(string? apiKey)
+    private static string? Sanitize(string? apiKey)
     {
         if (string.IsNullOrEmpty(apiKey))
             return string.Empty;

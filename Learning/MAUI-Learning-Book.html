@@ -1535,7 +1535,7 @@ dotnet<span class="w"> </span>add<span class="w"> </span>package<span class="w">
 <span class="w">        </span><span class="k">await</span><span class="w"> </span><span class="n">secureStorage</span><span class="p">.</span><span class="n">SetAsync</span><span class="p">(</span><span class="n">StorageKey</span><span class="p">,</span><span class="w"> </span><span class="n">cleaned</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="kt">string?</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="kt">string?</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
+<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="k">static</span><span class="w"> </span><span class="kt">string?</span><span class="w"> </span><span class="n">Sanitize</span><span class="p">(</span><span class="kt">string?</span><span class="w"> </span><span class="n">apiKey</span><span class="p">)</span>
 <span class="w">    </span><span class="p">{</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrEmpty</span><span class="p">(</span><span class="n">apiKey</span><span class="p">))</span>
 <span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="kt">string</span><span class="p">.</span><span class="n">Empty</span><span class="p">;</span>
