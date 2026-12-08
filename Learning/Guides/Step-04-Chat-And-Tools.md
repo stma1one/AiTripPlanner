@@ -53,6 +53,17 @@
 - **`MessageRole` ו-`ChatMessage`:** מייצגים הודעה בצ'אט שלנו (צד ה-UI, עם `SenderLabel` ו-`INotifyPropertyChanged`) בלי להיות תלויים בטיפוסים פנימיים של `Microsoft.Extensions.AI`.
 - **`ChatClientMessageMapper`:** מתרגם את רשימת ה-`ChatMessage` של האפליקציה לרשימת `Microsoft.Extensions.AI.ChatMessage`, מסנן הודעות ריקות וחותך ל-`maxMessages` האחרונות (`TakeLast`).
 
+### תכונות ופעולות ב-`ChatMessage`
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `Role` | תכונה (`MessageRole`) | מזהה מי שלח את ההודעה (`User` או `Model`) |
+| `Timestamp` | תכונה (`DateTime`) | שעת יצירת ההודעה |
+| `IsUser` | תכונה מחושבת (`bool`) | מחזירה `true` אם ההודעה היא מהמשתמש |
+| `SenderLabel` | תכונה מחושבת (`string`) | מחזירה `"אני"` או `"TripPlanner AI"` לתצוגה בכרטיסייה |
+| `Text` | תכונה (`string`) | תוכן ההודעה; מפעילה `OnPropertyChanged()` בעת שינוי |
+| `OnPropertyChanged(...)` | פעולה פרטית | מפעילה את אירוע `PropertyChanged` לעדכון ה-UI |
+
 ### הקוד: `Models/MessageRole.cs`, `Models/ChatMessage.cs`, `Helpers/ChatClientMessageMapper.cs`
 
 ```csharp
